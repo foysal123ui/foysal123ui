@@ -6,17 +6,21 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
-import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle } from 'lucide-react';
+import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, Cpu, MemoryStick, Network, HardDrive } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Progress } from '@/components/ui/progress';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { Line, LineChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from 'recharts';
 
 const marketData = [
     { name: 'Bitcoin', price: '$68,234.56', change: '+2.5%', changeType: 'increase', icon: <Bitcoin className="w-6 h-6 text-orange-400" /> },
     { name: 'Ethereum', price: '$3,543.89', change: '-1.2%', changeType: 'decrease', icon: <svg className="w-6 h-6 text-gray-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.75l-6.25 10.5L12 17.5l6.25-5.25L12 1.75zM5.75 13.25L12 22.25l6.25-9-6.25 5.25-6.25-5.25z"/></svg> },
-    { name: 'Solana', price: '$150.12', change: '+5.8%', changeType: 'increase', icon: <svg className="w-6 h-6 text-purple-400" viewBox="0 0 24 24" fill="currentColor"><path d="M4.64 10.42c-.25 0-.48.1-.64.29a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm5.32-2.5c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm-5.32 5.02c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm5.32 2.52c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm5.32-2.52c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm-2.66-5.02c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm5.32-2.5c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zM9.96 18.2c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm-2.66-5.01c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29z"/></svg> },
+    { name: 'Solana', price: '$150.12', change: '+5.8%', changeType: 'increase', icon: <svg className="w-6 h-6 text-purple-400" viewBox="0 0 24 24" fill="currentColor"><path d="M4.64 10.42c-.25 0-.48.1-.64.29a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm5.32-2.5c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm-5.32 5.02c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm5.32 2.52c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm5.32-2.52c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm-2.66-5.02c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm5.32-2.5c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5. ২৯.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zM9.96 18.2c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm-2.66-5.01c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29z"/></svg> },
 ];
 
 const recentActivities = [
@@ -24,6 +28,90 @@ const recentActivities = [
     { type: 'Sell', asset: 'ETH', amount: '1.2 ETH', value: '$4,252.67', time: '2 hours ago' },
     { type: 'Deposit', asset: 'USD', amount: '$5,000.00', value: '', time: '1 day ago' },
 ];
+
+const monitorChartData = [
+  { time: "10:00", usage: 45 }, { time: "10:05", usage: 52 },
+  { time: "10:10", usage: 50 }, { time: "10:15", usage: 60 },
+  { time: "10:20", usage: 55 }, { time: "10:25", usage: 70 },
+];
+const chartConfig = {
+  usage: { label: "CPU Usage", color: "hsl(var(--primary))" },
+};
+
+
+function SystemResourcesWidget() {
+    return (
+        <Card className="bg-card border-border shadow-md">
+            <CardHeader>
+                <CardTitle className="text-lg text-foreground">System Resources</CardTitle>
+                <CardDescription>A real-time overview of your trading environment's performance.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Tabs defaultValue="overview" className="w-full">
+                    <TabsList className="grid w-full grid-cols-3">
+                        <TabsTrigger value="overview">Overview</TabsTrigger>
+                        <TabsTrigger value="storage">Storage</TabsTrigger>
+                        <TabsTrigger value="system-monitor">System Monitor</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="overview" className="pt-4">
+                       <div className="space-y-4">
+                            <div className="flex items-center gap-4">
+                                <Cpu className="w-6 h-6 text-primary" />
+                                <div className="flex-1">
+                                    <p className="text-sm font-medium text-foreground">CPU Usage</p>
+                                    <Progress value={45} className="h-2 mt-1" />
+                                </div>
+                                <p className="text-sm font-semibold text-foreground">45%</p>
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <MemoryStick className="w-6 h-6 text-primary" />
+                                <div className="flex-1">
+                                    <p className="text-sm font-medium text-foreground">Memory</p>
+                                    <Progress value={60} className="h-2 mt-1" />
+                                </div>
+                                <p className="text-sm font-semibold text-foreground">1.9GB / 4GB</p>
+                            </div>
+                             <div className="flex items-center gap-4">
+                                <Network className="w-6 h-6 text-primary" />
+                                <div className="flex-1">
+                                    <p className="text-sm font-medium text-foreground">Network</p>
+                                    <p className="text-xs text-muted-foreground">Up: 1.2MB/s, Down: 8.7MB/s</p>
+                                </div>
+                                <Badge variant="secondary" className="text-green-500 border-green-500/50">Stable</Badge>
+                            </div>
+                       </div>
+                    </TabsContent>
+                    <TabsContent value="storage" className="pt-4">
+                        <div className="space-y-4">
+                            <div className="flex items-center gap-4">
+                                <HardDrive className="w-6 h-6 text-primary" />
+                                <div className="flex-1">
+                                    <p className="text-sm font-medium text-foreground">Disk Space</p>
+                                    <Progress value={75} className="h-2 mt-1" />
+                                </div>
+                                <p className="text-sm font-semibold text-foreground">750GB / 1TB</p>
+                            </div>
+                            <p className="text-xs text-muted-foreground">Your storage is 75% full. Consider cleaning up old trade logs.</p>
+                        </div>
+                    </TabsContent>
+                    <TabsContent value="system-monitor" className="pt-4">
+                        <div className="h-[200px] w-full">
+                           <ChartContainer config={chartConfig} className="w-full h-full">
+                                <LineChart accessibilityLayer data={monitorChartData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                                    <XAxis dataKey="time" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+                                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} unit="%" />
+                                    <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
+                                    <Line type="monotone" dataKey="usage" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+                                </LineChart>
+                            </ChartContainer>
+                        </div>
+                    </TabsContent>
+                </Tabs>
+            </CardContent>
+        </Card>
+    )
+}
 
 export default function DashboardPage() {
     const [user, setUser] = useState<User | null>(null);
@@ -75,6 +163,9 @@ export default function DashboardPage() {
                         <PlusCircle className="mr-2 h-4 w-4" /> New Trade
                     </Button>
                 </div>
+                
+                {/* System Resources Widget */}
+                <SystemResourcesWidget />
 
                 {/* Main Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -184,3 +275,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
