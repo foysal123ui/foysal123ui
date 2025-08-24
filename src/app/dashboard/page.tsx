@@ -41,10 +41,10 @@ const chartConfig = {
 
 function AccountCard({ username }: { username?: string }) {
     const actions = [
-        { label: 'Deposit', icon: <ArrowDownCircle className="w-6 h-6" /> },
-        { label: 'Withdraw', icon: <ArrowUpCircle className="w-6 h-6" /> },
-        { label: 'History', icon: <HistoryIcon className="w-6 h-6" /> },
-        { label: 'Details', icon: <List className="w-6 h-6" /> },
+        { label: 'Deposit', icon: <ArrowDownCircle strokeWidth={2.5} className="w-7 h-7" /> },
+        { label: 'Withdraw', icon: <ArrowUpCircle strokeWidth={2.5} className="w-7 h-7" /> },
+        { label: 'History', icon: <HistoryIcon strokeWidth={2.5} className="w-7 h-7" /> },
+        { label: 'Details', icon: <List strokeWidth={2.5} className="w-7 h-7" /> },
     ];
     return (
         <Card className="shadow-lg rounded-xl md:hidden bg-card border-border">
@@ -61,8 +61,8 @@ function AccountCard({ username }: { username?: string }) {
                 <p className="text-3xl font-bold text-foreground mb-4">6578.67 USD</p>
                 <div className="grid grid-cols-4 gap-2">
                     {actions.map(action => (
-                        <div key={action.label} className="flex flex-col items-center gap-1.5 text-center">
-                            <Button variant="outline" size="icon" className="bg-muted/50 hover:bg-muted border-dashed rounded-lg h-14 w-full flex-col gap-1">
+                        <div key={action.label} className="flex flex-col items-center justify-center gap-2">
+                            <Button variant="outline" size="icon" className="bg-muted/50 hover:bg-muted border-dashed rounded-full h-16 w-16">
                                 <div className="text-primary">{action.icon}</div>
                             </Button>
                             <span className="text-xs text-muted-foreground font-medium">{action.label}</span>
