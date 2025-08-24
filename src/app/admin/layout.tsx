@@ -24,11 +24,11 @@ export default function AdminLayout({
 
   if (!isVerified) {
     return (
-      <div className="flex min-h-dvh w-full items-center justify-center bg-slate-950">
+      <div className="flex min-h-dvh w-full items-center justify-center bg-black">
         <Loader2 className="h-12 w-12 animate-spin text-cyan-500" />
       </div>
     );
   }
 
-  return <div className="bg-slate-950 text-white min-h-dvh">{children}</div>;
+  return <div className="bg-black text-white min-h-dvh">{children}</div>;
 }

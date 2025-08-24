@@ -45,7 +45,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh w-full items-center justify-center bg-slate-900 p-4">
+    <div className="flex min-h-dvh w-full items-center justify-center bg-black p-4">
       <Card className="w-full max-w-sm bg-slate-950 border-cyan-500/20 shadow-2xl shadow-cyan-500/10 rounded-2xl">
         <CardHeader className="text-center p-6">
           <div className="flex justify-center mb-4">
