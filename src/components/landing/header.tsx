@@ -22,65 +22,59 @@ export function Header() {
           <Logo />
         </div>
         
-        {/* Desktop Nav */}
-        <div className="flex-1 items-center justify-center hidden md:flex">
-          <nav className="flex items-center gap-6 text-sm">
-            {navLinks.map(link => (
-              <Link key={link.href} href={link.href} className="text-foreground/60 transition-colors hover:text-foreground/80">
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-        
-        {/* Mobile Left: Logo and Language */}
+        {/* Mobile Left: Logo */}
         <div className="flex items-center md:hidden flex-1">
           <Logo />
-          <Button variant="ghost" size="icon" className="ml-2">
-            <Globe className="h-5 w-5" />
-            <span className="sr-only">ভাষা পরিবর্তন করুন</span>
-          </Button>
         </div>
-
+        
+        {/* Desktop Nav */}
+        <nav className="hidden md:flex flex-1 items-center space-x-6 text-sm">
+          {navLinks.map(link => (
+            <Link key={link.href} href={link.href} className="text-foreground/60 transition-colors hover:text-foreground/80">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        
         {/* Mobile Right: Auth and Menu */}
-        <div className="flex items-center justify-end md:hidden">
-          <Button variant="ghost" size="sm" className="mr-2">
-            <LogIn className="h-4 w-4 mr-1" />
-            লগইন
-          </Button>
-          <Button size="sm" className="mr-2">সাইন আপ</Button>
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <Menu className="h-6 w-6" />
-                <span className="sr-only">Toggle Menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-full max-w-xs sm:max-w-sm p-0 flex flex-col">
-              <SheetHeader className="p-4 border-b">
-                 <div className="flex justify-between items-center">
-                    <Logo />
-                    <SheetTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                            <X className="h-6 w-6" />
-                            <span className="sr-only">Close Menu</span>
-                        </Button>
-                    </SheetTrigger>
-                 </div>
-              </SheetHeader>
-              <div className="flex-1 overflow-y-auto">
-                <Accordion type="single" collapsible className="w-full">
-                  <div className="flex flex-col p-4 gap-2">
-                    {navLinks.map(link => (
-                      <Link key={link.href} href={link.href} className="flex w-full items-center py-3 text-base font-semibold rounded-md hover:bg-muted px-3">
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                </Accordion>
-              </div>
-            </SheetContent>
-          </Sheet>
+        <div className="flex items-center justify-end gap-2 md:hidden">
+            <Button variant="ghost" size="sm">
+                <LogIn className="h-4 w-4 mr-1" />
+                লগইন
+            </Button>
+            <Button size="sm">সাইন আপ</Button>
+            <Sheet>
+                <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                    <Menu className="h-6 w-6" />
+                    <span className="sr-only">Toggle Menu</span>
+                </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-full max-w-xs sm:max-w-sm p-0 flex flex-col">
+                <SheetHeader className="p-4 border-b">
+                    <div className="flex justify-between items-center">
+                        <Logo />
+                        <SheetTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                                <X className="h-6 w-6" />
+                                <span className="sr-only">Close Menu</span>
+                            </Button>
+                        </SheetTrigger>
+                    </div>
+                </SheetHeader>
+                <div className="flex-1 overflow-y-auto">
+                    <Accordion type="single" collapsible className="w-full">
+                    <div className="flex flex-col p-4 gap-2">
+                        {navLinks.map(link => (
+                        <Link key={link.href} href={link.href} className="flex w-full items-center py-3 text-base font-semibold rounded-md hover:bg-muted px-3">
+                            {link.label}
+                        </Link>
+                        ))}
+                    </div>
+                    </Accordion>
+                </div>
+                </SheetContent>
+            </Sheet>
         </div>
 
         {/* Desktop Right: Auth */}
