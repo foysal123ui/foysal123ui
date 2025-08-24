@@ -6,7 +6,7 @@ import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Loader2, Users, MoreVertical } from 'lucide-react';
+import { Loader2, Users, MoreVertical, DollarSign } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ interface UserData {
     username: string;
     email: string;
     userId: string;
+    balance: number;
     createdAt: {
         toDate: () => Date;
     };
@@ -42,6 +43,13 @@ export default function AllUsersPage() {
         return () => unsubscribe();
     }, []);
 
+    const formatBalance = (balance: number) => {
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+        }).format(balance || 0);
+    }
+
     return (
         <main className="flex-1 p-6 md:p-8">
             <Card>
@@ -49,7 +57,7 @@ export default function AllUsersPage() {
                     <CardTitle className="text-primary flex items-center gap-2">
                         <Users /> User Management
                     </CardTitle>
-                    <CardDescription>A real-time list of all registered users.</CardDescription>
+                    <CardDescription>A real-time list of all registered users and their balances.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     {loading ? (
@@ -69,6 +77,7 @@ export default function AllUsersPage() {
                                         <TableHead>Username</TableHead>
                                         <TableHead>Email</TableHead>
                                         <TableHead>User ID</TableHead>
+                                        <TableHead>Balance</TableHead>
                                         <TableHead>Joined Date</TableHead>
                                         <TableHead className="text-right">Actions</TableHead>
                                     </TableRow>
@@ -83,6 +92,7 @@ export default function AllUsersPage() {
                                                     {user.userId}
                                                 </Badge>
                                             </TableCell>
+                                            <TableCell className="font-semibold text-right pr-4">{formatBalance(user.balance)}</TableCell>
                                             <TableCell>{user.createdAt?.toDate().toLocaleDateString()}</TableCell>
                                             <TableCell className="text-right">
                                                 <DropdownMenu>
