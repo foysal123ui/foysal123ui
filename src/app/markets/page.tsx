@@ -97,18 +97,17 @@ export default function MarketsPage() {
             </SelectContent>
           </Select>
 
-          <Select defaultValue="1d">
+          <Select defaultValue="london">
             <SelectTrigger className="w-full">
               <div>
-                 <p className="text-xs text-muted-foreground">PERIOD</p>
-                <SelectValue placeholder="Period" />
+                 <p className="text-xs text-muted-foreground">ACTIVITY TIME</p>
+                <SelectValue placeholder="Select activity time" />
               </div>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="1h">1H</SelectItem>
-              <SelectItem value="4h">4H</SelectItem>
-              <SelectItem value="1d">1D</SelectItem>
-              <SelectItem value="1w">1W</SelectItem>
+              <SelectItem value="tokyo">🇯🇵 Tokyo</SelectItem>
+              <SelectItem value="london">🇬🇧 London</SelectItem>
+              <SelectItem value="new-york">🇺🇸 New York</SelectItem>
             </SelectContent>
           </Select>
            <div className="col-span-2 flex justify-end">
