@@ -6,7 +6,7 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
-import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, UserCircle, Check, History as HistoryIcon, List, ArrowDownToLine, ArrowUpFromLine, BarChart, LayoutDashboard, Briefcase, Newspaper, Sparkles, LifeBuoy, Bot, Flame } from 'lucide-react';
+import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, UserCircle, Check, History as HistoryIcon, List, ArrowDownToLine, ArrowUpFromLine, BarChart, LayoutDashboard, Briefcase, Newspaper, Sparkles, LifeBuoy, Bot, Flame, Users, Trophy } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -219,14 +219,28 @@ export default function DashboardPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <Card className="bg-card border-primary/20 shadow-lg">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">Portfolio Value</CardTitle>
-                            <Wallet className="h-5 w-5 text-primary" />
+                            <CardTitle className="text-sm font-medium text-muted-foreground">Social Hub</CardTitle>
+                            <Users className="h-5 w-5 text-primary" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-3xl font-bold text-foreground">{balanceFormatted}</div>
-                            <p className="text-xs text-muted-foreground">
-                                Your real-time virtual balance.
-                            </p>
+                           <div className="grid grid-cols-2 gap-4 mt-4">
+                                <div className="group cursor-pointer flex flex-col items-center justify-center gap-2 p-4 rounded-lg transition-colors duration-300 bg-muted/50 hover:bg-primary/10">
+                                    <div className="text-primary transition-transform duration-300 group-hover:scale-110">
+                                        <Users className="w-8 h-8" />
+                                    </div>
+                                    <span className="text-sm font-semibold text-center text-foreground group-hover:text-primary transition-colors">
+                                        Social Profile
+                                    </span>
+                                </div>
+                                <div className="group cursor-pointer flex flex-col items-center justify-center gap-2 p-4 rounded-lg transition-colors duration-300 bg-muted/50 hover:bg-primary/10">
+                                    <div className="text-primary transition-transform duration-300 group-hover:scale-110">
+                                        <Trophy className="w-8 h-8" />
+                                    </div>
+                                    <span className="text-sm font-semibold text-center text-foreground group-hover:text-primary transition-colors">
+                                        Social Leaderboard
+                                    </span>
+                                </div>
+                            </div>
                         </CardContent>
                     </Card>
                     <Card className="bg-card border-border shadow-md">
@@ -325,5 +339,7 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
 
     
