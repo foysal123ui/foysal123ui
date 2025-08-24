@@ -2,12 +2,13 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { collection, getDocs, onSnapshot } from 'firebase/firestore';
+import { db, auth } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Loader2, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { onAuthStateChanged, User } from 'firebase/auth';
 
 interface UserData {
     id: string;
@@ -22,26 +23,47 @@ interface UserData {
 export default function AllUsersPage() {
     const [users, setUsers] = useState<UserData[]>([]);
     const [loading, setLoading] = useState(true);
+    const [adminUser, setAdminUser] = useState<User | null>(null);
 
     useEffect(() => {
-        async function fetchUsers() {
-            setLoading(true);
-            try {
-                const usersCollection = collection(db, 'users');
-                const usersSnapshot = await getDocs(usersCollection);
-                const usersList = usersSnapshot.docs.map(doc => ({
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            if (user) {
+                setAdminUser(user);
+            } else {
+                setAdminUser(null);
+            }
+        });
+        return () => unsubscribe();
+    }, []);
+
+    useEffect(() => {
+        if (!adminUser) {
+            // Do not fetch if admin is not logged in
+            setLoading(false);
+            return;
+        };
+
+        setLoading(true);
+        try {
+            const usersCollection = collection(db, 'users');
+            const unsubscribe = onSnapshot(usersCollection, (querySnapshot) => {
+                const usersList = querySnapshot.docs.map(doc => ({
                     id: doc.id,
                     ...doc.data()
                 } as UserData));
                 setUsers(usersList);
-            } catch (error) {
-                console.error("Error fetching users: ", error);
-            } finally {
                 setLoading(false);
-            }
+            }, (error) => {
+                console.error("Error fetching users: ", error);
+                setLoading(false);
+            });
+
+            return () => unsubscribe();
+        } catch (error) {
+            console.error("Error setting up snapshot: ", error);
+            setLoading(false);
         }
-        fetchUsers();
-    }, []);
+    }, [adminUser]);
 
     return (
         <main className="flex-1 p-6 md:p-8">
@@ -79,7 +101,7 @@ export default function AllUsersPage() {
                                                     {user.userId}
                                                 </Badge>
                                             </TableCell>
-                                            <TableCell>{user.createdAt.toDate().toLocaleDateString()}</TableCell>
+                                            <TableCell>{user.createdAt?.toDate().toLocaleDateString()}</TableCell>
                                             <TableCell className="text-right">
                                                 <button className="text-cyan-400 hover:underline">View</button>
                                             </TableCell>
@@ -94,3 +116,4 @@ export default function AllUsersPage() {
         </main>
     );
 }
+
