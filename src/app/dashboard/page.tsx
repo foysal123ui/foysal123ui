@@ -217,28 +217,28 @@ export default function DashboardPage() {
 
                 {/* Main Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <Card className="bg-card border-primary/20 shadow-lg">
+                    <Card className="bg-card border-border shadow-md">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium text-primary flex items-center gap-2">
-                                <Users className="h-5 w-5 text-primary" />
+                            <CardTitle className="text-sm font-medium text-foreground flex items-center gap-2">
+                                <Users className="h-5 w-5 text-foreground" />
                                 Social Hub
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                            <div className="grid grid-cols-2 gap-4 mt-4">
-                                <div className="group cursor-pointer flex flex-col items-center justify-center gap-2 p-4 rounded-lg transition-colors duration-300 bg-muted/50 hover:bg-primary/10">
-                                    <div className="text-primary transition-transform duration-300 group-hover:scale-110">
+                                <div className="group cursor-pointer flex flex-col items-center justify-center gap-2 p-4 rounded-lg transition-colors duration-300 bg-muted/50 hover:bg-muted">
+                                    <div className="text-foreground transition-transform duration-300 group-hover:scale-110">
                                         <Users className="w-8 h-8" />
                                     </div>
-                                    <span className="text-sm font-semibold text-center text-foreground group-hover:text-primary transition-colors">
+                                    <span className="text-sm font-semibold text-center text-foreground transition-colors">
                                         Social Profile
                                     </span>
                                 </div>
-                                <div className="group cursor-pointer flex flex-col items-center justify-center gap-2 p-4 rounded-lg transition-colors duration-300 bg-muted/50 hover:bg-primary/10">
-                                    <div className="text-primary transition-transform duration-300 group-hover:scale-110">
+                                <div className="group cursor-pointer flex flex-col items-center justify-center gap-2 p-4 rounded-lg transition-colors duration-300 bg-muted/50 hover:bg-muted">
+                                    <div className="text-foreground transition-transform duration-300 group-hover:scale-110">
                                         <Trophy className="w-8 h-8" />
                                     </div>
-                                    <span className="text-sm font-semibold text-center text-foreground group-hover:text-primary transition-colors">
+                                    <span className="text-sm font-semibold text-center text-foreground transition-colors">
                                         Social Leaderboard
                                     </span>
                                 </div>
@@ -341,3 +341,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
