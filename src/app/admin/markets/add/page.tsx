@@ -41,6 +41,17 @@ export default function AddMarketPage() {
     const handleUploadClick = () => {
         fileInputRef.current?.click();
     };
+    
+    const resetForm = () => {
+        setMarketName('');
+        setMarketCapital('');
+        setMarketType('');
+        setMarketLogo(null);
+        setPreviewUrl(null);
+        if(fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -76,6 +87,7 @@ export default function AddMarketPage() {
                 description: "New market has been added successfully.",
             });
             
+            resetForm();
             router.push('/admin/dashboard'); // Redirect after success
 
         } catch (error) {
@@ -124,7 +136,7 @@ export default function AddMarketPage() {
                                         placeholder="e.g., 1000000"
                                         type="text"
                                         value={marketCapital}
-                                        onChange={(e) => setMarketCapital(e.target.value)}
+                                        onChange={(e) => setMarketCapital(e.target.value.replace(/[^0-9.]/g, ''))}
                                         className="pl-10"
                                     />
                                 </div>
