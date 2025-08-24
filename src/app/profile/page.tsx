@@ -24,7 +24,6 @@ export default function ProfilePage() {
     const [loading, setLoading] = useState(true);
     const router = useRouter();
     const { toast } = useToast();
-    const [activeTab, setActiveTab] = useState('profile');
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
 
@@ -199,176 +198,142 @@ export default function ProfilePage() {
             <h1 className="text-3xl font-bold text-foreground mb-2">Account Settings</h1>
             <p className="text-muted-foreground mb-8">Manage your profile, password, and account settings.</p>
 
-            <div className="grid grid-cols-2 gap-4 max-w-xs mb-8">
-                 <button
-                    onClick={() => setActiveTab('profile')}
-                    className={cn(
-                        "flex items-center justify-center gap-2 p-2 rounded-lg font-semibold text-sm transition-all duration-300 transform",
-                        "focus:outline-none focus:ring-2 focus:ring-offset-2",
-                        activeTab === 'profile'
-                            ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg scale-105'
-                            : 'bg-card text-card-foreground border hover:bg-muted'
-                    )}
-                >
-                    <UserCircle className="w-4 h-4" />
-                    Profile
-                </button>
-                <button
-                    onClick={() => setActiveTab('password')}
-                    className={cn(
-                        "flex items-center justify-center gap-2 p-2 rounded-lg font-semibold text-sm transition-all duration-300 transform",
-                        "focus:outline-none focus:ring-2 focus:ring-offset-2",
-                        activeTab === 'password'
-                            ? 'bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow-lg scale-105'
-                            : 'bg-card text-card-foreground border hover:bg-muted'
-                    )}
-                >
-                    <Shield className="w-4 h-4" />
-                    Password
-                </button>
-            </div>
-
-            <div>
-                {activeTab === 'profile' && (
-                    <div className="space-y-8">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Personal Information</CardTitle>
-                                <CardDescription>Update your personal details here.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <form onSubmit={handleProfileUpdate}>
-                                    <div className="flex flex-col items-center space-y-4 mb-8">
-                                        <div className="relative">
-                                            <Avatar className="h-32 w-32 border-4 border-primary/20">
-                                                <AvatarImage src={userData?.photoURL || user?.photoURL || "https://placehold.co/128x128.png"} alt={userData?.username} data-ai-hint="trader avatar"/>
-                                                <AvatarFallback className="text-4xl">{userData?.username?.charAt(0).toUpperCase()}</AvatarFallback>
-                                            </Avatar>
-                                            <Button type="button" size="icon" className="absolute bottom-1 right-1 rounded-full h-8 w-8" onClick={handleAvatarClick} disabled={uploading}>
-                                                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4"/>}
-                                                <span className="sr-only">Change photo</span>
-                                            </Button>
-                                            <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
-                                        </div>
-                                        <div className="text-center">
-                                            <h2 className="text-2xl font-bold">{userData?.username}</h2>
-                                             <div className="flex items-center gap-2 text-muted-foreground mt-1">
-                                                <span>User ID: {userData?.userId}</span>
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                                                    onClick={() => copyToClipboard(userData?.userId)}
-                                                >
-                                                    <Copy className="h-4 w-4" />
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <Separator />
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="username">Username</Label>
-                                            <Input id="username" value={profileData.username} disabled />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="nickname">Nickname</Label>
-                                            <div className="relative">
-                                                <Input id="nickname" value={profileData.nickname} onChange={(e) => setProfileData({...profileData, nickname: e.target.value })} placeholder="e.g. Pro Trader" className="pr-20" />
-                                                <Button type="submit" size="sm" className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7">Save</Button>
-                                            </div>
-                                        </div>
-                                        <div className="space-y-2 md:col-span-2">
-                                            <Label htmlFor="email">Email</Label>
-                                            <Input id="email" type="email" value={profileData.email} disabled />
-                                        </div>
-                                    </div>
-                                </form>
-                            </CardContent>
-                        </Card>
-                        
-                        <Card className="animate-fade-in">
-                             <CardHeader>
-                                <CardTitle>Account Verification</CardTitle>
-                                <CardDescription>Check your email and identity verification status.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-6">
-                                <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
-                                    <div className="flex items-center gap-4">
-                                        {user?.emailVerified ? (
-                                            <MailCheck className="w-8 h-8 text-green-500" />
-                                        ) : (
-                                            <AlertTriangle className="w-8 h-8 text-yellow-500" />
-                                        )}
-                                        <div>
-                                            <h3 className="font-semibold text-foreground">Email Verification</h3>
-                                            <p className="text-sm text-muted-foreground">Your email address status.</p>
-                                        </div>
-                                    </div>
-                                    {user?.emailVerified ? (
-                                        <div className="flex items-center gap-2 text-green-600 font-medium">
-                                            <CheckCircle className="w-5 h-5"/>
-                                            <span>Verified</span>
-                                        </div>
-                                    ) : (
-                                        <Button size="sm" variant="outline" className="text-yellow-600 border-yellow-500 hover:bg-yellow-50 hover:text-yellow-700">
-                                            Verify Now
-                                        </Button>
-                                    )}
+            <div className="space-y-8">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Personal Information</CardTitle>
+                        <CardDescription>Update your personal details here.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleProfileUpdate}>
+                            <div className="flex flex-col items-center space-y-4 mb-8">
+                                <div className="relative">
+                                    <Avatar className="h-32 w-32 border-4 border-primary/20">
+                                        <AvatarImage src={userData?.photoURL || user?.photoURL || "https://placehold.co/128x128.png"} alt={userData?.username} data-ai-hint="trader avatar"/>
+                                        <AvatarFallback className="text-4xl">{userData?.username?.charAt(0).toUpperCase()}</AvatarFallback>
+                                    </Avatar>
+                                    <Button type="button" size="icon" className="absolute bottom-1 right-1 rounded-full h-8 w-8" onClick={handleAvatarClick} disabled={uploading}>
+                                        {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4"/>}
+                                        <span className="sr-only">Change photo</span>
+                                    </Button>
+                                    <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
                                 </div>
-                                <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
-                                    <div className="flex items-center gap-4">
-                                        {userData?.isVerified ? (
-                                            <Shield className="w-8 h-8 text-green-500" />
-                                        ) : (
-                                            <AlertTriangle className="w-8 h-8 text-yellow-500" />
-                                        )}
-                                        <div>
-                                            <h3 className="font-semibold text-foreground">Identity Verification</h3>
-                                            <p className="text-sm text-muted-foreground">Your identity verification status.</p>
-                                        </div>
-                                    </div>
-                                    {userData?.isVerified ? (
-                                         <div className="flex items-center gap-2 text-green-600 font-medium">
-                                            <CheckCircle className="w-5 h-5"/>
-                                            <span>Verified</span>
-                                        </div>
-                                    ) : (
-                                        <Button size="sm" variant="outline" className="text-yellow-600 border-yellow-500 hover:bg-yellow-50 hover:text-yellow-700">
-                                            Verify Now
+                                <div className="text-center">
+                                    <h2 className="text-2xl font-bold">{userData?.username}</h2>
+                                     <div className="flex items-center gap-2 text-muted-foreground mt-1">
+                                        <span>User ID: {userData?.userId}</span>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                                            onClick={() => copyToClipboard(userData?.userId)}
+                                        >
+                                            <Copy className="h-4 w-4" />
                                         </Button>
-                                    )}
+                                    </div>
                                 </div>
-                            </CardContent>
-                        </Card>
-                    </div>
-                )}
-                {activeTab === 'password' && (
-                     <Card>
-                        <CardHeader>
-                            <CardTitle>Change Password</CardTitle>
-                            <CardDescription>For security, please do not share your password with anyone.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <form onSubmit={handlePasswordUpdate} className="space-y-6 max-w-md">
+                            </div>
+                            <Separator />
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                                 <div className="space-y-2">
-                                    <Label htmlFor="currentPassword">Current Password</Label>
-                                    <Input id="currentPassword" type="password" value={passwordData.currentPassword} onChange={e => setPasswordData({...passwordData, currentPassword: e.target.value})} required/>
-                                </div>
-                                 <div className="space-y-2">
-                                    <Label htmlFor="newPassword">New Password</Label>
-                                    <Input id="newPassword" type="password" value={passwordData.newPassword} onChange={e => setPasswordData({...passwordData, newPassword: e.target.value})} required/>
+                                    <Label htmlFor="username">Username</Label>
+                                    <Input id="username" value={profileData.username} disabled />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                                    <Input id="confirmPassword" type="password" value={passwordData.confirmPassword} onChange={e => setPasswordData({...passwordData, confirmPassword: e.target.value})} required/>
+                                    <Label htmlFor="nickname">Nickname</Label>
+                                    <div className="relative">
+                                        <Input id="nickname" value={profileData.nickname} onChange={(e) => setProfileData({...profileData, nickname: e.target.value })} placeholder="e.g. Pro Trader" className="pr-20" />
+                                        <Button type="submit" size="sm" className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7">Save</Button>
+                                    </div>
                                 </div>
-                                <Button type="submit">Update Password</Button>
-                            </form>
-                        </CardContent>
-                    </Card>
-                )}
+                                <div className="space-y-2 md:col-span-2">
+                                    <Label htmlFor="email">Email</Label>
+                                    <Input id="email" type="email" value={profileData.email} disabled />
+                                </div>
+                            </div>
+                        </form>
+                    </CardContent>
+                </Card>
+                
+                <Card className="animate-fade-in">
+                     <CardHeader>
+                        <CardTitle>Account Verification</CardTitle>
+                        <CardDescription>Check your email and identity verification status.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
+                            <div className="flex items-center gap-4">
+                                {user?.emailVerified ? (
+                                    <MailCheck className="w-8 h-8 text-green-500" />
+                                ) : (
+                                    <AlertTriangle className="w-8 h-8 text-yellow-500" />
+                                )}
+                                <div>
+                                    <h3 className="font-semibold text-foreground">Email Verification</h3>
+                                    <p className="text-sm text-muted-foreground">Your email address status.</p>
+                                </div>
+                            </div>
+                            {user?.emailVerified ? (
+                                <div className="flex items-center gap-2 text-green-600 font-medium">
+                                    <CheckCircle className="w-5 h-5"/>
+                                    <span>Verified</span>
+                                </div>
+                            ) : (
+                                <Button size="sm" variant="outline" className="text-yellow-600 border-yellow-500 hover:bg-yellow-50 hover:text-yellow-700">
+                                    Verify Now
+                                </Button>
+                            )}
+                        </div>
+                        <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
+                            <div className="flex items-center gap-4">
+                                {userData?.isVerified ? (
+                                    <Shield className="w-8 h-8 text-green-500" />
+                                ) : (
+                                    <AlertTriangle className="w-8 h-8 text-yellow-500" />
+                                )}
+                                <div>
+                                    <h3 className="font-semibold text-foreground">Identity Verification</h3>
+                                    <p className="text-sm text-muted-foreground">Your identity verification status.</p>
+                                </div>
+                            </div>
+                            {userData?.isVerified ? (
+                                 <div className="flex items-center gap-2 text-green-600 font-medium">
+                                    <CheckCircle className="w-5 h-5"/>
+                                    <span>Verified</span>
+                                </div>
+                            ) : (
+                                <Button size="sm" variant="outline" className="text-yellow-600 border-yellow-500 hover:bg-yellow-50 hover:text-yellow-700">
+                                    Verify Now
+                                </Button>
+                            )}
+                        </div>
+                    </CardContent>
+                </Card>
+                
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Change Password</CardTitle>
+                        <CardDescription>For security, please do not share your password with anyone.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handlePasswordUpdate} className="space-y-6 max-w-md">
+                            <div className="space-y-2">
+                                <Label htmlFor="currentPassword">Current Password</Label>
+                                <Input id="currentPassword" type="password" value={passwordData.currentPassword} onChange={e => setPasswordData({...passwordData, currentPassword: e.target.value})} required/>
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="newPassword">New Password</Label>
+                                <Input id="newPassword" type="password" value={passwordData.newPassword} onChange={e => setPasswordData({...passwordData, newPassword: e.target.value})} required/>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                                <Input id="confirmPassword" type="password" value={passwordData.confirmPassword} onChange={e => setPasswordData({...passwordData, confirmPassword: e.target.value})} required/>
+                            </div>
+                            <Button type="submit">Update Password</Button>
+                        </form>
+                    </CardContent>
+                </Card>
             </div>
         </div>
     );
