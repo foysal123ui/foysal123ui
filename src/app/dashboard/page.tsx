@@ -6,7 +6,7 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
-import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, Cpu, MemoryStick, Network, HardDrive, ArrowDownToLine, ArrowUpFromLine, History as HistoryIcon, List, ChevronDown, UserCircle } from 'lucide-react';
+import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, Cpu, MemoryStick, Network, HardDrive, ArrowDownToLine, ArrowUpFromLine, History as HistoryIcon, List, ChevronDown, UserCircle, Check } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -54,7 +54,9 @@ function AccountCard({ username }: { username?: string }) {
                         <h3 className="font-semibold text-lg text-foreground">{username ? `${username}_01` : '00000002'}</h3>
                     </div>
                     <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50 dark:bg-green-900/50 dark:text-green-300 dark:border-green-500/50">Real ✅</Badge>
+                        <Badge variant="outline" className="flex items-center gap-1 text-green-600 border-green-300 bg-green-50 dark:bg-green-900/50 dark:text-green-300 dark:border-green-500/50">
+                          Main Account <Check className="w-4 h-4" />
+                        </Badge>
                     </div>
                 </div>
                 <p className="text-3xl font-bold text-foreground mb-4">6578.67 USD</p>
@@ -321,5 +323,7 @@ export default function DashboardPage() {
 
 
 
+
+    
 
     
