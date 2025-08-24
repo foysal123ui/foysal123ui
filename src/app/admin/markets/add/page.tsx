@@ -120,8 +120,7 @@ export default function AddMarketPage() {
                                 <div className="relative">
                                     <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                                     <Input 
-                                        id="market-capital" 
-                                        type="number"
+                                        id="market-capital"
                                         placeholder="e.g., 1000000"
                                         value={marketCapital}
                                         onChange={(e) => setMarketCapital(e.target.value)}
