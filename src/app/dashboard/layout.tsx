@@ -27,9 +27,9 @@ function Header() {
     
     const navLinks = [
         { href: "/dashboard", label: "Dashboard" },
-        { href: "#", label: "Trade" },
-        { href: "#", label: "Markets" },
-        { href: "#", label: "Wallet" },
+        { href: "/trade", label: "Trade" },
+        { href: "/markets", label: "Markets" },
+        { href: "/wallet", label: "Wallet" },
     ];
 
     return (
@@ -76,7 +76,7 @@ function Header() {
 
 
             <div className="flex w-full items-center justify-end gap-2 md:ml-auto">
-                <Button variant="ghost" className="hidden md:flex">
+                <Button variant="ghost" className="flex">
                     <Wallet className="h-4 w-4 mr-2"/>
                     0.00 USD
                 </Button>
@@ -90,7 +90,7 @@ function Header() {
                 </Button>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="rounded-full">
+                        <Button variant="ghost" size="icon" className="rounded-full hidden md:flex">
                             <Avatar className="h-8 w-8">
                                 <AvatarImage src="https://placehold.co/40x40.png" alt="@trader" data-ai-hint="trader avatar" />
                                 <AvatarFallback>TR</AvatarFallback>
