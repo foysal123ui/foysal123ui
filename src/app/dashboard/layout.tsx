@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Logo } from '@/components/logo';
@@ -218,7 +218,7 @@ function BottomNav() {
         { href: "/dashboard", label: "Accounts", icon: <Home className="w-5 h-5" /> },
         { href: "/trade", label: "Trade", icon: <PlusCircle className="w-6 h-6" /> },
         { href: "/markets", label: "Markets", icon: <TrendingUp className="w-5 h-5" /> },
-        { href: "/trade", label: "Perfomance", icon: <BarChart className="w-5 h-5" /> },
+        { href: "/performance", label: "Performance", icon: <BarChart className="w-5 h-5" /> },
         { href: "/profile", label: "Profile", icon: <UserCircle className="w-5 h-5" /> }
     ];
 
@@ -289,5 +289,7 @@ export default function DashboardLayout({
         </div>
     );
 }
+
+    
 
     
