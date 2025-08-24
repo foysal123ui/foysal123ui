@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 const marketData = [
     { name: 'Bitcoin', price: '$68,234.56', change: '+2.5%', changeType: 'increase', icon: <Bitcoin className="w-6 h-6 text-orange-400" /> },
     { name: 'Ethereum', price: '$3,543.89', change: '-1.2%', changeType: 'decrease', icon: <svg className="w-6 h-6 text-gray-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.75l-6.25 10.5L12 17.5l6.25-5.25L12 1.75zM5.75 13.25L12 22.25l6.25-9-6.25 5.25-6.25-5.25z"/></svg> },
-    { name: 'Solana', price: '$150.12', change: '+5.8%', changeType: 'increase', icon: <svg className="w-6 h-6 text-purple-400" viewBox="0 0 24 24" fill="currentColor"><path d="M4.64 10.42c-.25 0-.48.1-.64.29a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm5.32-2.5c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm-5.32 5.02c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm5.32 2.52c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm5.32-2.52c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm-2.66-5.02c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm5.32-2.5c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zM9.96 18.2c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm-2.66-5.01c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.g4.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29z"/></svg> },
+    { name: 'Solana', price: '$150.12', change: '+5.8%', changeType: 'increase', icon: <svg className="w-6 h-6 text-purple-400" viewBox="0 0 24 24" fill="currentColor"><path d="M4.64 10.42c-.25 0-.48.1-.64.29a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm5.32-2.5c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm-5.32 5.02c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm5.32 2.52c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm5.32-2.52c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm-2.66-5.02c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48. ২৮.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm5.32-2.5c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zM9.96 18.2c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm-2.66-5.01c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.g4.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29z"/></svg> },
 ];
 
 const recentActivities = [
@@ -79,22 +79,17 @@ function AiTradingTools() {
     ];
 
     return (
-        <Card className="shadow-lg rounded-xl bg-card border-border">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-primary">
-                    <Sparkles className="w-5 h-5" />
-                    Get an edge with AI-powered insights and assistance
-                </CardTitle>
-                <CardDescription>Harness the power of AI for smarter trading decisions and support.</CardDescription>
-            </CardHeader>
-            <CardContent>
+        <Card className="bg-card border-border shadow-md">
+            <CardContent className="p-4">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {tools.map((tool, index) => (
                          <div key={tool.label} className="group cursor-pointer">
-                            <div className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg transition-all duration-300 bg-muted/50 hover:bg-muted">
+                            <div className="flex flex-col items-center justify-center gap-3 p-4 rounded-xl transition-all duration-300 bg-background/50 border-2 border-transparent hover:border-primary/50 hover:bg-muted">
                                 <div className="relative w-16 h-16 flex items-center justify-center">
                                     <div className="absolute inset-0 bg-primary/10 rounded-full blur-lg group-hover:blur-xl transition-all duration-300"></div>
-                                    <tool.icon className="w-8 h-8 text-foreground animate-float" style={{ animationDelay: `${index * 150}ms` }} />
+                                    <div className="relative rounded-full p-4 bg-background/50 backdrop-blur-sm border border-foreground/10 shadow-inner">
+                                        <tool.icon className="w-8 h-8 text-foreground animate-float" style={{ animationDelay: `${index * 150}ms` }} />
+                                    </div>
                                     <Sparkles className="absolute -top-1 -right-1 w-4 h-4 text-primary bg-background rounded-full p-0.5" />
                                 </div>
                                 <span className="text-xs text-center font-semibold text-foreground transition-colors">
@@ -108,6 +103,7 @@ function AiTradingTools() {
         </Card>
     );
 }
+
 
 
 function DesktopQuickNav() {
@@ -340,9 +336,5 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-    
-
-    
 
     
