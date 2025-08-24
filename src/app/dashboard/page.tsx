@@ -52,10 +52,9 @@ function AccountCard({ username }: { username?: string }) {
                     <div className="flex items-center gap-2 cursor-pointer">
                         <UserCircle className="w-6 h-6 text-muted-foreground" />
                         <h3 className="font-semibold text-lg text-foreground">{username ? `${username}_01` : '00000002'}</h3>
-                        <ChevronDown className="w-5 h-5 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50 dark:bg-green-900/50 dark:text-green-300 dark:border-green-500/50">Real</Badge>
+                        <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50 dark:bg-green-900/50 dark:text-green-300 dark:border-green-500/50">Real ✅</Badge>
                     </div>
                 </div>
                 <p className="text-3xl font-bold text-foreground mb-4">6578.67 USD</p>
@@ -321,3 +320,6 @@ export default function DashboardPage() {
     
 
 
+
+
+    
