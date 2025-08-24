@@ -224,7 +224,7 @@ function BottomNav() {
     ];
 
     return(
-        <div className="fixed bottom-0 left-0 z-50 w-full h-20 bg-background/95 backdrop-blur-sm border-t border-border md:hidden">
+        <div className="fixed bottom-0 left-0 z-50 w-full h-20 bg-white dark:bg-slate-900 border-t border-border md:hidden">
             <div className="grid h-full grid-cols-5 mx-auto">
                 {navItems.map((item) => {
                     const isActive = pathname === item.href;
@@ -275,5 +275,7 @@ export default function DashboardLayout({
         </div>
     );
 }
+
+    
 
     
