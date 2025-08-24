@@ -45,7 +45,7 @@ export default function Home() {
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <Button size="lg" asChild>
-                <Link href="#">
+                <Link href="/register">
                   Start Trading <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
@@ -133,7 +133,9 @@ export default function Home() {
                   </ul>
                 </CardContent>
                 <CardFooter>
-                  <Button className="w-full">Start for free</Button>
+                  <Button className="w-full" asChild>
+                    <Link href="/register">Start for free</Link>
+                  </Button>
                 </CardFooter>
               </Card>
               <Card className="border-primary flex flex-col bg-secondary/50">
