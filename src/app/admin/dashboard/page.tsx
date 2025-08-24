@@ -30,7 +30,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Legend, ResponsiveContainer, Line, LineChart } from 'recharts';
 import { Badge } from '@/components/ui/badge';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import Link from 'next/link';
 
 
 const chartData = [
@@ -107,9 +110,11 @@ function SidebarMenuContent() {
             <SidebarContent>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton isActive tooltip={{ children: "Dashboard" }}>
+                        <SidebarMenuButton asChild isActive tooltip={{ children: "Dashboard" }}>
+                          <Link href="/admin/dashboard">
                             <LayoutDashboard />
                             <span>Dashboard</span>
+                          </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                     <Collapsible open={isUsersOpen} onOpenChange={setIsUsersOpen}>
@@ -127,8 +132,10 @@ function SidebarMenuContent() {
                         <CollapsibleContent>
                              <SidebarMenu className="pl-6">
                                 <SidebarMenuItem>
-                                    <SidebarMenuButton>
-                                        <span>All Users</span>
+                                    <SidebarMenuButton asChild>
+                                        <Link href="/admin/users">
+                                          <span>All Users</span>
+                                        </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                                 <SidebarMenuItem>
@@ -163,6 +170,17 @@ function SidebarMenuContent() {
 
 
 export default function AdminDashboardPage() {
+  const [totalUsers, setTotalUsers] = useState(0);
+
+  useEffect(() => {
+    async function fetchUsers() {
+      const usersCollection = collection(db, 'users');
+      const usersSnapshot = await getDocs(usersCollection);
+      setTotalUsers(usersSnapshot.size);
+    }
+    fetchUsers();
+  }, []);
+
   return (
     <div className="bg-black min-h-dvh">
       <SidebarProvider>
@@ -229,7 +247,7 @@ export default function AdminDashboardPage() {
                         <Users className="h-4 w-4 text-slate-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-slate-100">1,234</div>
+                        <div className="text-2xl font-bold text-slate-100">{totalUsers}</div>
                         <p className="text-xs text-green-400 flex items-center gap-1">+20.1% from last month <ArrowUp className="h-3 w-3" /></p>
                     </CardContent>
                 </Card>
