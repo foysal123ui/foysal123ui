@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -50,7 +50,7 @@ function Header() {
                         </SheetHeader>
                         <nav className="grid gap-6 text-lg font-medium mt-6">
                             {navLinks.map(link => (
-                                <Link key={link.href} href={link.href} className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
+                                <Link key={link.label} href={link.href} className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
                                     {link.label === "Dashboard" && <Home className="h-5 w-5" />}
                                     {link.label === "Trade" && <TrendingUp className="h-5 w-5" />}
                                     {link.label === "Markets" && <TrendingUp className="h-5 w-5" />}
@@ -68,7 +68,7 @@ function Header() {
 
             <nav className="hidden md:flex flex-1 items-center justify-center space-x-6 text-sm font-medium">
                 {navLinks.map(link => (
-                    <Link key={link.href} href={link.href} className="text-foreground/60 transition-colors hover:text-foreground/80">
+                    <Link key={link.label} href={link.href} className="text-foreground/60 transition-colors hover:text-foreground/80">
                         {link.label}
                     </Link>
                 ))}
@@ -156,10 +156,8 @@ export default function DashboardLayout({
     return (
         <div className="flex min-h-screen w-full flex-col bg-muted/40">
             <Header />
-            <div className="flex-grow">{children}</div>
+            <main className="flex-grow">{children}</main>
             <BottomNav />
         </div>
     );
 }
-
-    
