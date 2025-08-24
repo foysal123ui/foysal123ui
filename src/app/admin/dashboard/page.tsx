@@ -26,7 +26,7 @@ import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ChartTooltip, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
 import { Line, LineChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from 'recharts';
 import React, { useEffect, useState } from 'react';
 import { collection, onSnapshot } from 'firebase/firestore';
@@ -291,19 +291,19 @@ export default function AdminDashboardPage() {
                         <CardTitle className="text-primary">User Growth</CardTitle>
                         <CardDescription>New users in the last 6 months.</CardDescription>
                     </CardHeader>
-                    <CardContent className="h-[250px] w-full">
-                         <ResponsiveContainer width="100%" height="100%">
-                            <LineChart data={chartData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                    <CardContent className="h-[250px] w-full pl-0">
+                         <ChartContainer config={chartConfig} className="w-full h-full">
+                            <LineChart accessibilityLayer data={chartData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                                <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                                <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+                                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                                 <ChartTooltip 
                                     cursor={false}
                                     content={<ChartTooltipContent indicator="line" />} 
                                 />
                                 <Line type="monotone" dataKey="users" stroke="hsl(var(--primary))" strokeWidth={2} dot={{r: 4, fill: "hsl(var(--primary))"}} activeDot={{ r: 8, style: {stroke: "hsl(var(--primary))"} }} />
                             </LineChart>
-                        </ResponsiveContainer>
+                        </ChartContainer>
                     </CardContent>
                   </Card>
                   <Card className="lg:col-span-2 flex flex-col">
@@ -335,3 +335,4 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
