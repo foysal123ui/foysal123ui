@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { ThemeProvider } from '@/components/theme-provider';
 
 export default function AdminLayout({
@@ -19,31 +19,30 @@ export default function AdminLayout({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // First, check for the session token in localStorage for a quicker verification
+    const sessionToken = localStorage.getItem('admin_auth_token');
+    
     const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
-      if (user) {
-        // User is logged in with Firebase, now check if they are an admin
+      if (user && sessionToken === user.uid) {
+        // User is logged in and session token matches. Assume admin and verify.
         const adminDocRef = doc(db, 'admins', user.uid);
         try {
           const adminDoc = await getDoc(adminDocRef);
           if (adminDoc.exists() && adminDoc.data().role === 'admin') {
-            // User is an admin
             setIsVerified(true);
-          } else if (!adminDoc.exists()) {
-            // If the doc doesn't exist, this might be the first login. Create it.
-            // This is a failsafe for the logic in the login page.
-            await setDoc(adminDocRef, { email: user.email, role: 'admin' }, { merge: true });
-            setIsVerified(true);
-          }
-          else {
-            // Not an admin, redirect to home or login page
-            router.replace('/');
+          } else {
+            // If doc doesn't exist or role is wrong, clear token and redirect
+            localStorage.removeItem('admin_auth_token');
+            router.replace('/ai-admin-system');
           }
         } catch (error) {
           console.error("Error checking admin status:", error);
-          router.replace('/');
+          localStorage.removeItem('admin_auth_token');
+          router.replace('/ai-admin-system');
         }
       } else {
-        // Not logged in, redirect to admin login
+        // Not logged in or token mismatch, redirect to admin login
+        localStorage.removeItem('admin_auth_token');
         router.replace('/ai-admin-system');
       }
       setLoading(false);
@@ -65,7 +64,7 @@ export default function AdminLayout({
     // This part will be shown briefly if not verified before redirect
     return (
       <div className="flex min-h-dvh w-full items-center justify-center bg-background">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="text-muted-foreground">Redirecting to login...</p>
       </div>
     );
   }

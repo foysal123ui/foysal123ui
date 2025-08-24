@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast"
 import { KeyRound, ShieldCheck } from "lucide-react"
 import { auth, db } from "@/lib/firebase"
 import { signInWithEmailAndPassword, setPersistence, browserSessionPersistence } from "firebase/auth"
-import { doc, setDoc } from "firebase/firestore"
+import { doc, setDoc, getDoc } from "firebase/firestore"
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("admin@cxt.com")
@@ -32,12 +32,16 @@ export default function AdminLoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // This is a simplified check. In a real app, you'd have secure logic.
-      // We assume if login is successful with admin credentials, they are admin.
-      // For this project, we can write to the 'admins' collection upon first successful login
-      // to ensure the document exists. This part will only run once if the doc doesn't exist.
+      // Ensure the admin document exists in Firestore.
       const adminRef = doc(db, "admins", user.uid);
-      await setDoc(adminRef, { email: user.email, role: 'admin' }, { merge: true });
+      const adminDoc = await getDoc(adminRef);
+
+      if (!adminDoc.exists()) {
+          await setDoc(adminRef, { email: user.email, role: 'admin' });
+      }
+      
+      // Set a session token in localStorage to speed up verification in AdminLayout
+      localStorage.setItem('admin_auth_token', user.uid);
       
       toast({
         title: "Success",
