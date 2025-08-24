@@ -76,7 +76,11 @@ function Header() {
 
 
             <div className="flex w-full items-center justify-end gap-2 md:ml-auto">
-                <Button variant="ghost" className="flex">
+                <Button variant="ghost" className="hidden md:flex">
+                    <Wallet className="h-4 w-4 mr-2"/>
+                    0.00 USD
+                </Button>
+                 <Button variant="ghost" className="flex md:hidden">
                     <Wallet className="h-4 w-4 mr-2"/>
                     0.00 USD
                 </Button>
@@ -118,35 +122,32 @@ function Header() {
 }
 
 function BottomNav() {
+    const navItems = [
+        { href: "/dashboard", label: "Home", icon: <Home className="w-5 h-5 mb-1" /> },
+        { href: "#", label: "Wallet", icon: <Wallet className="w-5 h-5 mb-1" /> },
+        { href: "/trade", label: "Trade", icon: <PlusCircle className="w-5 h-5 mb-1" /> },
+        { href: "#", label: "Markets", icon: <TrendingUp className="w-5 h-5 mb-1" /> },
+        { href: "#", label: "Profile", icon: <UserCircle className="w-5 h-5 mb-1" /> }
+    ];
+
     return(
         <div className="fixed bottom-0 left-0 z-50 w-full h-16 bg-background border-t border-border md:hidden">
             <div className="grid h-full max-w-lg grid-cols-5 mx-auto font-medium">
-                <Link href="/dashboard" className="inline-flex flex-col items-center justify-center px-5 hover:bg-accent text-primary">
-                    <Home className="w-5 h-5 mb-1" />
-                    <span className="text-xs">Home</span>
-                </Link>
-                <Link href="#" className="inline-flex flex-col items-center justify-center px-5 hover:bg-accent text-muted-foreground">
-                    <Wallet className="w-5 h-5 mb-1" />
-                    <span className="text-xs">Wallet</span>
-                </Link>
-                <button type="button" className="inline-flex flex-col items-center justify-center px-5 text-primary">
-                    <div className="w-12 h-12 -mt-6 bg-primary rounded-full flex items-center justify-center text-primary-foreground shadow-lg">
-                       <PlusCircle className="w-6 h-6" />
-                    </div>
-                    <span className="text-xs mt-1">Trade</span>
-                </button>
-                <Link href="#" className="inline-flex flex-col items-center justify-center px-5 hover:bg-accent text-muted-foreground">
-                    <TrendingUp className="w-5 h-5 mb-1" />
-                    <span className="text-xs">Markets</span>
-                </Link>
-                <Link href="#" className="inline-flex flex-col items-center justify-center px-5 hover:bg-accent text-muted-foreground">
-                    <MessageSquare className="w-5 h-5 mb-1" />
-                    <span className="text-xs">Support</span>
-                </Link>
+                {navItems.map((item, index) => (
+                    <Link
+                        key={item.label}
+                        href={item.href}
+                        className={`inline-flex flex-col items-center justify-center px-5 hover:bg-accent ${index === 0 ? 'text-primary' : 'text-muted-foreground'}`}
+                    >
+                        {item.icon}
+                        <span className="text-xs">{item.label}</span>
+                    </Link>
+                ))}
             </div>
         </div>
-    )
+    );
 }
+
 
 export default function DashboardLayout({
     children,
