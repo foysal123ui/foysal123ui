@@ -329,39 +329,42 @@ export default function ProfilePage() {
                         <CardDescription>Manage your account security settings.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                            <DialogTrigger asChild>
-                                <Button>Change Password</Button>
-                            </DialogTrigger>
-                            <DialogContent className="sm:max-w-[425px]">
-                                <DialogHeader>
-                                    <DialogTitle>Change Password</DialogTitle>
-                                    <DialogDescription>
-                                        For security, please do not share your password with anyone.
-                                    </DialogDescription>
-                                </DialogHeader>
-                                <form onSubmit={handlePasswordUpdate} className="space-y-6 py-4">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="currentPassword">Current Password</Label>
-                                        <Input id="currentPassword" type="password" value={passwordData.currentPassword} onChange={e => setPasswordData({...passwordData, currentPassword: e.target.value})} required/>
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="newPassword">New Password</Label>
-                                        <Input id="newPassword" type="password" value={passwordData.newPassword} onChange={e => setPasswordData({...passwordData, newPassword: e.target.value})} required/>
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                                        <Input id="confirmPassword" type="password" value={passwordData.confirmPassword} onChange={e => setPasswordData({...passwordData, confirmPassword: e.target.value})} required/>
-                                    </div>
-                                    <DialogFooter>
-                                        <DialogClose asChild>
-                                            <Button type="button" variant="secondary">Cancel</Button>
-                                        </DialogClose>
-                                        <Button type="submit">Update Password</Button>
-                                    </DialogFooter>
-                                </form>
-                            </DialogContent>
-                        </Dialog>
+                        <div className="flex items-center gap-2">
+                            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                                <DialogTrigger asChild>
+                                    <Button>Change Password</Button>
+                                </DialogTrigger>
+                                <DialogContent className="sm:max-w-[425px]">
+                                    <DialogHeader>
+                                        <DialogTitle>Change Password</DialogTitle>
+                                        <DialogDescription>
+                                            For security, please do not share your password with anyone.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    <form onSubmit={handlePasswordUpdate} className="space-y-6 py-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="currentPassword">Current Password</Label>
+                                            <Input id="currentPassword" type="password" value={passwordData.currentPassword} onChange={e => setPasswordData({...passwordData, currentPassword: e.target.value})} required/>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="newPassword">New Password</Label>
+                                            <Input id="newPassword" type="password" value={passwordData.newPassword} onChange={e => setPasswordData({...passwordData, newPassword: e.target.value})} required/>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                                            <Input id="confirmPassword" type="password" value={passwordData.confirmPassword} onChange={e => setPasswordData({...passwordData, confirmPassword: e.target.value})} required/>
+                                        </div>
+                                        <DialogFooter>
+                                            <DialogClose asChild>
+                                                <Button type="button" variant="secondary">Cancel</Button>
+                                            </DialogClose>
+                                            <Button type="submit">Update Password</Button>
+                                        </DialogFooter>
+                                    </form>
+                                </DialogContent>
+                            </Dialog>
+                             <Button variant="outline">Two Factor</Button>
+                        </div>
                     </CardContent>
                 </Card>
             </div>
@@ -369,3 +372,4 @@ export default function ProfilePage() {
     );
 }
 
+    
