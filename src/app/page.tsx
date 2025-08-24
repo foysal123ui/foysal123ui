@@ -34,36 +34,34 @@ export default function Home() {
     <div className="flex min-h-screen flex-col bg-background">
       <Header />
       <main className="flex-1">
-        <section className="container grid items-center gap-6 pb-8 pt-6 md:py-20">
-          <div className="mx-auto max-w-4xl text-center">
+        <section className="container grid items-center gap-8 py-12 md:py-20 lg:grid-cols-2">
+          <div className="flex flex-col items-start gap-6">
             <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
-              প্রফেশনাল ট্রেডিং, আপনার হাতের মুঠোয়
+              সুযোগ তৈরির জন্য ব্রোকার। সর্বোচ্চ ট্রেড করুন
             </h1>
-            <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
+            <p className="max-w-xl text-lg text-muted-foreground">
               রিয়েল-টাইম ডেটা, নিরাপদ ট্রেডিং, এবং পেপার ট্রেডিং দিয়ে আপনার যাত্রা শুরু করুন। আমাদের প্ল্যাটফর্ম আপনাকে সফল হওয়ার জন্য প্রয়োজনীয় সমস্ত টুলস সরবরাহ করে।
             </p>
-            <div className="mt-8 flex justify-center gap-4">
+            <div className="flex flex-col sm:flex-row justify-center gap-4">
               <Button size="lg" asChild>
                 <Link href="#">
-                  শুরু করুন <ArrowRight className="ml-2 h-5 w-5" />
+                  ট্রেডিং শুরু করুন <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
               <Button size="lg" variant="outline">
-                আরও জানুন
+                ডেমো অ্যাক্সেস
               </Button>
             </div>
           </div>
-          <div className="relative mx-auto mt-12 w-full max-w-5xl">
-            <div className="absolute -top-8 -left-8 w-72 h-72 bg-primary/10 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-            <div className="absolute -bottom-8 -right-8 w-72 h-72 bg-accent/10 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob [animation-delay:2s]"></div>
+          <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
             <div className="relative">
               <Image
-                src="https://placehold.co/1200x600.png"
-                alt="Dashboard Preview"
-                width={1200}
-                height={600}
-                className="rounded-lg border bg-card shadow-2xl"
-                data-ai-hint="finance chart dashboard"
+                src="https://placehold.co/600x800.png"
+                alt="Broker"
+                width={600}
+                height={800}
+                className="rounded-lg object-cover"
+                data-ai-hint="professional businessman"
               />
             </div>
           </div>
