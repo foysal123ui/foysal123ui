@@ -6,7 +6,7 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
-import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, Cpu, MemoryStick, Network, HardDrive } from 'lucide-react';
+import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, Cpu, MemoryStick, Network, HardDrive, ArrowDownCircle, ArrowUpCircle, History as HistoryIcon, List, ChevronDown } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -38,6 +38,41 @@ const chartConfig = {
   usage: { label: "CPU Usage", color: "hsl(var(--primary))" },
 };
 
+function AccountCard({ username }: { username?: string }) {
+    const actions = [
+        { label: 'Deposit', icon: <ArrowDownCircle className="w-6 h-6 text-muted-foreground" /> },
+        { label: 'Withdraw', icon: <ArrowUpCircle className="w-6 h-6 text-muted-foreground" /> },
+        { label: 'History', icon: <HistoryIcon className="w-6 h-6 text-muted-foreground" /> },
+        { label: 'Details', icon: <List className="w-6 h-6 text-muted-foreground" /> },
+    ];
+    return (
+        <Card className="shadow-lg rounded-xl md:hidden">
+            <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                        <h3 className="font-semibold text-lg text-foreground"># {username ? `${username}_01` : '00000002'}</h3>
+                        <ChevronDown className="w-5 h-5 text-muted-foreground" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50">Real</Badge>
+                        <Badge variant="secondary">Standard</Badge>
+                    </div>
+                </div>
+                <p className="text-3xl font-bold text-foreground mb-4">6578.67 USD</p>
+                <div className="flex justify-around">
+                    {actions.map(action => (
+                        <div key={action.label} className="flex flex-col items-center gap-1 text-center">
+                            <Button variant="ghost" size="icon" className="bg-muted rounded-full h-12 w-12">
+                                {action.icon}
+                            </Button>
+                            <span className="text-xs text-muted-foreground font-medium">{action.label}</span>
+                        </div>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
 
 function SystemResourcesWidget() {
     return (
@@ -151,8 +186,8 @@ export default function DashboardPage() {
     return (
         <div className="flex flex-col min-h-screen bg-background">
             <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 pb-20 md:pb-8">
-                {/* Welcome Message */}
-                <div className="flex items-center justify-between">
+                {/* Welcome Message for Desktop */}
+                <div className="hidden md:flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl md:text-3xl font-bold text-foreground">
                             Welcome, {userData?.username || 'Trader'}!
@@ -164,6 +199,9 @@ export default function DashboardPage() {
                     </Button>
                 </div>
                 
+                {/* Account Card for Mobile */}
+                <AccountCard username={userData?.username} />
+
                 {/* System Resources Widget */}
                 <SystemResourcesWidget />
 
@@ -275,5 +313,7 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
 
     
