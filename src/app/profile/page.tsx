@@ -135,7 +135,7 @@ export default function ProfilePage() {
             <h1 className="text-3xl font-bold text-foreground mb-2">Account Settings</h1>
             <p className="text-muted-foreground mb-8">Manage your profile, password, and account settings.</p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mb-8">
+            <div className="grid grid-cols-2 gap-4 max-w-md mb-8">
                  <button
                     onClick={() => setActiveTab('profile')}
                     className={cn(
