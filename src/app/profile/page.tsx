@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { auth, db, storage } from '@/lib/firebase';
-import { onAuthStateChanged, User, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'firebase/auth';
+import { onAuthStateChanged, User, updatePassword, reauthenticateWithCredential, EmailAuthProvider, updateProfile } from 'firebase/auth';
 import { doc, getDoc, updateDoc, onSnapshot } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useRouter } from 'next/navigation';
@@ -147,9 +147,13 @@ export default function ProfilePage() {
             const storageRef = ref(storage, `profile_pictures/${user.uid}`);
             await uploadBytes(storageRef, file);
             const photoURL = await getDownloadURL(storageRef);
-
+            
             const userDocRef = doc(db, 'users', user.uid);
             await updateDoc(userDocRef, { photoURL });
+
+            if (auth.currentUser) {
+                await updateProfile(auth.currentUser, { photoURL });
+            }
 
             toast({
                 title: "Success",
@@ -223,7 +227,7 @@ export default function ProfilePage() {
                                     <div className="flex flex-col items-center space-y-4 mb-8">
                                         <div className="relative">
                                             <Avatar className="h-32 w-32 border-4 border-primary/20">
-                                                <AvatarImage src={userData?.photoURL || "https://placehold.co/128x128.png"} alt={userData?.username} data-ai-hint="trader avatar"/>
+                                                <AvatarImage src={userData?.photoURL || user?.photoURL || "https://placehold.co/128x128.png"} alt={userData?.username} data-ai-hint="trader avatar"/>
                                                 <AvatarFallback className="text-4xl">{userData?.username?.charAt(0).toUpperCase()}</AvatarFallback>
                                             </Avatar>
                                             <Button size="icon" className="absolute bottom-1 right-1 rounded-full h-8 w-8" onClick={handleAvatarClick} disabled={uploading}>
