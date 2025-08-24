@@ -6,7 +6,7 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
-import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, UserCircle, Check, History as HistoryIcon, List, ArrowDownToLine, ArrowUpFromLine, BarChart, LayoutDashboard, Briefcase } from 'lucide-react';
+import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, UserCircle, Check, History as HistoryIcon, List, ArrowDownToLine, ArrowUpFromLine, BarChart, LayoutDashboard, Briefcase, Newspaper, Sparkles, LifeBuoy, Bot, Flame } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -62,6 +62,47 @@ function AccountCard({ username, balance }: { username?: string, balance?: numbe
                                 <div className="text-foreground group-hover:text-primary">{action.icon}</div>
                                 <span className="text-xs text-muted-foreground font-medium">{action.label}</span>
                             </Button>
+                        </div>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
+function AiTradingTools() {
+    const tools = [
+        { label: "AI Monthly News", icon: Newspaper, gradient: "from-blue-500 to-cyan-400" },
+        { label: "AI Today's News", icon: Flame, gradient: "from-orange-500 to-amber-400" },
+        { label: "AI Support", icon: LifeBuoy, gradient: "from-emerald-500 to-green-400" },
+        { label: "AI Chat", icon: Bot, gradient: "from-purple-500 to-pink-500" }
+    ];
+
+    return (
+        <Card className="shadow-lg rounded-xl bg-card border-border">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-primary">
+                    <Sparkles className="w-5 h-5" />
+                    AI Trading Tools
+                </CardTitle>
+                <CardDescription>Get an edge with AI-powered insights and assistance.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {tools.map(tool => (
+                         <div key={tool.label} className="group cursor-pointer">
+                            <div className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg transition-colors duration-300 bg-muted/50 hover:bg-primary/10">
+                                <div className={cn(
+                                    "relative w-12 h-12 flex items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-md transition-transform duration-300 group-hover:scale-110",
+                                    tool.gradient
+                                )}>
+                                    <tool.icon className="w-6 h-6" />
+                                    <Sparkles className="absolute -top-1 -right-1 w-4 h-4 text-white bg-primary rounded-full p-0.5" />
+                                </div>
+                                <span className="text-xs text-center font-semibold text-foreground group-hover:text-primary transition-colors">
+                                    {tool.label}
+                                </span>
+                            </div>
                         </div>
                     ))}
                 </div>
@@ -211,6 +252,8 @@ export default function DashboardPage() {
                         </CardContent>
                     </Card>
                 </div>
+
+                <AiTradingTools />
 
                 {/* Main Content Area */}
                 <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
