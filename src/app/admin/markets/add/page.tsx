@@ -65,7 +65,7 @@ export default function AddMarketPage() {
             // 2. Add market data to Firestore
             await addDoc(collection(db, 'markets'), {
                 name: marketName,
-                capital: parseFloat(marketCapital),
+                capital: Number(marketCapital),
                 type: marketType,
                 logoUrl: logoUrl,
                 createdAt: serverTimestamp(),
