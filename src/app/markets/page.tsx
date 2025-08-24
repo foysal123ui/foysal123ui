@@ -110,16 +110,6 @@ export default function MarketsPage() {
               <SelectItem value="new-york">🇺🇸 New York</SelectItem>
             </SelectContent>
           </Select>
-           <div className="col-span-2 flex justify-end">
-              <div className="p-1 bg-muted rounded-md flex items-center">
-                  <Button variant="ghost" size="sm" className="bg-background shadow-sm h-8 w-10">
-                      <LayoutGrid className="w-5 h-5" />
-                  </Button>
-                  <Button variant="ghost" size="sm" className="h-8 w-10">
-                      <List className="w-5 h-5" />
-                  </Button>
-              </div>
-          </div>
         </div>
 
         <Tabs defaultValue="popular" className="w-full">
