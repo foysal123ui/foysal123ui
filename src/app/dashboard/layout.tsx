@@ -1,20 +1,40 @@
 
 "use client";
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Logo } from '@/components/logo';
-import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe } from 'lucide-react';
+import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, ArrowLeft, X, BarChart, Shield, KeyRound, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { Progress } from "@/components/ui/progress"
+import { Separator } from "@/components/ui/separator"
 
 function Header() {
     const router = useRouter();
+    const [user, setUser] = useState<User | null>(null);
+    const [userData, setUserData] = useState<any>(null);
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+            if (currentUser) {
+                setUser(currentUser);
+                const userDocRef = doc(db, 'users', currentUser.uid);
+                const userDoc = await getDoc(userDocRef);
+                if (userDoc.exists()) {
+                    setUserData(userDoc.data());
+                }
+            }
+        });
+        return () => unsubscribe();
+    }, []);
 
     const handleLogout = async () => {
         try {
@@ -31,6 +51,15 @@ function Header() {
         { href: "/markets", label: "Markets" },
         { href: "/wallet", label: "Wallet" },
     ];
+    
+    const sidebarNavLinks = [
+      { href: "/dashboard", label: "Dashboard", icon: <BarChart className="w-5 h-5" />, active: true },
+      { href: "#", label: "Personal Info", icon: <UserCircle className="w-5 h-5" /> },
+      { href: "#", label: "Security", icon: <Shield className="w-5 h-5" /> },
+      { href: "#", label: "Notifications", icon: <Bell className="w-5 h-5" /> },
+      { href: "#", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
+      { href: "#", label: "API Keys", icon: <KeyRound className="w-5 h-5" /> },
+    ];
 
     return (
         <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-lg px-4 md:px-6">
@@ -42,23 +71,72 @@ function Header() {
                             <span className="sr-only">Toggle navigation menu</span>
                         </Button>
                     </SheetTrigger>
-                    <SheetContent side="left">
-                        <SheetHeader>
-                          <Logo />
-                          <SheetTitle className="sr-only">Mobile Menu</SheetTitle>
-                          <SheetDescription className="sr-only">Navigation links for mobile</SheetDescription>
-                        </SheetHeader>
-                        <nav className="grid gap-6 text-lg font-medium mt-6">
-                            {navLinks.map(link => (
-                                <Link key={link.label} href={link.href} className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
-                                    {link.label === "Dashboard" && <Home className="h-5 w-5" />}
-                                    {link.label === "Trade" && <TrendingUp className="h-5 w-5" />}
-                                    {link.label === "Markets" && <TrendingUp className="h-5 w-5" />}
-                                    {link.label === "Wallet" && <Wallet className="h-5 w-5" />}
-                                    {link.label}
-                                </Link>
-                            ))}
-                        </nav>
+                    <SheetContent side="left" className="p-0 bg-slate-900 text-white border-slate-800 w-full max-w-sm">
+                        <div className="flex h-full flex-col">
+                            <div className="flex items-center justify-between p-4 border-b border-slate-800">
+                                <Button variant="ghost" size="icon" className="text-white hover:bg-slate-800 hover:text-white">
+                                    <ArrowLeft className="h-5 w-5" />
+                                </Button>
+                                <h2 className="font-semibold">Home</h2>
+                                <SheetTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="text-white hover:bg-slate-800 hover:text-white">
+                                        <X className="h-5 w-5" />
+                                    </Button>
+                                </SheetTrigger>
+                            </div>
+
+                            <div className="p-6 flex flex-col items-center">
+                                <Avatar className="h-24 w-24 mb-4 border-4 border-slate-700">
+                                    <AvatarImage src="https://placehold.co/100x100.png" alt="@trader" data-ai-hint="trader avatar" />
+                                    <AvatarFallback className="bg-slate-600 text-white text-3xl">
+                                        {userData?.username ? userData.username.charAt(0).toUpperCase() : 'T'}
+                                    </AvatarFallback>
+                                </Avatar>
+                                <p className="text-sm text-slate-400">UID: {userData?.userId?.slice(-8) || '00000000'}</p>
+                                <h3 className="text-2xl font-bold mt-1">{userData?.username || 'Trader'}</h3>
+                                <p className="text-slate-400">{userData?.email}</p>
+                                <Badge variant="secondary" className="mt-4 bg-slate-700 text-slate-300 border-slate-600">
+                                    <span className="relative flex h-2 w-2 mr-2">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                                    </span>
+                                    Level 0 Verified
+                                </Badge>
+                                
+                                <div className="w-full mt-6 text-sm">
+                                    <div className="flex justify-between mb-1">
+                                        <span className="text-slate-400">Profile Completion</span>
+                                        <span className="font-medium text-purple-400">40%</span>
+                                    </div>
+                                    <Progress value={40} className="h-2 bg-slate-700 [&>div]:bg-gradient-to-r from-purple-500 to-blue-500"/>
+                                    <div className="flex justify-between mt-2 text-slate-400">
+                                        <span>Member Since: {user?.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString() : 'N/A'}</span>
+                                    </div>
+                                    <Link href="#" className="flex items-center justify-center gap-2 mt-4 text-purple-400 hover:text-purple-300">
+                                        Complete Profile <ChevronRight className="w-4 h-4" />
+                                    </Link>
+                                </div>
+                            </div>
+                            
+                            <Separator className="bg-slate-800 my-2" />
+
+                            <nav className="flex-1 space-y-2 p-4">
+                                {sidebarNavLinks.map(link => (
+                                    <Link key={link.label} href={link.href} className={`flex items-center gap-4 p-3 rounded-lg transition-colors ${link.active ? 'bg-slate-800 text-white' : 'text-slate-400 hover:bg-slate-800/50 hover:text-white'}`}>
+                                        {link.icon}
+                                        <span className="flex-1">{link.label}</span>
+                                        {link.active && <div className="w-1 h-6 bg-purple-500 rounded-full"></div>}
+                                    </Link>
+                                ))}
+                            </nav>
+
+                             <div className="p-4 mt-auto border-t border-slate-800">
+                                <Button onClick={handleLogout} className="w-full bg-slate-800 hover:bg-red-600/20 text-red-500 hover:text-red-400">
+                                    <LogOut className="w-4 h-4 mr-2" />
+                                    Logout
+                                </Button>
+                            </div>
+                        </div>
                     </SheetContent>
                 </Sheet>
                 <div className="hidden md:flex">
@@ -75,7 +153,7 @@ function Header() {
             </nav>
 
 
-            <div className="flex w-full items-center justify-end gap-2 md:ml-auto">
+            <div className="flex items-center justify-end gap-2 flex-1 md:ml-auto">
                 <Button variant="ghost" className="hidden md:flex">
                     <Wallet className="h-4 w-4 mr-2"/>
                     0.00 USD
@@ -162,3 +240,5 @@ export default function DashboardLayout({
         </div>
     );
 }
+
+    
