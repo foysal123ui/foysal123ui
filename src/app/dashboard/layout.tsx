@@ -18,6 +18,7 @@ import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from '@/components/ui/badge';
 import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 function Header() {
     const router = useRouter();
@@ -103,11 +104,11 @@ function Header() {
                             <div className="p-4 space-y-4">
                                 <div className="flex items-center gap-4">
                                     <div className="relative">
-                                        <Avatar className="h-20 w-20 border-4 border-green-400">
+                                        <Avatar className="h-20 w-20 border-4 border-primary/50">
                                             <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={userData?.username} data-ai-hint="trader avatar" />
                                             <AvatarFallback className="text-2xl">{userData?.username?.charAt(0).toUpperCase()}</AvatarFallback>
                                         </Avatar>
-                                        <Badge className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-green-600 text-white text-xs px-2 py-0.5">Beginner</Badge>
+                                        <Badge className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-xs px-2 py-0.5 border-2 border-background">Beginner</Badge>
                                     </div>
                                     <div className="space-y-1 text-sm">
                                         <div className="flex items-center gap-2">
@@ -115,10 +116,10 @@ function Header() {
                                             {userData?.isVerified && <CheckCircle className="w-4 h-4 text-blue-500" />}
                                         </div>
                                         <p className="text-muted-foreground flex items-center gap-2"><UserCircle className="w-4 h-4" /> ID: {userData?.userId}</p>
-                                        <p className="text-muted-foreground flex items-center gap-2"><DollarSign className="w-4 h-4" /> {balanceFormatted}</p>
+                                        <p className="text-muted-foreground flex items-center gap-2"><Wallet className="w-4 h-4" /> {balanceFormatted}</p>
                                     </div>
                                 </div>
-                                <Button className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 text-base">
+                                <Button className="w-full bg-gradient-to-r from-primary to-blue-600 hover:from-primary/90 hover:to-blue-600/90 text-primary-foreground font-bold py-3 text-base shadow-md hover:shadow-lg transition-shadow">
                                     <Wallet className="w-5 h-5 mr-2" />
                                     Deposit
                                 </Button>
@@ -213,27 +214,48 @@ function Header() {
 }
 
 function BottomNav() {
+    const pathname = usePathname();
     const navItems = [
-        { href: "/dashboard", label: "Home", icon: <Home className="w-5 h-5 mb-1" /> },
-        { href: "/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5 mb-1" /> },
-        { href: "/trade", label: "Trade", icon: <PlusCircle className="w-5 h-5 mb-1" /> },
-        { href: "/markets", label: "Markets", icon: <TrendingUp className="w-5 h-5 mb-1" /> },
-        { href: "/profile", label: "Profile", icon: <UserCircle className="w-5 h-5 mb-1" /> }
+        { href: "/dashboard", label: "Home", icon: <Home className="w-6 h-6" /> },
+        { href: "/wallet", label: "Wallet", icon: <Wallet className="w-6 h-6" /> },
+        { href: "/trade", label: "Trade", icon: <PlusCircle className="w-8 h-8" /> },
+        { href: "/markets", label: "Markets", icon: <TrendingUp className="w-6 h-6" /> },
+        { href: "/profile", label: "Profile", icon: <UserCircle className="w-6 h-6" /> }
     ];
 
     return(
-        <div className="fixed bottom-0 left-0 z-50 w-full h-16 bg-background border-t border-border md:hidden">
-            <div className="grid h-full max-w-lg grid-cols-5 mx-auto font-medium">
-                {navItems.map((item, index) => (
-                    <Link
-                        key={item.label}
-                        href={item.href}
-                        className={`inline-flex flex-col items-center justify-center px-5 hover:bg-accent ${index === 0 ? 'text-primary' : 'text-muted-foreground'}`}
-                    >
-                        {item.icon}
-                        <span className="text-xs">{item.label}</span>
-                    </Link>
-                ))}
+        <div className="fixed bottom-0 left-0 z-50 w-full h-20 bg-background/95 backdrop-blur-sm border-t border-border md:hidden">
+            <div className="grid h-full grid-cols-5 mx-auto">
+                {navItems.map((item) => {
+                    const isActive = pathname === item.href;
+                    if (item.label === 'Trade') {
+                        return (
+                             <div key={item.label} className="flex items-center justify-center">
+                                <Link href={item.href} className="flex items-center justify-center w-16 h-16 -mt-8 bg-primary hover:bg-primary/90 rounded-full shadow-lg shadow-primary/40 text-primary-foreground">
+                                    {item.icon}
+                                </Link>
+                            </div>
+                        )
+                    }
+                    return (
+                        <Link
+                            key={item.label}
+                            href={item.href}
+                            className={cn(
+                                "inline-flex flex-col items-center justify-center font-medium text-muted-foreground hover:text-primary transition-colors",
+                                isActive && "text-primary"
+                            )}
+                        >
+                            <div className={cn(
+                                "flex items-center justify-center w-12 h-12 rounded-2xl",
+                                isActive ? "bg-primary/10" : ""
+                            )}>
+                                {item.icon}
+                            </div>
+                            <span className="text-xs mt-1">{item.label}</span>
+                        </Link>
+                    )
+                })}
             </div>
         </div>
     );
