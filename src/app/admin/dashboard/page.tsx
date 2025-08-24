@@ -3,7 +3,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
-import { LayoutDashboard, LogOut, Users, Settings, Bell, Search, PanelLeft, UserCircle } from 'lucide-react';
+import { LayoutDashboard, LogOut, Users, Settings, Bell, Search, UserCircle, Activity, DollarSign, Server, ArrowUp, ArrowDown, UserPlus } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -19,6 +19,63 @@ import {
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Legend, ResponsiveContainer, Line, LineChart } from 'recharts';
+import { Badge } from '@/components/ui/badge';
+
+
+const chartData = [
+  { month: "January", users: 186 },
+  { month: "February", users: 305 },
+  { month: "March", users: 237 },
+  { month: "April", users: 273 },
+  { month: "May", users: 209 },
+  { month: "June", users: 250 },
+];
+
+const chartConfig = {
+  users: {
+    label: "New Users",
+    color: "hsl(var(--primary))",
+  },
+} satisfies ChartConfig;
+
+const recentActivities = [
+    {
+        user: { name: 'Alex Johnson', avatar: 'https://placehold.co/40x40.png' },
+        type: 'Registration',
+        status: 'Completed',
+        timestamp: '5 minutes ago',
+        icon: <UserPlus className="text-green-400" />,
+        details: 'User ID: ATP84F2A'
+    },
+    {
+        user: { name: 'Maria Garcia', avatar: 'https://placehold.co/40x40.png' },
+        type: 'High Volume Trade',
+        status: 'Executed',
+        timestamp: '15 minutes ago',
+        icon: <DollarSign className="text-cyan-400" />,
+        details: 'BTC/USD - $50,000'
+    },
+    {
+        user: { name: 'System', avatar: null },
+        type: 'Server Maintenance',
+        status: 'Scheduled',
+        timestamp: '1 hour ago',
+        icon: <Server className="text-yellow-400" />,
+        details: 'Scheduled for 02:00 AM UTC'
+    },
+    {
+        user: { name: 'Ken Watanabe', avatar: 'https://placehold.co/40x40.png' },
+        type: 'API Key Generated',
+        status: 'Success',
+        timestamp: '3 hours ago',
+        icon: <Users className="text-purple-400" />,
+        details: 'Pro Trader Plan'
+    }
+];
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -79,7 +136,7 @@ export default function AdminDashboardPage() {
           <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b border-slate-800 bg-black/80 backdrop-blur-lg px-4 md:px-6">
               <SidebarTrigger className="md:hidden" />
               <div className="flex-1">
-                  <h1 className="text-xl font-semibold text-slate-200">Dashboard</h1>
+                  <h1 className="text-xl font-semibold text-slate-200">Platform Overview</h1>
               </div>
               <div className="flex flex-1 items-center justify-end gap-4 md:ml-auto md:gap-2 lg:gap-4">
                   <form className="ml-auto flex-1 sm:flex-initial hidden md:block">
@@ -87,7 +144,7 @@ export default function AdminDashboardPage() {
                           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-500" />
                           <Input
                           type="search"
-                          placeholder="Search..."
+                          placeholder="Search users, trades..."
                           className="pl-8 sm:w-[300px] md:w-[200px] lg:w-[300px] bg-slate-900 border-slate-700"
                           />
                       </div>
@@ -125,23 +182,109 @@ export default function AdminDashboardPage() {
           </header>
 
           {/* Main Content */}
-          <main className="flex-1 p-6 md:p-10">
-              <h2 className="text-3xl font-bold text-slate-100">Welcome, Admin</h2>
-              <p className="text-slate-400 mt-2">Here's an overview of your platform's activity.</p>
-              
-              <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  <div className="bg-slate-900/70 p-6 rounded-xl border border-slate-800 shadow-lg hover:shadow-cyan-500/10 hover:border-cyan-500/50 transition-all">
-                      <h3 className="text-xl font-semibold text-cyan-400">Total Users</h3>
-                      <p className="text-5xl font-bold mt-2 text-slate-100">1,234</p>
-                  </div>
-                  <div className="bg-slate-900/70 p-6 rounded-xl border border-slate-800 shadow-lg hover:shadow-cyan-500/10 hover:border-cyan-500/50 transition-all">
-                      <h3 className="text-xl font-semibold text-cyan-400">Active Sessions</h3>
-                      <p className="text-5xl font-bold mt-2 text-slate-100">56</p>
-                  </div>
-                  <div className="bg-slate-900/70 p-6 rounded-xl border border-slate-800 shadow-lg hover:shadow-cyan-500/10 hover:border-cyan-500/50 transition-all">
-                      <h3 className="text-xl font-semibold text-cyan-400">Server Status</h3>
-                      <p className="text-5xl font-bold mt-2 text-green-400">Online</p>
-                  </div>
+          <main className="flex-1 p-6 md:p-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <Card className="bg-slate-900/70 border-slate-800">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium text-slate-400">Total Users</CardTitle>
+                        <Users className="h-4 w-4 text-slate-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold text-slate-100">1,234</div>
+                        <p className="text-xs text-green-400 flex items-center gap-1">+20.1% from last month <ArrowUp className="h-3 w-3" /></p>
+                    </CardContent>
+                </Card>
+                <Card className="bg-slate-900/70 border-slate-800">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium text-slate-400">Trading Volume (24h)</CardTitle>
+                        <DollarSign className="h-4 w-4 text-slate-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold text-slate-100">$2,350,890.00</div>
+                        <p className="text-xs text-green-400 flex items-center gap-1">+12.5% <ArrowUp className="h-3 w-3" /></p>
+                    </CardContent>
+                </Card>
+                <Card className="bg-slate-900/70 border-slate-800">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium text-slate-400">Live Trades</CardTitle>
+                        <Activity className="h-4 w-4 text-slate-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold text-slate-100">+573</div>
+                        <p className="text-xs text-red-400 flex items-center gap-1">-2.1% from last hour <ArrowDown className="h-3 w-3" /></p>
+                    </CardContent>
+                </Card>
+                <Card className="bg-slate-900/70 border-slate-800">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium text-slate-400">Server Status</CardTitle>
+                        <Server className="h-4 w-4 text-slate-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold text-green-400">Online</div>
+                        <p className="text-xs text-slate-500">99.99% Uptime</p>
+                    </CardContent>
+                </Card>
+              </div>
+
+              <div className="mt-8 grid grid-cols-1 lg:grid-cols-5 gap-6">
+                  <Card className="lg:col-span-3 bg-slate-900/70 border-slate-800">
+                    <CardHeader>
+                        <CardTitle className="text-cyan-400">User Growth</CardTitle>
+                        <CardDescription>New users in the last 6 months.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                         <ResponsiveContainer width="100%" height="100%">
+                            <LineChart data={chartData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
+                                <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                                <ChartTooltip 
+                                    cursor={false}
+                                    content={<ChartTooltipContent 
+                                        indicator="line" 
+                                        labelClassName="text-slate-200"
+                                        className="bg-slate-950 border-cyan-500/50" 
+                                    />} 
+                                />
+                                <Legend />
+                                <Line type="monotone" dataKey="users" stroke="hsl(var(--primary))" strokeWidth={2} dot={{r: 4, fill: "hsl(var(--primary))"}} activeDot={{ r: 8, style: {stroke: "hsl(var(--primary))"} }} />
+                            </LineChart>
+                        </ResponsiveContainer>
+                      </ChartContainer>
+                    </CardContent>
+                  </Card>
+                  <Card className="lg:col-span-2 bg-slate-900/70 border-slate-800 flex flex-col">
+                      <CardHeader>
+                          <CardTitle className="text-cyan-400">Recent Activity</CardTitle>
+                          <CardDescription>Latest platform events.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="flex-1 overflow-auto">
+                          <div className="space-y-4">
+                              {recentActivities.map((activity, index) => (
+                                <div key={index} className="flex items-start gap-4">
+                                    <div className="w-8 h-8 flex-shrink-0 rounded-full bg-slate-800 flex items-center justify-center">
+                                        {activity.icon}
+                                    </div>
+                                    <div className="flex-1">
+                                        <p className="text-sm font-medium text-slate-200">{activity.type}</p>
+                                        <p className="text-xs text-slate-400">{activity.details}</p>
+                                        <p className="text-xs text-slate-500 mt-1">{activity.timestamp}</p>
+                                    </div>
+                                    <Badge variant={activity.status === "Completed" || activity.status === "Executed" || activity.status === "Success" ? "default" : "secondary"} 
+                                      className={
+                                        activity.status === "Completed" || activity.status === "Executed" || activity.status === "Success"
+                                        ? "bg-green-600/20 text-green-400 border-green-500/30"
+                                        : "bg-yellow-600/20 text-yellow-400 border-yellow-500/30"
+                                      }
+                                    >
+                                      {activity.status}
+                                    </Badge>
+                                </div>
+                              ))}
+                          </div>
+                      </CardContent>
+                  </Card>
               </div>
           </main>
         </SidebarInset>
