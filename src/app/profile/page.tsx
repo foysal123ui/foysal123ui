@@ -172,8 +172,8 @@ export default function ProfilePage() {
                             <CardDescription>Update your personal details here.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <form onSubmit={handleProfileUpdate} className="space-y-8">
-                                <div className="flex flex-col items-center space-y-4">
+                            <form onSubmit={handleProfileUpdate}>
+                                <div className="flex flex-col items-center space-y-4 mb-8">
                                     <div className="relative">
                                         <Avatar className="h-32 w-32 border-4 border-primary/20">
                                             <AvatarImage src="https://placehold.co/128x128.png" alt="@trader" data-ai-hint="trader avatar"/>
@@ -190,21 +190,23 @@ export default function ProfilePage() {
                                     </div>
                                 </div>
                                 <Separator />
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                                     <div className="space-y-2">
                                         <Label htmlFor="username">Username</Label>
                                         <Input id="username" value={profileData.username} disabled />
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="nickname">Nickname</Label>
-                                        <Input id="nickname" value={profileData.nickname} onChange={(e) => setProfileData({...profileData, nickname: e.target.value })} placeholder="e.g. Pro Trader" />
+                                        <div className="relative">
+                                            <Input id="nickname" value={profileData.nickname} onChange={(e) => setProfileData({...profileData, nickname: e.target.value })} placeholder="e.g. Pro Trader" className="pr-20" />
+                                            <Button type="submit" size="sm" className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7">Save</Button>
+                                        </div>
                                     </div>
                                     <div className="space-y-2 md:col-span-2">
                                         <Label htmlFor="email">Email</Label>
                                         <Input id="email" type="email" value={profileData.email} disabled />
                                     </div>
                                 </div>
-                                <Button type="submit">Save Changes</Button>
                             </form>
                         </CardContent>
                     </Card>
