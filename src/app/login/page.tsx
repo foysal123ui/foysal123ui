@@ -16,7 +16,7 @@ import { PasswordInput } from '@/components/auth/password-input';
 
 export default function LoginPage() {
   return (
-    <Card className="mx-auto w-full max-w-sm bg-secondary/50 border-border/50 animate-in fade-in-50 duration-500">
+    <Card className="w-full max-w-md bg-secondary/50 border-border/50 animate-in fade-in-50 duration-500">
       <CardHeader>
         <CardTitle className="text-2xl font-bold font-headline">Login</CardTitle>
         <CardDescription>
