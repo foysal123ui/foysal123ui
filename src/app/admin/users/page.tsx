@@ -26,21 +26,10 @@ export default function AllUsersPage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const usersCollection = collection(db, 'users');
-        
-        const unsubscribe = onSnapshot(usersCollection, (querySnapshot) => {
-            const usersList = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            } as UserData));
-            setUsers(usersList);
-            setLoading(false);
-        }, (error) => {
-            console.error("Error fetching users with real-time updates: ", error);
-            setLoading(false);
-        });
-
-        return () => unsubscribe();
+        // Temporarily disable Firestore fetching to avoid permission errors.
+        // In a real application, you would implement secure access via a backend function.
+        setUsers([]); 
+        setLoading(false);
     }, []);
 
     return (
@@ -56,6 +45,11 @@ export default function AllUsersPage() {
                     {loading ? (
                         <div className="flex justify-center items-center h-64">
                             <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                        </div>
+                    ) : users.length === 0 ? (
+                        <div className="text-center text-muted-foreground py-16">
+                            <p>No users to display.</p>
+                            <p className="text-sm mt-2">User data fetching is currently disabled to prevent permission errors. Secure backend implementation is required.</p>
                         </div>
                     ) : (
                         <div className="border rounded-lg overflow-hidden">
