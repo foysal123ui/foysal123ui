@@ -7,7 +7,7 @@ import { onAuthStateChanged, User, updatePassword, reauthenticateWithCredential,
 import { doc, getDoc, updateDoc, onSnapshot } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useRouter } from 'next/navigation';
-import { Loader2, UserCircle, Edit, Mail, Phone, Lock, Eye, EyeOff, Upload, Camera, CheckCircle, Shield, MailCheck, AlertTriangle, Copy, Gift, ArrowRight } from 'lucide-react';
+import { Loader2, UserCircle, Edit, Mail, Phone, Lock, Eye, EyeOff, Upload, Camera, CheckCircle, Shield, MailCheck, AlertTriangle, Copy, Gift, ArrowRight, UserCog } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -96,6 +96,7 @@ export default function ProfilePage() {
                     </div>
                 ),
                 description: "Your nickname has been updated successfully.",
+                duration: 2000,
             });
         } catch (error) {
             console.error("Profile update error:", error);
@@ -192,6 +193,7 @@ export default function ProfilePage() {
                 </div>
             ),
             description: "User ID has been copied to clipboard.",
+            duration: 2000,
         });
     };
 
@@ -206,8 +208,15 @@ export default function ProfilePage() {
 
     return (
         <div className="container mx-auto py-8 px-4 md:px-6 pb-24 md:pb-8">
-            <h1 className="text-3xl font-bold text-foreground mb-2">Account Settings</h1>
-            <p className="text-muted-foreground mb-8">Manage your profile, password, and account settings.</p>
+             <div className="flex items-center gap-4 mb-8">
+                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
+                    <UserCog className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                    <h1 className="text-2xl font-bold text-foreground">Account Settings</h1>
+                    <p className="text-muted-foreground text-sm">Manage your profile, password, and account settings.</p>
+                </div>
+            </div>
 
             <div className="space-y-8">
                 <Card>
@@ -390,3 +399,5 @@ export default function ProfilePage() {
         </div>
     );
 }
+
+    
