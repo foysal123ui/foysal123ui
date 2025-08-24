@@ -52,7 +52,7 @@ function AccountCard({ username, balance }: { username?: string, balance?: numbe
     }).format(balance || 0);
 
     return (
-        <Card className="shadow-lg rounded-xl md:hidden bg-card border-border">
+        <Card className="shadow-lg rounded-xl bg-card border-border">
             <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2 cursor-pointer">
@@ -219,7 +219,7 @@ export default function DashboardPage() {
                     </Button>
                 </div>
                 
-                {/* Account Card for Mobile */}
+                {/* Account Card for Mobile & Desktop */}
                 <AccountCard username={userData?.username} balance={userData?.balance} />
 
                 {/* System Resources Widget */}
@@ -333,5 +333,7 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
 
     
