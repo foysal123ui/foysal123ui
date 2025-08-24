@@ -135,22 +135,14 @@ function Header() {
                                             </Link>
                                         </li>
                                     ))}
-                                </ul>
-                            </nav>
-                            
-                            <Separator />
-
-                            {/* Footer Menu */}
-                             <div className="p-4 mt-auto">
-                                <ul className="space-y-2">
-                                    <li>
+                                     <li>
                                         <button onClick={handleLogout} className="w-full flex items-center gap-4 p-3 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors">
                                             <LogOut className="w-5 h-5" />
                                             <span className="font-medium">Logout</span>
                                         </button>
                                     </li>
                                 </ul>
-                            </div>
+                            </nav>
                         </div>
                     </SheetContent>
                 </Sheet>
