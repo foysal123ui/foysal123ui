@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 import { KeyRound, ShieldCheck } from "lucide-react"
+import { auth } from "@/lib/firebase"
+import { signInWithEmailAndPassword, setPersistence, browserSessionPersistence } from "firebase/auth"
 
 // Hardcoded Admin Credentials
 const ADMIN_EMAIL = "admin@cxt.com"
@@ -21,26 +23,45 @@ export default function AdminLoginPage() {
   const router = useRouter()
   const { toast } = useToast()
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
 
-    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+    // Ensure we only check for hardcoded admin credentials for this specific login page.
+    if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
+       toast({
+        title: "Login Failed",
+        description: "Invalid credentials. This panel is for authorized personnel only.",
+        variant: "destructive",
+      })
+      setLoading(false)
+      return;
+    }
+
+    try {
+      // Set session persistence
+      await setPersistence(auth, browserSessionPersistence);
+      // Sign in the admin user with Firebase Auth
+      await signInWithEmailAndPassword(auth, email, password)
+      
       toast({
         title: "Success",
         description: "Admin login successful. Redirecting...",
       })
-      // In a real app, you'd use a more secure session management system.
-      // For this requirement, we'll use localStorage.
-      localStorage.setItem("admin_auth_token", "true")
+
+      // Using a flag to distinguish admin session from regular user session.
+      localStorage.setItem("admin_auth_flag", "true")
       router.push("/admin/dashboard")
-    } else {
-      toast({
-        title: "Login Failed",
-        description: "Invalid credentials. Please try again.",
+
+    } catch (error: any) {
+       toast({
+        title: "Authentication Failed",
+        description: "Could not sign in. Ensure admin user exists in Firebase Auth.",
         variant: "destructive",
       })
-      setLoading(false)
+      console.error("Admin Login Error: ", error);
+    } finally {
+        setLoading(false)
     }
   }
 

@@ -4,6 +4,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 export default function AdminLayout({
   children,
@@ -14,12 +16,20 @@ export default function AdminLayout({
   const [isVerified, setIsVerified] = useState(false);
 
   useEffect(() => {
-    const isAdminAuthenticated = localStorage.getItem('admin_auth_token') === 'true';
-    if (!isAdminAuthenticated) {
-      router.replace('/ai-admin-system');
-    } else {
-      setIsVerified(true);
-    }
+    const unsubscribe = onAuthStateChanged(auth, (user: User | null) => {
+      const isAdminSession = localStorage.getItem('admin_auth_flag') === 'true';
+
+      if (user && isAdminSession) {
+        // User is logged in with Firebase and has the admin flag
+        setIsVerified(true);
+      } else {
+        // Not an admin or not logged in, redirect to admin login
+        router.replace('/ai-admin-system');
+      }
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
   }, [router]);
 
   if (!isVerified) {
