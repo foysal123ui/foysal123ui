@@ -3,7 +3,7 @@ export function Footer() {
     <footer className="border-t bg-background">
       <div className="container flex h-14 items-center justify-center">
         <p className="text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Vertex Trade. সর্বস্বত্ব সংরক্ষিত।
+          © {new Date().getFullYear()} Vertex Trade. All rights reserved.
         </p>
       </div>
     </footer>

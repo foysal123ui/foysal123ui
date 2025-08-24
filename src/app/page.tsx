@@ -10,23 +10,23 @@ export default function Home() {
   const features = [
     {
       icon: <LineChart className="h-8 w-8 text-primary" />,
-      title: 'রিয়েল-টাইম মার্কেট ডেটা',
-      description: 'ওয়েবsocket-এর মতো রিয়েল-টাইম কানেক্টিভিটির মাধ্যমে আপ-টু-ডেট মার্কেট ডেটা পান।',
+      title: 'Real-time Market Data',
+      description: 'Get up-to-date market data through real-time connectivity like WebSockets.',
     },
     {
       icon: <ShieldCheck className="h-8 w-8 text-primary" />,
-      title: 'নিরাপদ এবং নির্ভরযোগ্য',
-      description: 'Firebase Auth, App Check এবং ক্লাউড ফাংশন দিয়ে আপনার সম্পদ এবং ডেটা সুরক্ষিত রাখুন।',
+      title: 'Secure and Reliable',
+      description: 'Keep your assets and data secure with Firebase Auth, App Check, and Cloud Functions.',
     },
     {
       icon: <ClipboardList className="h-8 w-8 text-primary" />,
-      title: 'পেপার ট্রেডিং',
-      description: 'কোনো ঝুঁকি ছাড়াই ভার্চুয়াল ফান্ড ব্যবহার করে আপনার ট্রেডিং কৌশলগুলি অনুশীলন এবং উন্নত করুন।',
+      title: 'Paper Trading',
+      description: 'Practice and improve your trading strategies using virtual funds without any risk.',
     },
     {
       icon: <BarChart className="h-8 w-8 text-primary" />,
-      title: 'অ্যাডভান্সড চার্টিং',
-      description: 'শক্তিশালী চার্টিং টুলস এবং ইন্ডিকেটর ব্যবহার করে বাজারের গভীর বিশ্লেষণ করুন।',
+      title: 'Advanced Charting',
+      description: 'Perform in-depth market analysis using powerful charting tools and indicators.',
     },
   ];
 
@@ -37,19 +37,19 @@ export default function Home() {
         <section className="container grid items-center gap-8 py-12 md:py-20 lg:grid-cols-2">
           <div className="flex flex-col items-start gap-6">
             <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
-              সুযোগ তৈরির জন্য ব্রোকার। সর্বোচ্চ ট্রেড করুন
+              The broker for creating opportunities. Trade to the max.
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground">
-              রিয়েল-টাইম ডেটা, নিরাপদ ট্রেডিং, এবং পেপার ট্রেডিং দিয়ে আপনার যাত্রা শুরু করুন। আমাদের প্ল্যাটফর্ম আপনাকে সফল হওয়ার জন্য প্রয়োজনীয় সমস্ত টুলস সরবরাহ করে।
+              Start your journey with real-time data, secure trading, and paper trading. Our platform provides all the tools you need to succeed.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <Button size="lg" asChild>
                 <Link href="#">
-                  ট্রেডিং শুরু করুন <ArrowRight className="ml-2 h-5 w-5" />
+                  Start Trading <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
               <Button size="lg" variant="outline">
-                ডেমো অ্যাক্সেস
+                Access Demo
               </Button>
             </div>
           </div>
@@ -71,10 +71,10 @@ export default function Home() {
           <div className="container">
             <div className="mx-auto max-w-2xl text-center">
               <h2 className="font-headline text-3xl font-bold sm:text-4xl">
-                আপনার জন্য তৈরি একটি প্ল্যাটফর্ম
+                A platform built for you
               </h2>
               <p className="mt-4 text-lg text-muted-foreground">
-                আমরা আপনার ট্রেডিং অভিজ্ঞতা উন্নত করতে সেরা বৈশিষ্ট্যগুলি একত্রিত করেছি।
+                We have combined the best features to enhance your trading experience.
               </p>
             </div>
             <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
@@ -99,72 +99,72 @@ export default function Home() {
           <div className="container">
             <div className="mx-auto max-w-2xl text-center">
               <h2 className="font-headline text-3xl font-bold sm:text-4xl">
-                সঠিক প্ল্যান বেছে নিন
+                Choose the right plan
               </h2>
               <p className="mt-4 text-lg text-muted-foreground">
-                সহজ এবং স্বচ্ছ মূল্য নির্ধারণ, কোনো লুকানো ফি নেই।
+                Simple and transparent pricing, no hidden fees.
               </p>
             </div>
             <div className="mt-12 grid gap-8 md:grid-cols-2 lg:max-w-3xl mx-auto">
               <Card className="flex flex-col">
                 <CardHeader>
-                  <CardTitle>পেপার ট্রেডিং</CardTitle>
-                  <CardDescription>আপনার কৌশল পরীক্ষা করার জন্য আদর্শ।</CardDescription>
+                  <CardTitle>Paper Trading</CardTitle>
+                  <CardDescription>Ideal for testing your strategies.</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-1 space-y-6">
                   <div>
                     <span className="text-4xl font-bold">$0</span>
-                    <span className="text-xl font-normal text-muted-foreground">/মাস</span>
+                    <span className="text-xl font-normal text-muted-foreground">/month</span>
                   </div>
                   <ul className="space-y-4">
                     <li className="flex items-center gap-2">
                       <CheckCircle className="h-5 w-5 text-accent" />
-                      <span>$100,000 ভার্চুয়াল ফান্ড</span>
+                      <span>$100,000 virtual funds</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle className="h-5 w-5 text-accent" />
-                      <span>রিয়েল-টাইম মার্কেট ডেটা</span>
+                      <span>Real-time market data</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle className="h-5 w-5 text-accent" />
-                      <span>বেসিক ট্রেডিং টুলস</span>
+                      <span>Basic trading tools</span>
                     </li>
                   </ul>
                 </CardContent>
                 <CardFooter>
-                  <Button className="w-full">বিনামূল্যে শুরু করুন</Button>
+                  <Button className="w-full">Start for free</Button>
                 </CardFooter>
               </Card>
               <Card className="border-primary flex flex-col">
                 <CardHeader>
-                  <CardTitle>প্রো ট্রেডার</CardTitle>
-                  <CardDescription>আসল বাজারের জন্য উন্নত বৈশিষ্ট্য।</CardDescription>
+                  <CardTitle>Pro Trader</CardTitle>
+                  <CardDescription>Advanced features for the real market.</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-1 space-y-6">
                   <p className="text-4xl font-bold">
-                    শীঘ্রই আসছে
+                    Coming Soon
                   </p>
                    <ul className="space-y-4">
                     <li className="flex items-center gap-2">
                       <CheckCircle className="h-5 w-5 text-primary" />
-                      <span>সমস্ত পেপার বৈশিষ্ট্য</span>
+                      <span>All paper features</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle className="h-5 w-5 text-primary" />
-                      <span>রিয়েল ব্রোকার ইন্টিগ্রেশন</span>
+                      <span>Real broker integration</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle className="h-5 w-5 text-primary" />
-                      <span>উন্নত অর্ডার প্রকার</span>
+                      <span>Advanced order types</span>
                     </li>
                      <li className="flex items-center gap-2">
                       <CheckCircle className="h-5 w-5 text-primary" />
-                      <span>API অ্যাক্সেস</span>
+                      <span>API access</span>
                     </li>
                   </ul>
                 </CardContent>
                 <CardFooter>
-                  <Button variant="outline" className="w-full">আমাকে অবহিত করুন</Button>
+                  <Button variant="outline" className="w-full">Notify Me</Button>
                 </CardFooter>
               </Card>
             </div>

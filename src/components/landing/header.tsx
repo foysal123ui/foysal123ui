@@ -7,11 +7,11 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 
 export function Header() {
   const navLinks = [
-    { href: '#features', label: 'বৈশিষ্ট্য' },
-    { href: '#pricing', label: 'মূল্য নির্ধারণ' },
-    { href: '#about', label: 'আমাদের সম্পর্কে' },
-    { href: '#faq', label: 'প্রশ্নাবলী' },
-    { href: '#blog', label: 'ব্লগ' },
+    { href: '#features', label: 'Features' },
+    { href: '#pricing', label: 'Pricing' },
+    { href: '#about', label: 'About Us' },
+    { href: '#faq', label: 'FAQ' },
+    { href: '#blog', label: 'Blog' },
   ];
 
   return (
@@ -40,9 +40,9 @@ export function Header() {
         <div className="flex items-center justify-end gap-2 md:hidden">
             <Button variant="ghost" size="sm">
                 <LogIn className="h-4 w-4 mr-1" />
-                লগইন
+                Login
             </Button>
-            <Button size="sm">সাইন আপ</Button>
+            <Button size="sm">Sign Up</Button>
             <Sheet>
                 <SheetTrigger asChild>
                 <Button variant="ghost" size="icon">
@@ -81,11 +81,11 @@ export function Header() {
         <div className="hidden md:flex items-center justify-end space-x-2">
           <Button variant="ghost" size="icon">
             <Globe className="h-5 w-5" />
-            <span className="sr-only">ভাষা পরিবর্তন করুন</span>
+            <span className="sr-only">Change Language</span>
           </Button>
           <div className="hidden sm:flex items-center space-x-2">
-            <Button variant="ghost">লগইন করুন</Button>
-            <Button>সাইন আপ করুন</Button>
+            <Button variant="ghost">Login</Button>
+            <Button>Sign Up</Button>
           </div>
         </div>
       </div>
