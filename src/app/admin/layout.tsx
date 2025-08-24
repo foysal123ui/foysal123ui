@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
 export default function AdminLayout({
   children,
@@ -14,25 +15,47 @@ export default function AdminLayout({
 }) {
   const router = useRouter();
   const [isVerified, setIsVerified] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user: User | null) => {
-      const isAdminSession = localStorage.getItem('admin_auth_flag') === 'true';
-
-      if (user && isAdminSession) {
-        // User is logged in with Firebase and has the admin flag
-        setIsVerified(true);
+    const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
+      if (user) {
+        // User is logged in with Firebase, now check if they are an admin
+        const adminDocRef = doc(db, 'admins', user.uid);
+        try {
+          const adminDoc = await getDoc(adminDocRef);
+          if (adminDoc.exists() && adminDoc.data().role === 'admin') {
+            // User is an admin
+            setIsVerified(true);
+          } else {
+            // Not an admin, redirect to home or login page
+            router.replace('/');
+          }
+        } catch (error) {
+          console.error("Error checking admin status:", error);
+          router.replace('/');
+        }
       } else {
-        // Not an admin or not logged in, redirect to admin login
+        // Not logged in, redirect to admin login
         router.replace('/ai-admin-system');
       }
+      setLoading(false);
     });
 
     // Cleanup subscription on unmount
     return () => unsubscribe();
   }, [router]);
 
+  if (loading) {
+    return (
+      <div className="flex min-h-dvh w-full items-center justify-center bg-black">
+        <Loader2 className="h-12 w-12 animate-spin text-cyan-500" />
+      </div>
+    );
+  }
+
   if (!isVerified) {
+    // This part will be shown briefly if not verified before redirect
     return (
       <div className="flex min-h-dvh w-full items-center justify-center bg-black">
         <Loader2 className="h-12 w-12 animate-spin text-cyan-500" />
