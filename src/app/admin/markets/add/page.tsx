@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { db, storage } from '@/lib/firebase';
@@ -21,7 +20,6 @@ export default function AddMarketPage() {
     const { toast } = useToast();
     const [loading, setLoading] = useState(false);
     const [marketName, setMarketName] = useState('');
-    const [marketDescription, setMarketDescription] = useState('');
     const [marketCapital, setMarketCapital] = useState('');
     const [marketType, setMarketType] = useState('');
     const [marketLogo, setMarketLogo] = useState<File | null>(null);
@@ -47,7 +45,7 @@ export default function AddMarketPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!marketName || !marketDescription || !marketCapital || !marketType || !marketLogo) {
+        if (!marketName || !marketCapital || !marketType || !marketLogo) {
             toast({
                 title: "Incomplete Form",
                 description: "Please fill out all fields and upload a logo.",
@@ -67,7 +65,6 @@ export default function AddMarketPage() {
             // 2. Add market data to Firestore
             await addDoc(collection(db, 'markets'), {
                 name: marketName,
-                description: marketDescription,
                 capital: parseFloat(marketCapital),
                 type: marketType,
                 logoUrl: logoUrl,
@@ -132,19 +129,7 @@ export default function AddMarketPage() {
                                     />
                                 </div>
                             </div>
-                            <div className="space-y-2 md:col-span-2">
-                                <Label htmlFor="market-description">Description</Label>
-                                 <div className="relative">
-                                    <FileText className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-                                    <Textarea 
-                                        id="market-description"
-                                        placeholder="A brief description of the market..."
-                                        value={marketDescription}
-                                        onChange={(e) => setMarketDescription(e.target.value)}
-                                        className="pl-10"
-                                    />
-                                </div>
-                            </div>
+                           
                              <div className="space-y-2">
                                 <Label htmlFor="market-type">Market Type</Label>
                                 <Select onValueChange={setMarketType} value={marketType}>
@@ -207,5 +192,3 @@ export default function AddMarketPage() {
         </main>
     );
 }
-
-    

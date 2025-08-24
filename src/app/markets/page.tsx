@@ -13,7 +13,6 @@ import { db } from '@/lib/firebase';
 interface MarketData {
     id: string;
     name: string;
-    description: string;
     logoUrl: string;
     capital: number;
     type: string;
@@ -47,7 +46,6 @@ export default function MarketsPage() {
             return {
                 id: doc.id,
                 name: data.name,
-                description: data.description,
                 logoUrl: data.logoUrl,
                 capital: data.capital,
                 type: data.type,
@@ -138,7 +136,7 @@ export default function MarketsPage() {
                         <div className="flex-1 grid grid-cols-3 items-center gap-2">
                         <div className="col-span-1">
                             <p className="font-bold text-base">{asset.name}</p>
-                            <p className="text-muted-foreground text-sm truncate">{asset.description}</p>
+                            <p className="text-muted-foreground text-sm truncate">{asset.type}</p>
                         </div>
                         <div className="col-span-1 text-right">
                             <p className="font-semibold text-base">{formatCurrency(asset.capital, 2)}</p>
@@ -178,5 +176,3 @@ export default function MarketsPage() {
     </div>
   );
 }
-
-    
