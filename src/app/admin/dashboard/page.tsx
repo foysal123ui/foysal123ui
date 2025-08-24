@@ -3,7 +3,12 @@
 
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
-import { LayoutDashboard, LogOut, Users, Settings, Bell, Search, UserCircle, Activity, DollarSign, Server, ArrowUp, ArrowDown, UserPlus } from 'lucide-react';
+import { LayoutDashboard, LogOut, Users, Settings, Bell, Search, UserCircle, Activity, DollarSign, Server, ArrowUp, ArrowDown, UserPlus, ChevronDown } from 'lucide-react';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
 import {
   SidebarProvider,
   Sidebar,
@@ -15,6 +20,7 @@ import {
   SidebarFooter,
   SidebarInset,
   SidebarTrigger,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -24,6 +30,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Legend, ResponsiveContainer, Line, LineChart } from 'recharts';
 import { Badge } from '@/components/ui/badge';
+import React from 'react';
 
 
 const chartData = [
@@ -77,64 +84,96 @@ const recentActivities = [
     }
 ];
 
+function SidebarMenuContent() {
+    const { state } = useSidebar();
+    const router = useRouter();
+    const [isUsersOpen, setIsUsersOpen] = React.useState(false);
+
+    const handleLogout = () => {
+        localStorage.removeItem('admin_auth_token');
+        router.push('/ai-admin-system');
+    };
+
+    return (
+        <>
+            <SidebarHeader>
+                <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-cyan-500/20 rounded-lg flex items-center justify-center border border-cyan-500/30">
+                        <LayoutDashboard className="w-5 h-5 text-cyan-400" />
+                    </div>
+                    {state === 'expanded' && <span className="font-semibold text-lg text-slate-200">Admin CXT</span>}
+                </div>
+            </SidebarHeader>
+            <SidebarContent>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton isActive tooltip={{ children: "Dashboard" }}>
+                            <LayoutDashboard />
+                            <span>Dashboard</span>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <Collapsible open={isUsersOpen} onOpenChange={setIsUsersOpen}>
+                        <SidebarMenuItem>
+                            <CollapsibleTrigger asChild>
+                                <SidebarMenuButton tooltip={{ children: "Users" }} className="justify-between">
+                                    <div className="flex items-center gap-2">
+                                        <Users />
+                                        <span>Users</span>
+                                    </div>
+                                    {state === 'expanded' && <ChevronDown className={`h-4 w-4 transition-transform ${isUsersOpen ? 'rotate-180' : ''}`} />}
+                                </SidebarMenuButton>
+                            </CollapsibleTrigger>
+                        </SidebarMenuItem>
+                        <CollapsibleContent>
+                             <SidebarMenu className="pl-6">
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton>
+                                        <span>All Users</span>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton>
+                                        <span>Add New</span>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            </SidebarMenu>
+                        </CollapsibleContent>
+                    </Collapsible>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton tooltip={{ children: "Settings" }}>
+                            <Settings />
+                            <span>Settings</span>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarContent>
+            <SidebarFooter>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton onClick={handleLogout} tooltip={{ children: "Logout" }}>
+                            <LogOut />
+                            <span>Logout</span>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarFooter>
+        </>
+    );
+}
+
+
 export default function AdminDashboardPage() {
-  const router = useRouter();
-
-  const handleLogout = () => {
-    localStorage.removeItem('admin_auth_token');
-    router.push('/ai-admin-system');
-  };
-
   return (
     <div className="bg-black min-h-dvh">
       <SidebarProvider>
         <Sidebar>
-          <SidebarHeader>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-cyan-500/20 rounded-lg flex items-center justify-center border border-cyan-500/30">
-                  <LayoutDashboard className="w-5 h-5 text-cyan-400" />
-              </div>
-              <span className="font-semibold text-lg text-slate-200">Admin CXT</span>
-            </div>
-          </SidebarHeader>
-          <SidebarContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton isActive tooltip={{children: "Dashboard"}}>
-                  <LayoutDashboard />
-                  <span>Dashboard</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton tooltip={{children: "Users"}}>
-                  <Users />
-                  <span>Users</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton tooltip={{children: "Settings"}}>
-                  <Settings />
-                  <span>Settings</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarContent>
-          <SidebarFooter>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                  <SidebarMenuButton onClick={handleLogout} tooltip={{children: "Logout"}}>
-                      <LogOut />
-                      <span>Logout</span>
-                  </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarFooter>
+          <SidebarMenuContent />
         </Sidebar>
         
         <SidebarInset>
           {/* Header */}
           <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b border-slate-800 bg-black/80 backdrop-blur-lg px-4 md:px-6">
-              <SidebarTrigger className="md:hidden" />
+              <SidebarTrigger />
               <div className="flex-1">
                   <h1 className="text-xl font-semibold text-slate-200">Platform Overview</h1>
               </div>
@@ -173,7 +212,7 @@ export default function AdminDashboardPage() {
                             <Settings className="w-4 h-4" /> Settings
                           </DropdownMenuItem>
                           <DropdownMenuSeparator className="bg-slate-700"/>
-                          <DropdownMenuItem onClick={handleLogout} className="text-red-400 cursor-pointer focus:bg-red-900/50 focus:text-red-300 flex items-center gap-2">
+                          <DropdownMenuItem className="text-red-400 cursor-pointer focus:bg-red-900/50 focus:text-red-300 flex items-center gap-2">
                             <LogOut className="w-4 h-4" /> Logout
                           </DropdownMenuItem>
                       </DropdownMenuContent>
