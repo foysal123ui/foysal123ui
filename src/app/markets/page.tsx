@@ -2,181 +2,183 @@
 "use client";
 
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
-import { Search, TrendingUp, Star, BarChart2 } from 'lucide-react';
-import { LineChart, Line, ResponsiveContainer, Sparkline } from 'recharts';
+import { Button } from '@/components/ui/button';
+import { Search, ChevronDown, List, LayoutGrid, Star, TrendingUp } from 'lucide-react';
+import { LineChart, Line, ResponsiveContainer } from 'recharts';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+
 
 const marketData = [
   {
-    name: 'Bitcoin',
-    symbol: 'BTC',
-    icon: 'https://placehold.co/32x32/orange/white.png',
-    price: 68234.56,
-    change: 2.5,
-    volume: 45.2, // in Billions
-    marketCap: 1340, // in Billions
-    chartData: [{v: 1}, {v: 5}, {v: 3}, {v: 6}, {v: 4}, {v: 8}, {v: 5}]
-  },
-  {
-    name: 'Ethereum',
-    symbol: 'ETH',
-    icon: 'https://placehold.co/32x32/gray/white.png',
-    price: 3543.89,
-    change: -1.2,
-    volume: 22.8,
-    marketCap: 425,
-    chartData: [{v: 6}, {v: 4}, {v: 8}, {v: 5}, {v: 7}, {v: 6}, {v: 9}]
-  },
-  {
-    name: 'Solana',
-    symbol: 'SOL',
-    icon: 'https://placehold.co/32x32/purple/white.png',
-    price: 150.12,
-    change: 5.8,
-    volume: 5.6,
-    marketCap: 69,
-    chartData: [{v: 2}, {v: 3}, {v: 1}, {v: 4}, {v: 2}, {v: 6}, {v: 5}]
-  },
-  {
-    name: 'Cardano',
-    symbol: 'ADA',
-    icon: 'https://placehold.co/32x32/blue/white.png',
-    price: 0.45,
-    change: 0.8,
-    volume: 0.5,
-    marketCap: 16,
-    chartData: [{v: 4}, {v: 5}, {v: 3}, {v: 6}, {v: 5}, {v: 7}, {v: 6}]
-  },
-  {
-    name: 'Avalanche',
-    symbol: 'AVAX',
-    icon: 'https://placehold.co/32x32/red/white.png',
-    price: 35.78,
-    change: -3.1,
-    volume: 0.8,
-    marketCap: 14,
+    name: 'EURUSD',
+    description: 'Euro vs US Dollar',
+    icons: ['https://placehold.co/32x32/003399/FFFFFF.png', 'https://placehold.co/32x32/b22234/FFFFFF.png'],
+    price: 1.05345,
+    change: -0.05,
     chartData: [{v: 8}, {v: 7}, {v: 9}, {v: 6}, {v: 7}, {v: 5}, {v: 6}]
   },
   {
-    name: 'Chainlink',
-    symbol: 'LINK',
-    icon: 'https://placehold.co/32x32/cyan/white.png',
-    price: 18.50,
-    change: 4.2,
-    volume: 0.7,
-    marketCap: 11,
+    name: 'USTEC',
+    description: 'US Tech 100 Index',
+    icons: ['https://placehold.co/32x32/b22234/FFFFFF.png', 'https://placehold.co/32x32/000000/FFFFFF.png'],
+    price: 11399.34,
+    change: -0.07,
+    chartData: [{v: 6}, {v: 9}, {v: 8}, {v: 5}, {v: 7}, {v: 6}, {v: 5}]
+  },
+  {
+    name: 'GBPUSD',
+    description: 'Great Britain Pound vs US Dollar',
+    icons: ['https://placehold.co/32x32/012169/FFFFFF.png', 'https://placehold.co/32x32/b22234/FFFFFF.png'],
+    price: 1.21643,
+    change: 0.22,
+    chartData: [{v: 2}, {v: 3}, {v: 1}, {v: 4}, {v: 2}, {v: 6}, {v: 5}]
+  },
+  {
+    name: 'USDJPY',
+    description: 'US Dollar vs Japanese Yen',
+    icons: ['https://placehold.co/32x32/b22234/FFFFFF.png', 'https://placehold.co/32x32/bc002d/FFFFFF.png'],
+    price: 131.589,
+    change: -0.23,
+    chartData: [{v: 8}, {v: 7}, {v: 9}, {v: 6}, {v: 7}, {v: 5}, {v: 4}]
+  },
+  {
+    name: 'XAUUSD',
+    description: 'Gold vs US Dollar',
+    icons: ['https://placehold.co/32x32/FFD700/000000.png', 'https://placehold.co/32x32/b22234/FFFFFF.png'],
+    price: 1833.079,
+    change: 0.33,
     chartData: [{v: 3}, {v: 4}, {v: 2}, {v: 5}, {v: 3}, {v: 6}, {v: 5}]
   },
 ];
 
-const formatCurrency = (value: number) => {
+const formatCurrency = (value: number, decimals: number = 5) => {
     return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
     }).format(value);
 };
 
+
 export default function MarketsPage() {
   return (
-    <div className="container mx-auto py-8 px-4 md:px-6 pb-24 md:pb-8">
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <CardTitle className="text-2xl font-bold text-foreground flex items-center gap-2">
-                <BarChart2 className="w-6 h-6 text-primary" />
-                Market Overview
-              </CardTitle>
-              <CardDescription>Explore the latest prices, volumes, and market caps.</CardDescription>
-            </div>
-            <div className="relative w-full md:w-72">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input placeholder="Search assets..." className="pl-10 bg-background" />
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="all">
-            <TabsList className="mb-4">
-              <TabsTrigger value="all">All</TabsTrigger>
-              <TabsTrigger value="watchlist"><Star className="w-4 h-4 mr-2" />Watchlist</TabsTrigger>
-              <TabsTrigger value="defi">DeFi</TabsTrigger>
-              <TabsTrigger value="nfts">NFTs</TabsTrigger>
-              <TabsTrigger value="metaverse">Metaverse</TabsTrigger>
-            </TabsList>
-            <TabsContent value="all">
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Asset</TableHead>
-                      <TableHead className="text-right">Price</TableHead>
-                      <TableHead className="text-right">24h Change</TableHead>
-                      <TableHead className="text-right hidden md:table-cell">24h Volume</TableHead>
-                      <TableHead className="text-right hidden md:table-cell">Market Cap</TableHead>
-                      <TableHead className="text-center hidden md:table-cell">Last 7 Days</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {marketData.map((asset) => (
-                      <TableRow key={asset.symbol} className="hover:bg-muted/50">
-                        <TableCell>
-                          <div className="flex items-center gap-3">
-                            <img src={asset.icon} alt={asset.name} className="w-8 h-8 rounded-full" data-ai-hint={`${asset.name} logo`} />
-                            <div>
-                              <div className="font-bold text-base">{asset.name}</div>
-                              <div className="text-muted-foreground text-sm">{asset.symbol}</div>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-right font-medium text-base">{formatCurrency(asset.price)}</TableCell>
-                        <TableCell className={`text-right font-semibold ${asset.change >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                          {asset.change >= 0 ? '+' : ''}{asset.change.toFixed(2)}%
-                        </TableCell>
-                        <TableCell className="text-right text-muted-foreground hidden md:table-cell">${asset.volume}B</TableCell>
-                        <TableCell className="text-right text-muted-foreground hidden md:table-cell">${asset.marketCap}B</TableCell>
-                        <TableCell className="w-32 h-12 hidden md:table-cell">
-                          <ResponsiveContainer width="100%" height="100%">
-                              <LineChart data={asset.chartData}>
-                                  <Line 
-                                      type="monotone" 
-                                      dataKey="v" 
-                                      stroke={asset.change >= 0 ? "hsl(var(--primary))" : "#ef4444"}
-                                      strokeWidth={2} 
-                                      dot={false}
-                                  />
-                              </LineChart>
-                          </ResponsiveContainer>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Badge variant="outline" className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors">
-                              Trade
-                          </Badge>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+    <div className="bg-background text-foreground min-h-screen">
+      <div className="container mx-auto py-6 px-4 md:px-6 pb-24 md:pb-8">
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-3xl font-bold">Trading tools</h1>
+           <Button variant="ghost" size="icon">
+              <Search className="w-6 h-6" />
+           </Button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4 mb-6">
+          <Select defaultValue="name">
+            <SelectTrigger className="w-full">
+              <div>
+                <p className="text-xs text-muted-foreground">SORT</p>
+                <SelectValue placeholder="Sort by" />
               </div>
-            </TabsContent>
-            <TabsContent value="watchlist">
-                <div className="text-center py-16 text-muted-foreground">
-                    <Star className="w-12 h-12 mx-auto mb-4" />
-                    <h3 className="text-xl font-semibold">Your watchlist is empty.</h3>
-                    <p>Add assets to your watchlist to track them here.</p>
-                </div>
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="name">Name</SelectItem>
+              <SelectItem value="price">Price</SelectItem>
+              <SelectItem value="change">Change</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select defaultValue="1d">
+            <SelectTrigger className="w-full">
+              <div>
+                 <p className="text-xs text-muted-foreground">PERIOD</p>
+                <SelectValue placeholder="Period" />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1h">1H</SelectItem>
+              <SelectItem value="4h">4H</SelectItem>
+              <SelectItem value="1d">1D</SelectItem>
+              <SelectItem value="1w">1W</SelectItem>
+            </SelectContent>
+          </Select>
+           <div className="col-span-2 flex justify-end">
+              <div className="p-1 bg-muted rounded-md flex items-center">
+                  <Button variant="ghost" size="sm" className="bg-background shadow-sm h-8 w-10">
+                      <LayoutGrid className="w-5 h-5" />
+                  </Button>
+                  <Button variant="ghost" size="sm" className="h-8 w-10">
+                      <List className="w-5 h-5" />
+                  </Button>
+              </div>
+          </div>
+        </div>
+
+        <Tabs defaultValue="popular" className="w-full">
+          <TabsList className="w-full justify-start overflow-x-auto no-scrollbar bg-transparent p-0 border-b rounded-none mb-4">
+            <TabsTrigger value="favorites" className="shrink-0">Favorites (3)</TabsTrigger>
+            <TabsTrigger value="popular" className="shrink-0">Popular</TabsTrigger>
+            <TabsTrigger value="top-movers" className="shrink-0">Top Movers</TabsTrigger>
+            <TabsTrigger value="majors" className="shrink-0">Majors</TabsTrigger>
+            <TabsTrigger value="metals" className="shrink-0">Metals</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="popular">
+            <div className="space-y-4">
+              {marketData.map((asset) => (
+                <Card key={asset.name} className="bg-card shadow-sm hover:shadow-md transition-shadow duration-300">
+                  <CardContent className="p-4 flex items-center gap-4">
+                    <div className="flex-shrink-0 flex -space-x-2">
+                       <img src={asset.icons[0]} alt="" className="w-8 h-8 rounded-full border-2 border-background" data-ai-hint="currency flag" />
+                       <img src={asset.icons[1]} alt="" className="w-8 h-8 rounded-full border-2 border-background" data-ai-hint="currency flag" />
+                    </div>
+                    <div className="flex-1 grid grid-cols-3 items-center gap-2">
+                      <div className="col-span-1">
+                        <p className="font-bold text-base">{asset.name}</p>
+                        <p className="text-muted-foreground text-sm truncate">{asset.description}</p>
+                      </div>
+                      <div className="col-span-1 text-right">
+                        <p className="font-semibold text-base">{formatCurrency(asset.price)}</p>
+                        <p className={`font-medium text-sm ${asset.change >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                          {asset.change >= 0 ? '+' : ''}{asset.change.toFixed(2)}%
+                        </p>
+                      </div>
+                      <div className="col-span-1 h-10 -mr-4">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart data={asset.chartData}>
+                            <Line 
+                              type="monotone" 
+                              dataKey="v" 
+                              stroke={asset.change >= 0 ? "#22c55e" : "#ef4444"}
+                              strokeWidth={2} 
+                              dot={false}
+                            />
+                          </LineChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+          <TabsContent value="favorites">
+            <div className="text-center py-16 text-muted-foreground">
+              <Star className="w-12 h-12 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold">Your watchlist is empty.</h3>
+              <p>Add assets to your watchlist to track them here.</p>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 }
 
+    

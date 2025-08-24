@@ -6,15 +6,14 @@ import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Logo } from '@/components/logo';
-import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, ArrowLeft, X, BarChart, Shield, KeyRound, ChevronRight, Trophy, DollarSign, CheckCircle } from 'lucide-react';
+import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, X, BarChart, CheckCircle, Trophy, DollarSign } from 'lucide-react';
 import Link from 'next/link';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, getDoc, onSnapshot } from 'firebase/firestore';
-import { Progress } from "@/components/ui/progress"
+import { doc, onSnapshot } from 'firebase/firestore';
 import { Separator } from "@/components/ui/separator"
 import { Badge } from '@/components/ui/badge';
 import { usePathname } from 'next/navigation';
@@ -22,7 +21,6 @@ import { cn } from '@/lib/utils';
 
 function Header() {
     const router = useRouter();
-    const pathname = usePathname();
     const [user, setUser] = useState<User | null>(null);
     const [userData, setUserData] = useState<any>(null);
 
@@ -43,7 +41,6 @@ function Header() {
                     router.push('/login');
                 });
 
-                // Return the snapshot listener's unsubscribe function
                 return () => unsubscribeSnapshot();
             } else {
                 setUser(null);
@@ -52,7 +49,6 @@ function Header() {
             }
         });
 
-        // Return the auth listener's unsubscribe function
         return () => unsubscribeAuth();
     }, [router]);
 
@@ -76,7 +72,6 @@ function Header() {
         { href: "/dashboard", label: "Trading", icon: <TrendingUp className="w-5 h-5" /> },
         { href: "/wallet", label: "Finance", icon: <DollarSign className="w-5 h-5" /> },
         { href: "/markets", label: "Markets", icon: <BarChart className="w-5 h-5" /> },
-        { href: "/profile", label: "Achievements", icon: <Trophy className="w-5 h-5" /> },
         { href: "#", label: "Chat", icon: <MessageSquare className="w-5 h-5" /> },
     ];
 
@@ -142,7 +137,7 @@ function Header() {
                                             </Link>
                                         </li>
                                     ))}
-                                     <li>
+                                    <li>
                                         <button onClick={handleLogout} className="w-full flex items-center gap-4 p-3 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors">
                                             <LogOut className="w-5 h-5" />
                                             <span className="font-medium">Logout</span>
@@ -220,10 +215,10 @@ function Header() {
 function BottomNav() {
     const pathname = usePathname();
     const navItems = [
-        { href: "/dashboard", label: "Home", icon: <Home className="w-5 h-5" /> },
-        { href: "/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
+        { href: "/dashboard", label: "Accounts", icon: <Home className="w-5 h-5" /> },
         { href: "/trade", label: "Trade", icon: <PlusCircle className="w-6 h-6" /> },
         { href: "/markets", label: "Markets", icon: <TrendingUp className="w-5 h-5" /> },
+        { href: "/trade", label: "Perfomance", icon: <BarChart className="w-5 h-5" /> },
         { href: "/profile", label: "Profile", icon: <UserCircle className="w-5 h-5" /> }
     ];
 
@@ -251,12 +246,12 @@ function BottomNav() {
                             key={item.label}
                             href={item.href}
                             className={cn(
-                                "inline-flex flex-col items-center justify-center font-medium text-muted-foreground hover:text-primary transition-colors group"
+                                "inline-flex flex-col items-center justify-center font-medium hover:text-primary transition-colors group",
+                                isActive ? "text-primary" : "text-muted-foreground"
                             )}
                         >
                             <div className={cn(
                                 "p-2 rounded-xl transition-all duration-300 relative",
-                                isActive ? "text-primary" : "text-muted-foreground",
                             )}>
                                 <div className={cn(
                                   "absolute inset-0 rounded-xl transition-all duration-300",
@@ -270,7 +265,7 @@ function BottomNav() {
                             </div>
                             <span className={cn(
                                 "text-xs transition-colors",
-                                 isActive ? "text-primary font-semibold" : "text-muted-foreground"
+                                 isActive ? "font-semibold" : ""
                                 )}>{item.label}</span>
                         </Link>
                     )
