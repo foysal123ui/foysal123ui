@@ -72,10 +72,10 @@ function AccountCard({ username, balance }: { username?: string, balance?: numbe
 
 function AiTradingTools() {
     const tools = [
-        { label: "AI Monthly News", icon: Newspaper, gradient: "from-blue-500 to-cyan-400" },
-        { label: "AI Today's News", icon: Flame, gradient: "from-orange-500 to-amber-400" },
-        { label: "AI Support", icon: LifeBuoy, gradient: "from-emerald-500 to-green-400" },
-        { label: "AI Chat", icon: Bot, gradient: "from-purple-500 to-pink-500" }
+        { label: "AI Monthly News", icon: Newspaper },
+        { label: "AI Today's News", icon: Flame },
+        { label: "AI Support", icon: LifeBuoy },
+        { label: "AI Chat", icon: Bot }
     ];
 
     return (
@@ -89,17 +89,15 @@ function AiTradingTools() {
             </CardHeader>
             <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {tools.map(tool => (
+                    {tools.map((tool, index) => (
                          <div key={tool.label} className="group cursor-pointer">
-                            <div className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg transition-colors duration-300 bg-muted/50 hover:bg-primary/10">
-                                <div className={cn(
-                                    "relative w-12 h-12 flex items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-md transition-transform duration-300 group-hover:scale-110",
-                                    tool.gradient
-                                )}>
-                                    <tool.icon className="w-6 h-6" />
-                                    <Sparkles className="absolute -top-1 -right-1 w-4 h-4 text-white bg-primary rounded-full p-0.5" />
+                            <div className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg transition-all duration-300 bg-muted/50 hover:bg-muted">
+                                <div className="relative w-16 h-16 flex items-center justify-center">
+                                    <div className="absolute inset-0 bg-primary/10 rounded-full blur-lg group-hover:blur-xl transition-all duration-300"></div>
+                                    <tool.icon className="w-8 h-8 text-foreground animate-float" style={{ animationDelay: `${index * 150}ms` }} />
+                                    <Sparkles className="absolute -top-1 -right-1 w-4 h-4 text-primary bg-background rounded-full p-0.5" />
                                 </div>
-                                <span className="text-xs text-center font-semibold text-foreground group-hover:text-primary transition-colors">
+                                <span className="text-xs text-center font-semibold text-foreground transition-colors">
                                     {tool.label}
                                 </span>
                             </div>
@@ -110,6 +108,7 @@ function AiTradingTools() {
         </Card>
     );
 }
+
 
 function DesktopQuickNav() {
     const navItems = [
@@ -341,5 +340,7 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
 
     
