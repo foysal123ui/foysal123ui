@@ -72,11 +72,14 @@ export default function MarketsPage() {
   return (
     <div className="bg-background text-foreground min-h-screen">
       <div className="container mx-auto py-6 px-4 md:px-6 pb-24 md:pb-8">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-bold">Trading tools</h1>
-           <Button variant="ghost" size="icon">
-              <Search className="w-6 h-6" />
-           </Button>
+        <div className="flex items-center gap-4 mb-8">
+            <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
+                <TrendingUp className="w-6 h-6 text-primary" />
+            </div>
+            <div>
+                <h1 className="text-2xl font-bold text-foreground">Market Section</h1>
+                <p className="text-muted-foreground text-sm">Explore real-time market data and trends.</p>
+            </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4 mb-6">
@@ -180,7 +183,3 @@ export default function MarketsPage() {
     </div>
   );
 }
-
-    
-
-    
