@@ -7,13 +7,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Badge } from "@/components/ui/badge"
-import { Bot, Eye, EyeOff, ArrowLeft, CheckCircle, User, Mail, Lock, Sparkles } from 'lucide-react'
+import { Eye, EyeOff, User, Mail, Lock } from 'lucide-react'
 import Link from "next/link"
 import { auth, db } from "@/lib/firebase"
 import { createUserWithEmailAndPassword } from "firebase/auth"
 import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
+import { useRouter } from "next/navigation"
 
 
 export default function RegisterPage() {
@@ -28,6 +28,7 @@ export default function RegisterPage() {
   })
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
+  const router = useRouter()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -71,7 +72,7 @@ export default function RegisterPage() {
       })
       
       // Redirect to dashboard
-      window.location.href = "/dashboard"
+      router.push("/dashboard")
 
     } catch (error: any) {
       console.error("Registration error:", error)
@@ -225,5 +226,3 @@ export default function RegisterPage() {
     </div>
   )
 }
-
-    

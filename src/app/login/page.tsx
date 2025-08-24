@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -9,8 +10,9 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Bot, Eye, EyeOff, ArrowLeft, User, Lock, Sparkles, LogIn } from 'lucide-react'
 import Link from "next/link"
 import { auth } from "@/lib/firebase"
-import { signInWithEmailAndPassword } from "firebase/auth"
+import { signInWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
+import { useRouter } from "next/navigation"
 
 
 export default function LoginPage() {
@@ -22,6 +24,7 @@ export default function LoginPage() {
   })
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
+  const router = useRouter()
 
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -29,13 +32,16 @@ export default function LoginPage() {
     setLoading(true)
     
     try {
+      const persistence = formData.rememberMe ? browserLocalPersistence : browserSessionPersistence;
+      await setPersistence(auth, persistence);
+
       await signInWithEmailAndPassword(auth, formData.email, formData.password)
       toast({
         title: "Success",
         description: "Login successful! Redirecting to dashboard...",
       })
       // Redirect to dashboard after successful login
-      window.location.href = "/dashboard"
+      router.push("/dashboard")
     } catch (error: any) {
       console.error("Login error:", error)
       toast({
