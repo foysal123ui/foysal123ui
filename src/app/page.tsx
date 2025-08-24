@@ -23,7 +23,9 @@ function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 max-w-screen-2xl items-center">
         <div className="flex items-center flex-1 md:flex-initial">
-          <Logo />
+          <Link href="/">
+            <Logo />
+          </Link>
         </div>
         
         <nav className="hidden md:flex flex-1 items-center justify-center space-x-6 text-sm font-medium">
@@ -64,7 +66,9 @@ function Header() {
                 </SheetTrigger>
                 <SheetContent side="right" className="w-full max-w-xs sm:max-w-sm p-0 flex flex-col bg-background">
                   <SheetHeader className="p-4 border-b">
+                    <Link href="/">
                       <Logo />
+                    </Link>
                   </SheetHeader>
                   <div className="flex-1 overflow-y-auto p-4">
                       <nav className="flex flex-col gap-4">

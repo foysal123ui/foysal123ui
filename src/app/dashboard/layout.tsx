@@ -88,7 +88,6 @@ function Header() {
                                         {userData?.username ? userData.username.charAt(0).toUpperCase() : 'T'}
                                     </AvatarFallback>
                                 </Avatar>
-                                <p className="text-sm text-muted-foreground">UID: {userData?.userId?.slice(-8) || '00000000'}</p>
                                 <h3 className="text-2xl font-bold mt-1 text-foreground">{userData?.username || 'Trader'}</h3>
                                 <p className="text-muted-foreground">{userData?.email}</p>
                                 <Badge variant="secondary" className="mt-4">
@@ -136,7 +135,9 @@ function Header() {
                     </SheetContent>
                 </Sheet>
                 <div className="hidden md:flex">
-                    <Logo />
+                    <Link href="/">
+                      <Logo />
+                    </Link>
                 </div>
             </div>
 
