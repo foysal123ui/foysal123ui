@@ -3,7 +3,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
-import { LayoutDashboard, LogOut, Users, Settings, Bell, Search, UserCircle, ChevronDown, ArrowLeft } from 'lucide-react';
+import { LayoutDashboard, LogOut, Users, Settings, Bell, Search, UserCircle, ChevronDown, ArrowLeft, CheckCircle, CircleSlash, FileCheck } from 'lucide-react';
 import {
   Collapsible,
   CollapsibleContent,
@@ -82,7 +82,20 @@ function SidebarMenuContent() {
                                 </SidebarMenuItem>
                                 <SidebarMenuItem>
                                     <SidebarMenuButton>
-                                        <span>Add New</span>
+                                        <CheckCircle className="w-4 h-4 mr-2" />
+                                        <span>Active Users</span>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton>
+                                        <CircleSlash className="w-4 h-4 mr-2" />
+                                        <span>Banned Users</span>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton>
+                                        <FileCheck className="w-4 h-4 mr-2" />
+                                        <span>Verification Requests</span>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             </SidebarMenu>
