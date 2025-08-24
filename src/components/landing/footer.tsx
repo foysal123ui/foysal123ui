@@ -1,0 +1,11 @@
+export function Footer() {
+  return (
+    <footer className="border-t bg-background">
+      <div className="container flex h-14 items-center justify-center">
+        <p className="text-sm text-muted-foreground">
+          © {new Date().getFullYear()} Vertex Trade. সর্বস্বত্ব সংরক্ষিত।
+        </p>
+      </div>
+    </footer>
+  );
+}
