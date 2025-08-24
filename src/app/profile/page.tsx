@@ -6,7 +6,7 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'firebase/auth';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
-import { Loader2, UserCircle, Edit, Mail, Phone, Lock, Eye, EyeOff, Upload, Camera, CheckCircle } from 'lucide-react';
+import { Loader2, UserCircle, Edit, Mail, Phone, Lock, Eye, EyeOff, Upload, Camera, CheckCircle, Shield } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 
 
 export default function ProfilePage() {
@@ -23,6 +23,7 @@ export default function ProfilePage() {
     const [loading, setLoading] = useState(true);
     const router = useRouter();
     const { toast } = useToast();
+    const [activeTab, setActiveTab] = useState('profile');
 
     const [profileData, setProfileData] = useState({
         username: '',
@@ -134,12 +135,37 @@ export default function ProfilePage() {
             <h1 className="text-3xl font-bold text-foreground mb-2">Account Settings</h1>
             <p className="text-muted-foreground mb-8">Manage your profile, password, and account settings.</p>
 
-            <Tabs defaultValue="profile" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 max-w-md mb-6">
-                    <TabsTrigger value="profile">Profile</TabsTrigger>
-                    <TabsTrigger value="password">Password</TabsTrigger>
-                </TabsList>
-                <TabsContent value="profile">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mb-8">
+                 <button
+                    onClick={() => setActiveTab('profile')}
+                    className={cn(
+                        "flex items-center justify-center gap-3 p-4 rounded-lg font-semibold text-lg transition-all duration-300 transform",
+                        "focus:outline-none focus:ring-2 focus:ring-offset-2",
+                        activeTab === 'profile'
+                            ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg scale-105'
+                            : 'bg-card text-card-foreground border hover:bg-muted'
+                    )}
+                >
+                    <UserCircle className="w-6 h-6" />
+                    Profile
+                </button>
+                <button
+                    onClick={() => setActiveTab('password')}
+                    className={cn(
+                        "flex items-center justify-center gap-3 p-4 rounded-lg font-semibold text-lg transition-all duration-300 transform",
+                        "focus:outline-none focus:ring-2 focus:ring-offset-2",
+                        activeTab === 'password'
+                            ? 'bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow-lg scale-105'
+                            : 'bg-card text-card-foreground border hover:bg-muted'
+                    )}
+                >
+                    <Shield className="w-6 h-6" />
+                    Password
+                </button>
+            </div>
+
+            <div>
+                {activeTab === 'profile' && (
                     <Card>
                         <CardHeader>
                             <CardTitle>Personal Information</CardTitle>
@@ -182,8 +208,8 @@ export default function ProfilePage() {
                             </form>
                         </CardContent>
                     </Card>
-                </TabsContent>
-                <TabsContent value="password">
+                )}
+                {activeTab === 'password' && (
                      <Card>
                         <CardHeader>
                             <CardTitle>Change Password</CardTitle>
@@ -207,8 +233,8 @@ export default function ProfilePage() {
                             </form>
                         </CardContent>
                     </Card>
-                </TabsContent>
-            </Tabs>
+                )}
+            </div>
         </div>
     );
 }
