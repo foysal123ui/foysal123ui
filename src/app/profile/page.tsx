@@ -135,31 +135,31 @@ export default function ProfilePage() {
             <h1 className="text-3xl font-bold text-foreground mb-2">Account Settings</h1>
             <p className="text-muted-foreground mb-8">Manage your profile, password, and account settings.</p>
 
-            <div className="grid grid-cols-2 gap-4 max-w-md mb-8">
+            <div className="grid grid-cols-2 gap-4 max-w-xs mb-8">
                  <button
                     onClick={() => setActiveTab('profile')}
                     className={cn(
-                        "flex items-center justify-center gap-3 p-4 rounded-lg font-semibold text-lg transition-all duration-300 transform",
+                        "flex items-center justify-center gap-2 p-2 rounded-lg font-semibold text-sm transition-all duration-300 transform",
                         "focus:outline-none focus:ring-2 focus:ring-offset-2",
                         activeTab === 'profile'
                             ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg scale-105'
                             : 'bg-card text-card-foreground border hover:bg-muted'
                     )}
                 >
-                    <UserCircle className="w-6 h-6" />
+                    <UserCircle className="w-4 h-4" />
                     Profile
                 </button>
                 <button
                     onClick={() => setActiveTab('password')}
                     className={cn(
-                        "flex items-center justify-center gap-3 p-4 rounded-lg font-semibold text-lg transition-all duration-300 transform",
+                        "flex items-center justify-center gap-2 p-2 rounded-lg font-semibold text-sm transition-all duration-300 transform",
                         "focus:outline-none focus:ring-2 focus:ring-offset-2",
                         activeTab === 'password'
                             ? 'bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow-lg scale-105'
                             : 'bg-card text-card-foreground border hover:bg-muted'
                     )}
                 >
-                    <Shield className="w-6 h-6" />
+                    <Shield className="w-4 h-4" />
                     Password
                 </button>
             </div>
