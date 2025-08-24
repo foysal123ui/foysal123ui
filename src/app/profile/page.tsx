@@ -6,7 +6,7 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'firebase/auth';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
-import { Loader2, UserCircle, Edit, Mail, Phone, Lock, Eye, EyeOff, Upload, Camera, CheckCircle, Shield } from 'lucide-react';
+import { Loader2, UserCircle, Edit, Mail, Phone, Lock, Eye, EyeOff, Upload, Camera, CheckCircle, Shield, MailCheck, AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -166,50 +166,107 @@ export default function ProfilePage() {
 
             <div>
                 {activeTab === 'profile' && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Personal Information</CardTitle>
-                            <CardDescription>Update your personal details here.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <form onSubmit={handleProfileUpdate}>
-                                <div className="flex flex-col items-center space-y-4 mb-8">
-                                    <div className="relative">
-                                        <Avatar className="h-32 w-32 border-4 border-primary/20">
-                                            <AvatarImage src="https://placehold.co/128x128.png" alt="@trader" data-ai-hint="trader avatar"/>
-                                            <AvatarFallback className="text-4xl">{userData?.username?.charAt(0).toUpperCase()}</AvatarFallback>
-                                        </Avatar>
-                                        <Button size="icon" className="absolute bottom-1 right-1 rounded-full h-8 w-8">
-                                            <Camera className="h-4 w-4"/>
-                                            <span className="sr-only">Change photo</span>
-                                        </Button>
-                                    </div>
-                                    <div className="text-center">
-                                        <h2 className="text-2xl font-bold">{userData?.username}</h2>
-                                        <p className="text-muted-foreground">{userData?.email}</p>
-                                    </div>
-                                </div>
-                                <Separator />
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="username">Username</Label>
-                                        <Input id="username" value={profileData.username} disabled />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="nickname">Nickname</Label>
+                    <div className="space-y-8">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Personal Information</CardTitle>
+                                <CardDescription>Update your personal details here.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <form onSubmit={handleProfileUpdate}>
+                                    <div className="flex flex-col items-center space-y-4 mb-8">
                                         <div className="relative">
-                                            <Input id="nickname" value={profileData.nickname} onChange={(e) => setProfileData({...profileData, nickname: e.target.value })} placeholder="e.g. Pro Trader" className="pr-20" />
-                                            <Button type="submit" size="sm" className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7">Save</Button>
+                                            <Avatar className="h-32 w-32 border-4 border-primary/20">
+                                                <AvatarImage src="https://placehold.co/128x128.png" alt="@trader" data-ai-hint="trader avatar"/>
+                                                <AvatarFallback className="text-4xl">{userData?.username?.charAt(0).toUpperCase()}</AvatarFallback>
+                                            </Avatar>
+                                            <Button size="icon" className="absolute bottom-1 right-1 rounded-full h-8 w-8">
+                                                <Camera className="h-4 w-4"/>
+                                                <span className="sr-only">Change photo</span>
+                                            </Button>
+                                        </div>
+                                        <div className="text-center">
+                                            <h2 className="text-2xl font-bold">{userData?.username}</h2>
+                                            <p className="text-muted-foreground">{userData?.email}</p>
                                         </div>
                                     </div>
-                                    <div className="space-y-2 md:col-span-2">
-                                        <Label htmlFor="email">Email</Label>
-                                        <Input id="email" type="email" value={profileData.email} disabled />
+                                    <Separator />
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="username">Username</Label>
+                                            <Input id="username" value={profileData.username} disabled />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="nickname">Nickname</Label>
+                                            <div className="relative">
+                                                <Input id="nickname" value={profileData.nickname} onChange={(e) => setProfileData({...profileData, nickname: e.target.value })} placeholder="e.g. Pro Trader" className="pr-20" />
+                                                <Button type="submit" size="sm" className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7">Save</Button>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-2 md:col-span-2">
+                                            <Label htmlFor="email">Email</Label>
+                                            <Input id="email" type="email" value={profileData.email} disabled />
+                                        </div>
                                     </div>
+                                </form>
+                            </CardContent>
+                        </Card>
+                        
+                        <Card className="animate-fade-in">
+                             <CardHeader>
+                                <CardTitle>Account Verification</CardTitle>
+                                <CardDescription>Check your email and identity verification status.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-6">
+                                <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
+                                    <div className="flex items-center gap-4">
+                                        {user?.emailVerified ? (
+                                            <MailCheck className="w-8 h-8 text-green-500" />
+                                        ) : (
+                                            <AlertTriangle className="w-8 h-8 text-yellow-500" />
+                                        )}
+                                        <div>
+                                            <h3 className="font-semibold text-foreground">Email Verification</h3>
+                                            <p className="text-sm text-muted-foreground">Your email address status.</p>
+                                        </div>
+                                    </div>
+                                    {user?.emailVerified ? (
+                                        <div className="flex items-center gap-2 text-green-600 font-medium">
+                                            <CheckCircle className="w-5 h-5"/>
+                                            <span>Verified</span>
+                                        </div>
+                                    ) : (
+                                        <Button size="sm" variant="outline" className="text-yellow-600 border-yellow-500 hover:bg-yellow-50 hover:text-yellow-700">
+                                            Verify Now
+                                        </Button>
+                                    )}
                                 </div>
-                            </form>
-                        </CardContent>
-                    </Card>
+                                <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
+                                    <div className="flex items-center gap-4">
+                                        {userData?.isVerified ? (
+                                            <Shield className="w-8 h-8 text-green-500" />
+                                        ) : (
+                                            <AlertTriangle className="w-8 h-8 text-yellow-500" />
+                                        )}
+                                        <div>
+                                            <h3 className="font-semibold text-foreground">Identity Verification</h3>
+                                            <p className="text-sm text-muted-foreground">Your identity verification status.</p>
+                                        </div>
+                                    </div>
+                                    {userData?.isVerified ? (
+                                         <div className="flex items-center gap-2 text-green-600 font-medium">
+                                            <CheckCircle className="w-5 h-5"/>
+                                            <span>Verified</span>
+                                        </div>
+                                    ) : (
+                                        <Button size="sm" variant="outline" className="text-yellow-600 border-yellow-500 hover:bg-yellow-50 hover:text-yellow-700">
+                                            Verify Now
+                                        </Button>
+                                    )}
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
                 )}
                 {activeTab === 'password' && (
                      <Card>
