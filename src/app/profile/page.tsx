@@ -16,6 +16,16 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog"
 
 
 export default function ProfilePage() {
@@ -26,6 +36,7 @@ export default function ProfilePage() {
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
+    const [dialogOpen, setDialogOpen] = useState(false);
 
     const [profileData, setProfileData] = useState({
         username: '',
@@ -120,6 +131,7 @@ export default function ProfilePage() {
                 description: "Password updated successfully.",
             });
             setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+            setDialogOpen(false);
         } catch (error: any) {
             toast({
                 title: "Error",
@@ -220,7 +232,7 @@ export default function ProfilePage() {
                                 </div>
                                 <div className="text-center">
                                     <h2 className="text-2xl font-bold">{userData?.username}</h2>
-                                     <div className="flex items-center gap-2 text-muted-foreground mt-1">
+                                     <div className="flex items-center justify-center gap-2 text-muted-foreground mt-1">
                                         <span>User ID: {userData?.userId}</span>
                                         <Button
                                             type="button"
@@ -311,30 +323,49 @@ export default function ProfilePage() {
                     </CardContent>
                 </Card>
                 
-                 <Card>
+                <Card>
                     <CardHeader>
-                        <CardTitle>Change Password</CardTitle>
-                        <CardDescription>For security, please do not share your password with anyone.</CardDescription>
+                        <CardTitle>Security Settings</CardTitle>
+                        <CardDescription>Manage your account security settings.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <form onSubmit={handlePasswordUpdate} className="space-y-6 max-w-md">
-                            <div className="space-y-2">
-                                <Label htmlFor="currentPassword">Current Password</Label>
-                                <Input id="currentPassword" type="password" value={passwordData.currentPassword} onChange={e => setPasswordData({...passwordData, currentPassword: e.target.value})} required/>
-                            </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="newPassword">New Password</Label>
-                                <Input id="newPassword" type="password" value={passwordData.newPassword} onChange={e => setPasswordData({...passwordData, newPassword: e.target.value})} required/>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                                <Input id="confirmPassword" type="password" value={passwordData.confirmPassword} onChange={e => setPasswordData({...passwordData, confirmPassword: e.target.value})} required/>
-                            </div>
-                            <Button type="submit">Update Password</Button>
-                        </form>
+                        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                            <DialogTrigger asChild>
+                                <Button>Change Password</Button>
+                            </DialogTrigger>
+                            <DialogContent className="sm:max-w-[425px]">
+                                <DialogHeader>
+                                    <DialogTitle>Change Password</DialogTitle>
+                                    <DialogDescription>
+                                        For security, please do not share your password with anyone.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <form onSubmit={handlePasswordUpdate} className="space-y-6 py-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="currentPassword">Current Password</Label>
+                                        <Input id="currentPassword" type="password" value={passwordData.currentPassword} onChange={e => setPasswordData({...passwordData, currentPassword: e.target.value})} required/>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="newPassword">New Password</Label>
+                                        <Input id="newPassword" type="password" value={passwordData.newPassword} onChange={e => setPasswordData({...passwordData, newPassword: e.target.value})} required/>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                                        <Input id="confirmPassword" type="password" value={passwordData.confirmPassword} onChange={e => setPasswordData({...passwordData, confirmPassword: e.target.value})} required/>
+                                    </div>
+                                    <DialogFooter>
+                                        <DialogClose asChild>
+                                            <Button type="button" variant="secondary">Cancel</Button>
+                                        </DialogClose>
+                                        <Button type="submit">Update Password</Button>
+                                    </DialogFooter>
+                                </form>
+                            </DialogContent>
+                        </Dialog>
                     </CardContent>
                 </Card>
             </div>
         </div>
     );
 }
+
