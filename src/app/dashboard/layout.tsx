@@ -10,7 +10,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTr
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Logo } from '@/components/logo';
-import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, ArrowLeft, X, BarChart, Shield, KeyRound, ChevronRight, Trophy } from 'lucide-react';
+import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, ArrowLeft, X, BarChart, Shield, KeyRound, ChevronRight, Trophy, DollarSign, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc, onSnapshot } from 'firebase/firestore';
@@ -71,12 +71,13 @@ function Header() {
         { href: "/wallet", label: "Wallet" },
     ];
     
-    const topProfiteers = [
-        { name: "CryptoKing", profit: "+$12,580", volume: "$1.2M", avatar: "https://placehold.co/40x40.png" },
-        { name: "QueenOfCoins", profit: "+$9,820", volume: "$850K", avatar: "https://placehold.co/40x40.png" },
-        { name: "SatoshiJr", profit: "+$7,150", volume: "$620K", avatar: "https://placehold.co/40x40.png" },
-        { name: "LamboTrader", profit: "+$5,500", volume: "$480K", avatar: "https://placehold.co/40x40.png" },
-        { name: "DiamondHands", profit: "+$4,200", volume: "$350K", avatar: "https://placehold.co/40x40.png" },
+    const menuItems = [
+        { href: "/dashboard", label: "Trading", icon: <TrendingUp className="w-5 h-5" /> },
+        { href: "/wallet", label: "Finance", icon: <DollarSign className="w-5 h-5" /> },
+        { href: "/profile", label: "Profile", icon: <UserCircle className="w-5 h-5" /> },
+        { href: "/markets", label: "Markets", icon: <BarChart className="w-5 h-5" /> },
+        { href: "/profile", label: "Achievements", icon: <Trophy className="w-5 h-5" /> },
+        { href: "#", label: "Chat", icon: <MessageSquare className="w-5 h-5" /> },
     ];
 
     const balanceFormatted = new Intl.NumberFormat('en-US', {
@@ -99,66 +100,65 @@ function Header() {
                             <SheetTitle className="sr-only">Sidebar Menu</SheetTitle>
                         </SheetHeader>
                         <div className="flex h-full flex-col">
-                            <div className="p-6 flex flex-col items-center">
-                                <Avatar className="h-24 w-24 mb-4 border-4 border-border">
-                                    <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={userData?.username} data-ai-hint="trader avatar" />
-                                    <AvatarFallback className="bg-muted text-foreground text-3xl">
-                                        {userData?.username ? userData.username.charAt(0).toUpperCase() : 'T'}
-                                    </AvatarFallback>
-                                </Avatar>
-                                <h3 className="text-2xl font-bold mt-1 text-foreground">{userData?.username || 'Trader'}</h3>
-                                <p className="text-muted-foreground">{userData?.email}</p>
-                                <Badge variant="secondary" className="mt-4">
-                                    <span className="relative flex h-2 w-2 mr-2">
-                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                                    </span>
-                                    Level 0 Verified
-                                </Badge>
-                                
-                                <div className="w-full mt-6 text-sm">
-                                    <div className="flex justify-between mb-1">
-                                        <span className="text-muted-foreground">Profile Completion</span>
-                                        <span className="font-medium text-primary">40%</span>
+                            {/* Profile Section */}
+                            <div className="p-4 space-y-4">
+                                <div className="flex items-center gap-4">
+                                    <div className="relative">
+                                        <Avatar className="h-20 w-20 border-4 border-green-400">
+                                            <AvatarImage src={user?.photoURL || "https://placehold.co/100x100.png"} alt={userData?.username} data-ai-hint="trader avatar" />
+                                            <AvatarFallback className="text-2xl">{userData?.username?.charAt(0).toUpperCase()}</AvatarFallback>
+                                        </Avatar>
+                                        <Badge className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-green-600 text-white text-xs px-2 py-0.5">Beginner</Badge>
                                     </div>
-                                    <Progress value={40} className="h-2 bg-secondary [&>div]:bg-gradient-to-r from-purple-500 to-blue-500"/>
-                                    <div className="flex justify-between mt-2 text-muted-foreground">
-                                        <span>Member Since: {user?.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString() : 'N/A'}</span>
+                                    <div className="space-y-1 text-sm">
+                                        <div className="flex items-center gap-2">
+                                            <h3 className="font-bold text-lg text-foreground">{userData?.username}</h3>
+                                            {userData?.isVerified && <CheckCircle className="w-4 h-4 text-blue-500" />}
+                                        </div>
+                                        <p className="text-muted-foreground flex items-center gap-2"><UserCircle className="w-4 h-4" /> ID: {userData?.userId}</p>
+                                        <p className="text-muted-foreground flex items-center gap-2"><DollarSign className="w-4 h-4" /> {balanceFormatted}</p>
                                     </div>
-                                    <Link href="/profile" className="flex items-center justify-center gap-2 mt-4 text-primary hover:text-primary/80">
-                                        Complete Profile <ChevronRight className="w-4 h-4" />
-                                    </Link>
                                 </div>
+                                <Button className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 text-base">
+                                    <Wallet className="w-5 h-5 mr-2" />
+                                    Deposit
+                                </Button>
                             </div>
+
+                            <Separator />
                             
-                            <Separator className="bg-border my-2" />
-                            
-                            <div className="flex-1 p-4">
-                                <h3 className="text-lg font-semibold text-foreground mb-4 px-2 flex items-center gap-2"><Trophy className="w-5 h-5 text-amber-400" /> Top Profiteers</h3>
-                                <ul className="space-y-3">
-                                    {topProfiteers.map((trader, index) => (
-                                        <li key={index} className="flex items-center gap-4 p-2 rounded-lg hover:bg-secondary">
-                                            <Avatar className="h-10 w-10 border-2 border-border">
-                                                <AvatarImage src={trader.avatar} alt={trader.name} data-ai-hint="trader avatar" />
-                                                <AvatarFallback>{trader.name.charAt(0)}</AvatarFallback>
-                                            </Avatar>
-                                            <div className="flex-1">
-                                                <p className="font-semibold text-foreground">{trader.name}</p>
-                                                <p className="text-sm text-muted-foreground">Vol: {trader.volume}</p>
-                                            </div>
-                                            <div className="text-right">
-                                                <p className="font-bold text-green-500">{trader.profit}</p>
-                                            </div>
+                            {/* Navigation Menu */}
+                            <nav className="flex-1 p-4">
+                                <ul className="space-y-2">
+                                    {menuItems.map(item => (
+                                        <li key={item.label}>
+                                            <Link href={item.href} className="flex items-center gap-4 p-3 rounded-lg text-foreground/80 hover:bg-muted hover:text-foreground transition-colors">
+                                                {item.icon}
+                                                <span className="font-medium">{item.label}</span>
+                                            </Link>
                                         </li>
                                     ))}
                                 </ul>
-                            </div>
+                            </nav>
+                            
+                            <Separator />
 
-                             <div className="p-4 mt-auto border-t border-border">
-                                <Button onClick={handleLogout} className="w-full bg-secondary hover:bg-red-500/10 text-red-500 hover:text-red-600">
-                                    <LogOut className="w-4 h-4 mr-2" />
-                                    Logout
-                                </Button>
+                            {/* Footer Menu */}
+                             <div className="p-4 mt-auto">
+                                <ul className="space-y-2">
+                                     <li>
+                                        <Link href="#" className="flex items-center gap-4 p-3 rounded-lg text-foreground/80 hover:bg-muted hover:text-foreground transition-colors">
+                                            <Settings className="w-5 h-5" />
+                                            <span className="font-medium">Settings</span>
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <button onClick={handleLogout} className="w-full flex items-center gap-4 p-3 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors">
+                                            <LogOut className="w-5 h-5" />
+                                            <span className="font-medium">Logout</span>
+                                        </button>
+                                    </li>
+                                </ul>
                             </div>
                         </div>
                     </SheetContent>
