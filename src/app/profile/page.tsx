@@ -181,6 +181,7 @@ export default function ProfilePage() {
               </div>
             ),
             description: "User ID has been copied to clipboard.",
+            duration: 1000,
         });
     };
 
@@ -372,5 +373,3 @@ export default function ProfilePage() {
         </div>
     );
 }
-
-    
