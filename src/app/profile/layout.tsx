@@ -110,7 +110,7 @@ function Header() {
                         <div className="flex h-full flex-col">
                             <div className="p-6 flex flex-col items-center">
                                 <Avatar className="h-24 w-24 mb-4 border-4 border-border">
-                                    <AvatarImage src="https://placehold.co/100x100.png" alt="@trader" data-ai-hint="trader avatar" />
+                                    <AvatarImage src={userData?.photoURL || "https://placehold.co/100x100.png"} alt={userData?.username} data-ai-hint="trader avatar" />
                                     <AvatarFallback className="bg-muted text-foreground text-3xl">
                                         {userData?.username ? userData.username.charAt(0).toUpperCase() : 'T'}
                                     </AvatarFallback>
@@ -198,7 +198,7 @@ function Header() {
                     <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon" className="rounded-full hidden md:flex">
                             <Avatar className="h-8 w-8">
-                                <AvatarImage src="https://placehold.co/40x40.png" alt="@trader" data-ai-hint="trader avatar" />
+                                <AvatarImage src={userData?.photoURL || "https://placehold.co/40x40.png"} alt={userData?.username} data-ai-hint="trader avatar" />
                                 <AvatarFallback>TR</AvatarFallback>
                             </Avatar>
                         </Button>

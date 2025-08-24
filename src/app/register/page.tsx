@@ -66,7 +66,8 @@ export default function RegisterPage() {
         userId: `ATP${Date.now().toString().slice(-6)}${Math.random().toString(36).substr(2, 4).toUpperCase()}`,
         balance: 0,
         nickname: '',
-        isVerified: false
+        isVerified: false,
+        photoURL: ''
       });
       
       toast({

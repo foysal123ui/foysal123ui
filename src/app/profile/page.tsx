@@ -1,10 +1,11 @@
 
 "use client";
 
-import React, { useEffect, useState } from 'react';
-import { auth, db } from '@/lib/firebase';
+import React, { useEffect, useState, useRef } from 'react';
+import { auth, db, storage } from '@/lib/firebase';
 import { onAuthStateChanged, User, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'firebase/auth';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, onSnapshot } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useRouter } from 'next/navigation';
 import { Loader2, UserCircle, Edit, Mail, Phone, Lock, Eye, EyeOff, Upload, Camera, CheckCircle, Shield, MailCheck, AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -24,6 +25,8 @@ export default function ProfilePage() {
     const router = useRouter();
     const { toast } = useToast();
     const [activeTab, setActiveTab] = useState('profile');
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [uploading, setUploading] = useState(false);
 
     const [profileData, setProfileData] = useState({
         username: '',
@@ -37,28 +40,33 @@ export default function ProfilePage() {
     });
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+        const unsubscribeAuth = onAuthStateChanged(auth, async (currentUser) => {
             if (currentUser) {
                 setUser(currentUser);
                 const userDocRef = doc(db, 'users', currentUser.uid);
-                const userDoc = await getDoc(userDocRef);
-                if (userDoc.exists()) {
-                    const data = userDoc.data();
-                    setUserData(data);
-                    setProfileData({
-                        username: data.username,
-                        email: data.email,
-                        nickname: data.nickname || ''
-                    });
-                } else {
-                    router.push('/login');
-                }
+                
+                const unsubscribeSnapshot = onSnapshot(userDocRef, (doc) => {
+                    if (doc.exists()) {
+                        const data = doc.data();
+                        setUserData(data);
+                        setProfileData({
+                            username: data.username,
+                            email: data.email,
+                            nickname: data.nickname || ''
+                        });
+                    } else {
+                        router.push('/login');
+                    }
+                    setLoading(false);
+                });
+
+                return () => unsubscribeSnapshot();
             } else {
                 router.push('/login');
+                setLoading(false);
             }
-            setLoading(false);
         });
-        return () => unsubscribe();
+        return () => unsubscribeAuth();
     }, [router]);
 
     const handleProfileUpdate = async (e: React.FormEvent) => {
@@ -122,6 +130,44 @@ export default function ProfilePage() {
         }
     };
 
+    const handleAvatarClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        if (!event.target.files || event.target.files.length === 0 || !user) {
+            return;
+        }
+
+        const file = event.target.files[0];
+        setUploading(true);
+        toast({ title: "Uploading...", description: "Your new profile picture is being uploaded." });
+
+        try {
+            const storageRef = ref(storage, `profile_pictures/${user.uid}`);
+            await uploadBytes(storageRef, file);
+            const photoURL = await getDownloadURL(storageRef);
+
+            const userDocRef = doc(db, 'users', user.uid);
+            await updateDoc(userDocRef, { photoURL });
+
+            toast({
+                title: "Success",
+                description: "Profile picture updated successfully.",
+            });
+        } catch (error) {
+            console.error("Upload error:", error);
+            toast({
+                title: "Upload Failed",
+                description: "Could not upload your profile picture.",
+                variant: "destructive",
+            });
+        } finally {
+            setUploading(false);
+        }
+    };
+
+
     if (loading) {
         return (
             <div className="flex h-screen items-center justify-center bg-background">
@@ -177,13 +223,14 @@ export default function ProfilePage() {
                                     <div className="flex flex-col items-center space-y-4 mb-8">
                                         <div className="relative">
                                             <Avatar className="h-32 w-32 border-4 border-primary/20">
-                                                <AvatarImage src="https://placehold.co/128x128.png" alt="@trader" data-ai-hint="trader avatar"/>
+                                                <AvatarImage src={userData?.photoURL || "https://placehold.co/128x128.png"} alt={userData?.username} data-ai-hint="trader avatar"/>
                                                 <AvatarFallback className="text-4xl">{userData?.username?.charAt(0).toUpperCase()}</AvatarFallback>
                                             </Avatar>
-                                            <Button size="icon" className="absolute bottom-1 right-1 rounded-full h-8 w-8">
-                                                <Camera className="h-4 w-4"/>
+                                            <Button size="icon" className="absolute bottom-1 right-1 rounded-full h-8 w-8" onClick={handleAvatarClick} disabled={uploading}>
+                                                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4"/>}
                                                 <span className="sr-only">Change photo</span>
                                             </Button>
+                                            <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
                                         </div>
                                         <div className="text-center">
                                             <h2 className="text-2xl font-bold">{userData?.username}</h2>

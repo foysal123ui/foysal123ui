@@ -2,6 +2,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -9,7 +10,7 @@ import { getFirestore } from "firebase/firestore";
 const firebaseConfig = {
   "projectId": "firebase--bxv8v",
   "appId": "1:859524500623:web:c50f566c0b3662de56f4fa",
-  "storageBucket": "firebase--bxv8v.firebasestorage.app",
+  "storageBucket": "firebase--bxv8v.appspot.com",
   "apiKey": "AIzaSyBxSrY9hrzHBbdNCQGY14z_7aZI65glKKs",
   "authDomain": "fir-bxv8v.firebaseapp.com",
   "measurementId": "",
@@ -20,3 +21,4 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const storage = getStorage(app);
