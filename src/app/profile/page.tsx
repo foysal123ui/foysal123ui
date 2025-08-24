@@ -7,7 +7,7 @@ import { onAuthStateChanged, User, updatePassword, reauthenticateWithCredential,
 import { doc, getDoc, updateDoc, onSnapshot } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useRouter } from 'next/navigation';
-import { Loader2, UserCircle, Edit, Mail, Phone, Lock, Eye, EyeOff, Upload, Camera, CheckCircle, Shield, MailCheck, AlertTriangle, Copy } from 'lucide-react';
+import { Loader2, UserCircle, Edit, Mail, Phone, Lock, Eye, EyeOff, Upload, Camera, CheckCircle, Shield, MailCheck, AlertTriangle, Copy, Gift, ArrowRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -365,6 +365,26 @@ export default function ProfilePage() {
                             </Dialog>
                              <Button variant="outline">Two Factor</Button>
                         </div>
+                    </CardContent>
+                </Card>
+
+                 <Card className="animate-fade-in group hover:border-primary/50 transition-all duration-300">
+                    <CardHeader className="flex flex-row items-start gap-4">
+                        <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                           <Gift className="w-6 h-6 text-primary"/>
+                        </div>
+                        <div>
+                            <CardTitle>Affiliate Program</CardTitle>
+                            <CardDescription>Earn rewards by inviting friends to our platform.</CardDescription>
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-sm text-muted-foreground mb-4">
+                            Share your unique referral link and earn a commission on your friends' trading fees. The more they trade, the more you earn! Rewards include trading fee discounts and special bonuses.
+                        </p>
+                        <Button variant="outline">
+                            Get Started <ArrowRight className="w-4 h-4 ml-2" />
+                        </Button>
                     </CardContent>
                 </Card>
             </div>
