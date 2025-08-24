@@ -36,10 +36,12 @@ export function Header() {
 
             <div className="flex md:hidden items-center space-x-2">
                 <Button variant="ghost" size="sm">
-                    <LogIn className="h-4 w-4" />
+                    <LogIn className="h-4 w-4 mr-1" />
+                    Login
                 </Button>
                 <Button size="sm">
-                    <UserPlus className="h-4 w-4" />
+                    <UserPlus className="h-4 w-4 mr-1" />
+                    Sign Up
                 </Button>
             </div>
 
