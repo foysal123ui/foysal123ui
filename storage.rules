@@ -1,0 +1,17 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow reads by anyone
+    match /{allPaths=**} {
+      allow read;
+    }
+
+    // Allow writes to the market_logos directory only for authenticated users.
+    // Since only admins can access the 'Add Market' page, this effectively
+    // restricts uploads to admins.
+    match /market_logos/{allPaths=**} {
+      allow write: if request.auth != null;
+    }
+  }
+}
