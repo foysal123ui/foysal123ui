@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Logo } from '@/components/logo';
@@ -16,6 +16,7 @@ import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
+import { Badge } from '@/components/ui/badge';
 
 function Header() {
     const router = useRouter();
@@ -72,11 +73,13 @@ function Header() {
                         </Button>
                     </SheetTrigger>
                     <SheetContent side="left" className="p-0 bg-slate-900 text-white border-slate-800 w-full max-w-sm">
-                        <div className="flex h-full flex-col">
-                            <div className="flex items-center justify-between p-4 border-b border-slate-800">
+                        <SheetHeader className="p-4 border-b border-slate-800">
+                             <div className="flex items-center justify-between">
                                 <Button variant="ghost" size="icon" className="text-white hover:bg-slate-800 hover:text-white">
                                     <ArrowLeft className="h-5 w-5" />
                                 </Button>
+                                <SheetTitle className="text-white sr-only">Home</SheetTitle>
+                                 <SheetDescription className="sr-only">Main mobile navigation</SheetDescription>
                                 <h2 className="font-semibold">Home</h2>
                                 <SheetTrigger asChild>
                                     <Button variant="ghost" size="icon" className="text-white hover:bg-slate-800 hover:text-white">
@@ -84,7 +87,8 @@ function Header() {
                                     </Button>
                                 </SheetTrigger>
                             </div>
-
+                        </SheetHeader>
+                        <div className="flex h-full flex-col">
                             <div className="p-6 flex flex-col items-center">
                                 <Avatar className="h-24 w-24 mb-4 border-4 border-slate-700">
                                     <AvatarImage src="https://placehold.co/100x100.png" alt="@trader" data-ai-hint="trader avatar" />
@@ -240,5 +244,3 @@ export default function DashboardLayout({
         </div>
     );
 }
-
-    
