@@ -3,7 +3,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useRouter, usePathname } from 'next/navigation';
-import { LayoutDashboard, LogOut, Users, Settings, Bell, Search, UserCircle, ChevronDown, ArrowLeft, CheckCircle, CircleSlash, FileCheck } from 'lucide-react';
+import { LayoutDashboard, LogOut, Users, Settings, Bell, Search, UserCircle, ChevronDown, ArrowLeft, CheckCircle, CircleSlash, FileCheck, Store, PlusSquare, PlayCircle, PauseCircle } from 'lucide-react';
 import {
   Collapsible,
   CollapsibleContent,
@@ -34,6 +34,7 @@ function SidebarMenuContent() {
     const router = useRouter();
     const pathname = usePathname();
     const [isUsersOpen, setIsUsersOpen] = React.useState(true); // Default open on this page
+    const [isMarketOpen, setIsMarketOpen] = React.useState(false);
 
     const handleLogout = () => {
         localStorage.removeItem('admin_auth_token');
@@ -104,6 +105,47 @@ function SidebarMenuContent() {
                                     <SidebarMenuButton>
                                         <FileCheck className="w-4 h-4 mr-2" />
                                         <span>Verification Requests</span>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            </SidebarMenu>
+                        </CollapsibleContent>
+                    </Collapsible>
+                     <Collapsible open={isMarketOpen} onOpenChange={setIsMarketOpen}>
+                        <SidebarMenuItem>
+                            <CollapsibleTrigger asChild>
+                                <SidebarMenuButton tooltip={{ children: "Markets" }} className="justify-between">
+                                    <div className="flex items-center gap-2">
+                                        <Store />
+                                        <span>Market Management</span>
+                                    </div>
+                                    {state === 'expanded' && <ChevronDown className={`h-4 w-4 transition-transform ${isMarketOpen ? 'rotate-180' : ''}`} />}
+                                </SidebarMenuButton>
+                            </CollapsibleTrigger>
+                        </SidebarMenuItem>
+                        <CollapsibleContent>
+                            <SidebarMenu className="pl-6">
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton>
+                                        <PlusSquare className="w-4 h-4 mr-2" />
+                                        <span>Add Market</span>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton>
+                                        <PlayCircle className="w-4 h-4 mr-2" />
+                                        <span>Open Market</span>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton>
+                                        <PauseCircle className="w-4 h-4 mr-2" />
+                                        <span>Close Market</span>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton>
+                                        <Store className="w-4 h-4 mr-2" />
+                                        <span>All Market</span>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             </SidebarMenu>
@@ -202,3 +244,5 @@ export default function UsersLayout({
     </div>
   );
 }
+
+    
