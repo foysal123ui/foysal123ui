@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { auth, db } from '@/lib/firebase';
-import { onAuthStateChanged, User, updatePassword } from 'firebase/auth';
+import { onAuthStateChanged, User, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'firebase/auth';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { Loader2, UserCircle, Edit, Mail, Phone, Lock, Eye, EyeOff, Upload, Camera } from 'lucide-react';
@@ -27,6 +27,7 @@ export default function ProfilePage() {
     const [profileData, setProfileData] = useState({
         username: '',
         email: '',
+        nickname: ''
     });
     const [passwordData, setPasswordData] = useState({
         currentPassword: '',
@@ -43,7 +44,11 @@ export default function ProfilePage() {
                 if (userDoc.exists()) {
                     const data = userDoc.data();
                     setUserData(data);
-                    setProfileData({ username: data.username, email: data.email });
+                    setProfileData({
+                        username: data.username,
+                        email: data.email,
+                        nickname: data.nickname || ''
+                    });
                 } else {
                     router.push('/login');
                 }
@@ -62,7 +67,7 @@ export default function ProfilePage() {
         try {
             const userDocRef = doc(db, 'users', user.uid);
             await updateDoc(userDocRef, {
-                username: profileData.username,
+                nickname: profileData.nickname,
             });
             toast({
                 title: "Success",
@@ -80,22 +85,30 @@ export default function ProfilePage() {
 
     const handlePasswordUpdate = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!user) return;
+        if (!user || !user.email) return;
 
-        if(passwordData.newPassword !== passwordData.confirmPassword) {
+        if (passwordData.newPassword !== passwordData.confirmPassword) {
             toast({ title: "Error", description: "New passwords do not match.", variant: "destructive" });
             return;
         }
 
+        if (passwordData.newPassword.length < 6) {
+            toast({ title: "Error", description: "New password must be at least 6 characters.", variant: "destructive" });
+            return;
+        }
+
+        const credential = EmailAuthProvider.credential(user.email, passwordData.currentPassword);
+
         try {
+            await reauthenticateWithCredential(user, credential);
             await updatePassword(user, passwordData.newPassword);
             toast({
                 title: "Success",
                 description: "Password updated successfully.",
             });
-            setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: ''});
+            setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
         } catch (error: any) {
-             toast({
+            toast({
                 title: "Error",
                 description: `Failed to update password: ${error.message}`,
                 variant: "destructive",
@@ -117,7 +130,7 @@ export default function ProfilePage() {
             <p className="text-muted-foreground mb-8">Manage your profile, password, and account settings.</p>
 
             <Tabs defaultValue="profile" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 max-w-md">
+                <TabsList className="grid w-full grid-cols-2 max-w-md mb-6">
                     <TabsTrigger value="profile">Profile</TabsTrigger>
                     <TabsTrigger value="password">Password</TabsTrigger>
                 </TabsList>
@@ -128,15 +141,15 @@ export default function ProfilePage() {
                             <CardDescription>Update your personal details here.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <form onSubmit={handleProfileUpdate} className="space-y-6">
+                            <form onSubmit={handleProfileUpdate} className="space-y-8">
                                 <div className="flex flex-col items-center space-y-4">
-                                     <div className="relative">
+                                    <div className="relative">
                                         <Avatar className="h-32 w-32 border-4 border-primary/20">
                                             <AvatarImage src="https://placehold.co/128x128.png" alt="@trader" data-ai-hint="trader avatar"/>
                                             <AvatarFallback className="text-4xl">{userData?.username?.charAt(0).toUpperCase()}</AvatarFallback>
                                         </Avatar>
-                                        <Button size="icon" className="absolute bottom-0 right-0 rounded-full">
-                                            <Camera className="h-5 w-5"/>
+                                        <Button size="icon" className="absolute bottom-1 right-1 rounded-full h-8 w-8">
+                                            <Camera className="h-4 w-4"/>
                                             <span className="sr-only">Change photo</span>
                                         </Button>
                                     </div>
@@ -149,9 +162,13 @@ export default function ProfilePage() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-2">
                                         <Label htmlFor="username">Username</Label>
-                                        <Input id="username" value={profileData.username} onChange={(e) => setProfileData({...profileData, username: e.target.value })} />
+                                        <Input id="username" value={profileData.username} disabled />
                                     </div>
                                     <div className="space-y-2">
+                                        <Label htmlFor="nickname">Nickname</Label>
+                                        <Input id="nickname" value={profileData.nickname} onChange={(e) => setProfileData({...profileData, nickname: e.target.value })} placeholder="e.g. Pro Trader" />
+                                    </div>
+                                    <div className="space-y-2 md:col-span-2">
                                         <Label htmlFor="email">Email</Label>
                                         <Input id="email" type="email" value={profileData.email} disabled />
                                     </div>
@@ -171,15 +188,15 @@ export default function ProfilePage() {
                             <form onSubmit={handlePasswordUpdate} className="space-y-6 max-w-md">
                                 <div className="space-y-2">
                                     <Label htmlFor="currentPassword">Current Password</Label>
-                                    <Input id="currentPassword" type="password" value={passwordData.currentPassword} onChange={e => setPasswordData({...passwordData, currentPassword: e.target.value})} />
+                                    <Input id="currentPassword" type="password" value={passwordData.currentPassword} onChange={e => setPasswordData({...passwordData, currentPassword: e.target.value})} required/>
                                 </div>
                                  <div className="space-y-2">
                                     <Label htmlFor="newPassword">New Password</Label>
-                                    <Input id="newPassword" type="password" value={passwordData.newPassword} onChange={e => setPasswordData({...passwordData, newPassword: e.target.value})} />
+                                    <Input id="newPassword" type="password" value={passwordData.newPassword} onChange={e => setPasswordData({...passwordData, newPassword: e.target.value})} required/>
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                                    <Input id="confirmPassword" type="password" value={passwordData.confirmPassword} onChange={e => setPasswordData({...passwordData, confirmPassword: e.target.value})} />
+                                    <Input id="confirmPassword" type="password" value={passwordData.confirmPassword} onChange={e => setPasswordData({...passwordData, confirmPassword: e.target.value})} required/>
                                 </div>
                                 <Button type="submit">Update Password</Button>
                             </form>
@@ -190,5 +207,3 @@ export default function ProfilePage() {
         </div>
     );
 }
-
-    
