@@ -219,8 +219,10 @@ export default function DashboardPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <Card className="bg-card border-primary/20 shadow-lg">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">Social Hub</CardTitle>
-                            <Users className="h-5 w-5 text-primary" />
+                            <CardTitle className="text-sm font-medium text-primary flex items-center gap-2">
+                                <Users className="h-5 w-5 text-primary" />
+                                Social Hub
+                            </CardTitle>
                         </CardHeader>
                         <CardContent>
                            <div className="grid grid-cols-2 gap-4 mt-4">
@@ -339,7 +341,3 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-    
-
-    
