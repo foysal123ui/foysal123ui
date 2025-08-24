@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, BarChart, CheckCircle, ClipboardList, LineChart, ShieldCheck } from 'lucide-react';
@@ -37,10 +38,10 @@ export default function Home() {
         <section className="container grid items-center gap-8 py-12 md:py-20 lg:grid-cols-2">
           <div className="flex flex-col items-start gap-6">
             <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
-              The broker for creating opportunities. Trade to the max.
+              Unlock Your Trading Potential! <span className="inline-block animate-bounce">🚀</span>
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground">
-              Start your journey with real-time data, secure trading, and paper trading. Our platform provides all the tools you need to succeed.
+              Seize the market's opportunities. Your journey to financial freedom starts here. <span className="inline-block animate-pulse">✨</span>
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <Button size="lg" asChild>
