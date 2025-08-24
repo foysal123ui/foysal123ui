@@ -7,7 +7,7 @@ import { onAuthStateChanged, User, updatePassword, reauthenticateWithCredential,
 import { doc, getDoc, updateDoc, onSnapshot } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useRouter } from 'next/navigation';
-import { Loader2, UserCircle, Edit, Mail, Phone, Lock, Eye, EyeOff, Upload, Camera, CheckCircle, Shield, MailCheck, AlertTriangle } from 'lucide-react';
+import { Loader2, UserCircle, Edit, Mail, Phone, Lock, Eye, EyeOff, Upload, Camera, CheckCircle, Shield, MailCheck, AlertTriangle, Copy } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -171,6 +171,14 @@ export default function ProfilePage() {
         }
     };
 
+    const copyToClipboard = (text: string) => {
+        navigator.clipboard.writeText(text);
+        toast({
+            title: "Copied!",
+            description: "User ID has been copied to your clipboard.",
+        });
+    };
+
 
     if (loading) {
         return (
@@ -230,7 +238,7 @@ export default function ProfilePage() {
                                                 <AvatarImage src={userData?.photoURL || user?.photoURL || "https://placehold.co/128x128.png"} alt={userData?.username} data-ai-hint="trader avatar"/>
                                                 <AvatarFallback className="text-4xl">{userData?.username?.charAt(0).toUpperCase()}</AvatarFallback>
                                             </Avatar>
-                                            <Button size="icon" className="absolute bottom-1 right-1 rounded-full h-8 w-8" onClick={handleAvatarClick} disabled={uploading}>
+                                            <Button type="button" size="icon" className="absolute bottom-1 right-1 rounded-full h-8 w-8" onClick={handleAvatarClick} disabled={uploading}>
                                                 {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4"/>}
                                                 <span className="sr-only">Change photo</span>
                                             </Button>
@@ -238,7 +246,18 @@ export default function ProfilePage() {
                                         </div>
                                         <div className="text-center">
                                             <h2 className="text-2xl font-bold">{userData?.username}</h2>
-                                            <p className="text-muted-foreground">{userData?.email}</p>
+                                            <div className="flex items-center gap-2 text-muted-foreground mt-1">
+                                                <span>User ID: {userData?.userId}</span>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                                                    onClick={() => copyToClipboard(userData?.userId)}
+                                                >
+                                                    <Copy className="h-4 w-4" />
+                                                </Button>
+                                            </div>
                                         </div>
                                     </div>
                                     <Separator />
