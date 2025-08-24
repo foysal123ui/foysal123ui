@@ -55,11 +55,11 @@ function Header() {
     
     const sidebarNavLinks = [
       { href: "/dashboard", label: "Dashboard", icon: <BarChart className="w-5 h-5" />, active: true },
-      { href: "#", label: "Personal Info", icon: <UserCircle className="w-5 h-5" /> },
-      { href: "#", label: "Security", icon: <Shield className="w-5 h-5" /> },
-      { href: "#", label: "Notifications", icon: <Bell className="w-5 h-5" /> },
-      { href: "#", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
-      { href: "#", label: "API Keys", icon: <KeyRound className="w-5 h-5" /> },
+      { href: "/profile", label: "Personal Info", icon: <UserCircle className="w-5 h-5" /> },
+      { href: "/security", label: "Security", icon: <Shield className="w-5 h-5" /> },
+      { href: "/notifications", label: "Notifications", icon: <Bell className="w-5 h-5" /> },
+      { href: "/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
+      { href: "/api-keys", label: "API Keys", icon: <KeyRound className="w-5 h-5" /> },
     ];
 
     return (
@@ -72,17 +72,17 @@ function Header() {
                             <span className="sr-only">Toggle navigation menu</span>
                         </Button>
                     </SheetTrigger>
-                    <SheetContent side="left" className="p-0 bg-slate-900 text-white border-slate-800 w-full max-w-sm">
-                        <SheetHeader className="p-4 border-b border-slate-800">
+                    <SheetContent side="left" className="p-0 bg-background text-foreground border-border w-full max-w-sm">
+                        <SheetHeader className="p-4 border-b border-border">
                              <div className="flex items-center justify-between">
-                                <Button variant="ghost" size="icon" className="text-white hover:bg-slate-800 hover:text-white">
+                                <Button variant="ghost" size="icon" className="text-foreground hover:bg-accent">
                                     <ArrowLeft className="h-5 w-5" />
                                 </Button>
-                                <SheetTitle className="text-white sr-only">Home</SheetTitle>
+                                <SheetTitle className="text-foreground sr-only">Home</SheetTitle>
                                  <SheetDescription className="sr-only">Main mobile navigation</SheetDescription>
                                 <h2 className="font-semibold">Home</h2>
                                 <SheetTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="text-white hover:bg-slate-800 hover:text-white">
+                                    <Button variant="ghost" size="icon" className="text-foreground hover:bg-accent">
                                         <X className="h-5 w-5" />
                                     </Button>
                                 </SheetTrigger>
@@ -90,16 +90,16 @@ function Header() {
                         </SheetHeader>
                         <div className="flex h-full flex-col">
                             <div className="p-6 flex flex-col items-center">
-                                <Avatar className="h-24 w-24 mb-4 border-4 border-slate-700">
+                                <Avatar className="h-24 w-24 mb-4 border-4 border-border">
                                     <AvatarImage src="https://placehold.co/100x100.png" alt="@trader" data-ai-hint="trader avatar" />
-                                    <AvatarFallback className="bg-slate-600 text-white text-3xl">
+                                    <AvatarFallback className="bg-muted text-foreground text-3xl">
                                         {userData?.username ? userData.username.charAt(0).toUpperCase() : 'T'}
                                     </AvatarFallback>
                                 </Avatar>
-                                <p className="text-sm text-slate-400">UID: {userData?.userId?.slice(-8) || '00000000'}</p>
+                                <p className="text-sm text-muted-foreground">UID: {userData?.userId?.slice(-8) || '00000000'}</p>
                                 <h3 className="text-2xl font-bold mt-1">{userData?.username || 'Trader'}</h3>
-                                <p className="text-slate-400">{userData?.email}</p>
-                                <Badge variant="secondary" className="mt-4 bg-slate-700 text-slate-300 border-slate-600">
+                                <p className="text-muted-foreground">{userData?.email}</p>
+                                <Badge variant="secondary" className="mt-4">
                                     <span className="relative flex h-2 w-2 mr-2">
                                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                                         <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
@@ -109,33 +109,33 @@ function Header() {
                                 
                                 <div className="w-full mt-6 text-sm">
                                     <div className="flex justify-between mb-1">
-                                        <span className="text-slate-400">Profile Completion</span>
-                                        <span className="font-medium text-purple-400">40%</span>
+                                        <span className="text-muted-foreground">Profile Completion</span>
+                                        <span className="font-medium text-primary">40%</span>
                                     </div>
-                                    <Progress value={40} className="h-2 bg-slate-700 [&>div]:bg-gradient-to-r from-purple-500 to-blue-500"/>
-                                    <div className="flex justify-between mt-2 text-slate-400">
+                                    <Progress value={40} className="h-2 bg-secondary [&>div]:bg-gradient-to-r from-purple-500 to-blue-500"/>
+                                    <div className="flex justify-between mt-2 text-muted-foreground">
                                         <span>Member Since: {user?.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString() : 'N/A'}</span>
                                     </div>
-                                    <Link href="#" className="flex items-center justify-center gap-2 mt-4 text-purple-400 hover:text-purple-300">
+                                    <Link href="#" className="flex items-center justify-center gap-2 mt-4 text-primary hover:text-primary/80">
                                         Complete Profile <ChevronRight className="w-4 h-4" />
                                     </Link>
                                 </div>
                             </div>
                             
-                            <Separator className="bg-slate-800 my-2" />
+                            <Separator className="bg-border my-2" />
 
                             <nav className="flex-1 space-y-2 p-4">
                                 {sidebarNavLinks.map(link => (
-                                    <Link key={link.label} href={link.href} className={`flex items-center gap-4 p-3 rounded-lg transition-colors ${link.active ? 'bg-slate-800 text-white' : 'text-slate-400 hover:bg-slate-800/50 hover:text-white'}`}>
+                                    <Link key={link.label} href={link.href} className={`flex items-center gap-4 p-3 rounded-lg transition-colors ${link.active ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground'}`}>
                                         {link.icon}
                                         <span className="flex-1">{link.label}</span>
-                                        {link.active && <div className="w-1 h-6 bg-purple-500 rounded-full"></div>}
+                                        {link.active && <div className="w-1 h-6 bg-primary rounded-full"></div>}
                                     </Link>
                                 ))}
                             </nav>
 
-                             <div className="p-4 mt-auto border-t border-slate-800">
-                                <Button onClick={handleLogout} className="w-full bg-slate-800 hover:bg-red-600/20 text-red-500 hover:text-red-400">
+                             <div className="p-4 mt-auto border-t border-border">
+                                <Button onClick={handleLogout} className="w-full bg-secondary hover:bg-red-500/10 text-red-500 hover:text-red-600">
                                     <LogOut className="w-4 h-4 mr-2" />
                                     Logout
                                 </Button>
@@ -206,10 +206,10 @@ function Header() {
 function BottomNav() {
     const navItems = [
         { href: "/dashboard", label: "Home", icon: <Home className="w-5 h-5 mb-1" /> },
-        { href: "#", label: "Wallet", icon: <Wallet className="w-5 h-5 mb-1" /> },
+        { href: "/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5 mb-1" /> },
         { href: "/trade", label: "Trade", icon: <PlusCircle className="w-5 h-5 mb-1" /> },
-        { href: "#", label: "Markets", icon: <TrendingUp className="w-5 h-5 mb-1" /> },
-        { href: "#", label: "Profile", icon: <UserCircle className="w-5 h-5 mb-1" /> }
+        { href: "/markets", label: "Markets", icon: <TrendingUp className="w-5 h-5 mb-1" /> },
+        { href: "/profile", label: "Profile", icon: <UserCircle className="w-5 h-5 mb-1" /> }
     ];
 
     return(
