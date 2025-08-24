@@ -12,13 +12,9 @@ import { KeyRound, ShieldCheck } from "lucide-react"
 import { auth } from "@/lib/firebase"
 import { signInWithEmailAndPassword, setPersistence, browserSessionPersistence } from "firebase/auth"
 
-// Hardcoded Admin Credentials
-const ADMIN_EMAIL = "admin@cxt.com"
-const ADMIN_PASSWORD = "supersecretpassword"
-
 export default function AdminLoginPage() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
+  const [email, setEmail] = useState("admin@cxt.com")
+  const [password, setPassword] = useState("supersecretpassword")
   const [loading, setLoading] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
@@ -27,20 +23,10 @@ export default function AdminLoginPage() {
     e.preventDefault()
     setLoading(true)
 
-    // Ensure we only check for hardcoded admin credentials for this specific login page.
-    if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
-       toast({
-        title: "Login Failed",
-        description: "Invalid credentials. This panel is for authorized personnel only.",
-        variant: "destructive",
-      })
-      setLoading(false)
-      return;
-    }
-
     try {
       // Set session persistence
       await setPersistence(auth, browserSessionPersistence);
+      
       // Sign in the admin user with Firebase Auth
       await signInWithEmailAndPassword(auth, email, password)
       
@@ -56,7 +42,7 @@ export default function AdminLoginPage() {
     } catch (error: any) {
        toast({
         title: "Authentication Failed",
-        description: "Could not sign in. Ensure admin user exists in Firebase Auth.",
+        description: "Could not sign in. Please check credentials and ensure the admin user exists in Firebase Authentication.",
         variant: "destructive",
       })
       console.error("Admin Login Error: ", error);
