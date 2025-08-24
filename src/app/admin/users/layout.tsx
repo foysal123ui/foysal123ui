@@ -44,7 +44,7 @@ function SidebarMenuContent() {
     const isUsersActive = pathname.startsWith('/admin/users');
     const isAllUsersActive = pathname === '/admin/users';
     const isActiveUsersActive = pathname === '/admin/users/active';
-
+    const isMarketActive = pathname.startsWith('/admin/markets');
 
     return (
         <>
@@ -113,7 +113,7 @@ function SidebarMenuContent() {
                      <Collapsible open={isMarketOpen} onOpenChange={setIsMarketOpen}>
                         <SidebarMenuItem>
                             <CollapsibleTrigger asChild>
-                                <SidebarMenuButton tooltip={{ children: "Markets" }} className="justify-between">
+                                <SidebarMenuButton tooltip={{ children: "Markets" }} className="justify-between" isActive={isMarketActive}>
                                     <div className="flex items-center gap-2">
                                         <Store />
                                         <span>Market Management</span>
@@ -125,9 +125,11 @@ function SidebarMenuContent() {
                         <CollapsibleContent>
                             <SidebarMenu className="pl-6">
                                 <SidebarMenuItem>
-                                    <SidebarMenuButton>
-                                        <PlusSquare className="w-4 h-4 mr-2" />
-                                        <span>Add Market</span>
+                                    <SidebarMenuButton asChild>
+                                        <Link href="/admin/markets/add">
+                                            <PlusSquare className="w-4 h-4 mr-2" />
+                                            <span>Add Market</span>
+                                        </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                                 <SidebarMenuItem>

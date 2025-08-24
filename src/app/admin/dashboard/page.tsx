@@ -176,9 +176,11 @@ function SidebarMenuContent() {
                         <CollapsibleContent>
                             <SidebarMenu className="pl-6">
                                 <SidebarMenuItem>
-                                    <SidebarMenuButton>
-                                        <PlusSquare className="w-4 h-4 mr-2" />
-                                        <span>Add Market</span>
+                                    <SidebarMenuButton asChild>
+                                        <Link href="/admin/markets/add">
+                                            <PlusSquare className="w-4 h-4 mr-2" />
+                                            <span>Add Market</span>
+                                        </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                                 <SidebarMenuItem>
