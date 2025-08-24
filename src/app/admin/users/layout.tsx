@@ -2,7 +2,7 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { LayoutDashboard, LogOut, Users, Settings, Bell, Search, UserCircle, ChevronDown, ArrowLeft, CheckCircle, CircleSlash, FileCheck } from 'lucide-react';
 import {
   Collapsible,
@@ -32,12 +32,18 @@ import { ThemeToggle } from '@/components/theme-toggle';
 function SidebarMenuContent() {
     const { state } = useSidebar();
     const router = useRouter();
+    const pathname = usePathname();
     const [isUsersOpen, setIsUsersOpen] = React.useState(true); // Default open on this page
 
     const handleLogout = () => {
         localStorage.removeItem('admin_auth_token');
         router.push('/ai-admin-system');
     };
+    
+    const isUsersActive = pathname.startsWith('/admin/users');
+    const isAllUsersActive = pathname === '/admin/users';
+    const isActiveUsersActive = pathname === '/admin/users/active';
+
 
     return (
         <>
@@ -62,7 +68,7 @@ function SidebarMenuContent() {
                     <Collapsible open={isUsersOpen} onOpenChange={setIsUsersOpen}>
                         <SidebarMenuItem>
                             <CollapsibleTrigger asChild>
-                                <SidebarMenuButton tooltip={{ children: "Users" }} className="justify-between" isActive>
+                                <SidebarMenuButton tooltip={{ children: "Users" }} className="justify-between" isActive={isUsersActive}>
                                     <div className="flex items-center gap-2">
                                         <Users />
                                         <span>Users</span>
@@ -74,16 +80,18 @@ function SidebarMenuContent() {
                         <CollapsibleContent>
                              <SidebarMenu className="pl-6">
                                 <SidebarMenuItem>
-                                    <SidebarMenuButton asChild isActive>
+                                    <SidebarMenuButton asChild isActive={isAllUsersActive}>
                                         <Link href="/admin/users">
                                           <span>All Users</span>
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                                 <SidebarMenuItem>
-                                    <SidebarMenuButton>
-                                        <CheckCircle className="w-4 h-4 mr-2" />
-                                        <span>Active Users</span>
+                                    <SidebarMenuButton asChild isActive={isActiveUsersActive}>
+                                        <Link href="/admin/users/active">
+                                          <CheckCircle className="w-4 h-4 mr-2" />
+                                          <span>Active Users</span>
+                                        </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                                 <SidebarMenuItem>

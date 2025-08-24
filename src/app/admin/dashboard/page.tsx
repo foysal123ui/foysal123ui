@@ -138,9 +138,11 @@ function SidebarMenuContent() {
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                                 <SidebarMenuItem>
-                                    <SidebarMenuButton>
+                                    <SidebarMenuButton asChild>
+                                      <Link href="/admin/users/active">
                                         <CheckCircle className="w-4 h-4 mr-2" />
                                         <span>Active Users</span>
+                                      </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                                 <SidebarMenuItem>
@@ -348,4 +350,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-
