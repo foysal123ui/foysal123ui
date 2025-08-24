@@ -186,13 +186,12 @@ export default function ProfilePage() {
         navigator.clipboard.writeText(text);
         toast({
             title: (
-              <div className="flex items-center gap-2 font-semibold">
-                <span className="text-lg">✅</span>
-                <span>Copied!</span>
-              </div>
+                <div className="flex items-center gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500" />
+                    <span className="font-bold text-foreground">Copied!</span>
+                </div>
             ),
             description: "User ID has been copied to clipboard.",
-            duration: 1000,
         });
     };
 
@@ -391,6 +390,3 @@ export default function ProfilePage() {
         </div>
     );
 }
-
-    
-
