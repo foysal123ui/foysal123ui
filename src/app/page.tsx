@@ -32,7 +32,7 @@ export default function Home() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-screen flex-col bg-gradient-to-br from-background to-slate-900">
       <Header />
       <main className="flex-1">
         <section className="container grid items-center gap-8 py-12 md:py-20 lg:grid-cols-2">
@@ -68,7 +68,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="features" className="py-16 sm:py-24 bg-secondary">
+        <section id="features" className="py-16 sm:py-24 bg-secondary/50">
           <div className="container">
             <div className="mx-auto max-w-2xl text-center">
               <h2 className="font-headline text-3xl font-bold sm:text-4xl">
@@ -80,7 +80,7 @@ export default function Home() {
             </div>
             <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
               {features.map((feature) => (
-                <Card key={feature.title} className="text-center transition-transform hover:-translate-y-1">
+                <Card key={feature.title} className="text-center transition-transform hover:-translate-y-1 bg-secondary/50 border-border">
                   <CardHeader>
                     <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                       {feature.icon}
@@ -107,7 +107,7 @@ export default function Home() {
               </p>
             </div>
             <div className="mt-12 grid gap-8 md:grid-cols-2 lg:max-w-3xl mx-auto">
-              <Card className="flex flex-col">
+              <Card className="flex flex-col bg-secondary/50 border-border">
                 <CardHeader>
                   <CardTitle>Paper Trading</CardTitle>
                   <CardDescription>Ideal for testing your strategies.</CardDescription>
@@ -136,7 +136,7 @@ export default function Home() {
                   <Button className="w-full">Start for free</Button>
                 </CardFooter>
               </Card>
-              <Card className="border-primary flex flex-col">
+              <Card className="border-primary flex flex-col bg-secondary/50">
                 <CardHeader>
                   <CardTitle>Pro Trader</CardTitle>
                   <CardDescription>Advanced features for the real market.</CardDescription>
