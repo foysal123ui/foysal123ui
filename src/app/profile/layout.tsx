@@ -73,6 +73,7 @@ function Header() {
         { href: "/wallet", label: "Finance", icon: <DollarSign className="w-5 h-5" /> },
         { href: "/markets", label: "Markets", icon: <BarChart className="w-5 h-5" /> },
         { href: "#", label: "Chat", icon: <MessageSquare className="w-5 h-5" /> },
+        { href: "#", label: "Logout", icon: <LogOut className="w-5 h-5" />, onClick: handleLogout },
     ];
 
     const balanceFormatted = new Intl.NumberFormat('en-US', {
@@ -93,10 +94,6 @@ function Header() {
                     <SheetContent side="left" className="p-0 bg-background text-foreground border-border w-full max-w-sm">
                         <SheetHeader className="p-4 border-b border-border">
                            <SheetTitle className="sr-only">Sidebar Menu</SheetTitle>
-                           <SheetClose className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
-                                <X className="h-4 w-4" />
-                                <span className="sr-only">Close</span>
-                            </SheetClose>
                         </SheetHeader>
                          <div className="flex h-full flex-col">
                             {/* Profile Section */}
@@ -131,18 +128,12 @@ function Header() {
                                 <ul className="space-y-2">
                                     {menuItems.map(item => (
                                         <li key={item.label}>
-                                            <Link href={item.href} className="flex items-center gap-4 p-3 rounded-lg text-foreground/80 hover:bg-muted hover:text-foreground transition-colors">
+                                            <Link href={item.href} onClick={item.onClick} className="flex items-center gap-4 p-3 rounded-lg text-foreground/80 hover:bg-muted hover:text-foreground transition-colors data-[logout=true]:text-red-500 data-[logout=true]:hover:bg-red-500/10" data-logout={item.label === 'Logout'}>
                                                 {item.icon}
                                                 <span className="font-medium">{item.label}</span>
                                             </Link>
                                         </li>
                                     ))}
-                                     <li>
-                                        <button onClick={handleLogout} className="w-full flex items-center gap-4 p-3 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors">
-                                            <LogOut className="w-5 h-5" />
-                                            <span className="font-medium">Logout</span>
-                                        </button>
-                                    </li>
                                 </ul>
                             </nav>
                         </div>
@@ -216,8 +207,8 @@ function BottomNav() {
     const pathname = usePathname();
     const navItems = [
         { href: "/dashboard", label: "Accounts", icon: <Home className="w-5 h-5" /> },
-        { href: "/trade", label: "Trade", icon: <PlusCircle className="w-6 h-6" /> },
         { href: "/markets", label: "Markets", icon: <TrendingUp className="w-5 h-5" /> },
+        { href: "/trade", label: "Trade", icon: <PlusCircle className="w-6 h-6" /> },
         { href: "/performance", label: "Performance", icon: <BarChart className="w-5 h-5" /> },
         { href: "/profile", label: "Profile", icon: <UserCircle className="w-5 h-5" /> }
     ];
