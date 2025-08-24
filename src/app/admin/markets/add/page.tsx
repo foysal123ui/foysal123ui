@@ -134,9 +134,9 @@ export default function AddMarketPage() {
                                     <Input 
                                         id="market-capital"
                                         placeholder="e.g., 1000000"
-                                        type="text"
+                                        type="number"
                                         value={marketCapital}
-                                        onChange={(e) => setMarketCapital(e.target.value.replace(/[^0-9.]/g, ''))}
+                                        onChange={(e) => setMarketCapital(e.target.value)}
                                         className="pl-10"
                                     />
                                 </div>
