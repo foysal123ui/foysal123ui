@@ -13,29 +13,47 @@ import { Logo } from '@/components/logo';
 import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, ArrowLeft, X, BarChart, Shield, KeyRound, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from '@/components/ui/badge';
+import { usePathname } from 'next/navigation';
 
 function Header() {
     const router = useRouter();
+    const pathname = usePathname();
     const [user, setUser] = useState<User | null>(null);
     const [userData, setUserData] = useState<any>(null);
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+        const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
                 setUser(currentUser);
                 const userDocRef = doc(db, 'users', currentUser.uid);
-                const userDoc = await getDoc(userDocRef);
-                if (userDoc.exists()) {
-                    setUserData(userDoc.data());
-                }
+                
+                const unsubscribeSnapshot = onSnapshot(userDocRef, (doc) => {
+                    if (doc.exists()) {
+                        setUserData(doc.data());
+                    } else {
+                         router.push('/login');
+                    }
+                }, (error) => {
+                    console.error("Error fetching user data:", error);
+                    router.push('/login');
+                });
+
+                // Return the snapshot listener's unsubscribe function
+                return () => unsubscribeSnapshot();
+            } else {
+                setUser(null);
+                setUserData(null);
+                router.push('/login');
             }
         });
-        return () => unsubscribe();
-    }, []);
+
+        // Return the auth listener's unsubscribe function
+        return () => unsubscribeAuth();
+    }, [router]);
 
     const handleLogout = async () => {
         try {
@@ -55,12 +73,17 @@ function Header() {
     
     const sidebarNavLinks = [
       { href: "/dashboard", label: "Dashboard", icon: <BarChart className="w-5 h-5" /> },
-      { href: "/profile", label: "Personal Info", icon: <UserCircle className="w-5 h-5" />, active: true },
+      { href: "/profile", label: "Personal Info", icon: <UserCircle className="w-5 h-5" /> },
       { href: "/security", label: "Security", icon: <Shield className="w-5 h-5" /> },
       { href: "/notifications", label: "Notifications", icon: <Bell className="w-5 h-5" /> },
       { href: "/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
       { href: "/api-keys", label: "API Keys", icon: <KeyRound className="w-5 h-5" /> },
     ];
+
+    const balanceFormatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+    }).format(userData?.balance || 0);
 
     return (
         <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-lg px-4 md:px-6">
@@ -74,7 +97,7 @@ function Header() {
                     </SheetTrigger>
                     <SheetContent side="left" className="p-0 bg-background text-foreground border-border w-full max-w-sm">
                         <SheetHeader className="p-4 border-b border-border">
-                           <SheetTitle className="sr-only">Sidebar Menu</SheetTitle>
+                            <SheetTitle className="sr-only">Sidebar Menu</SheetTitle>
                              <div className="flex items-center justify-between">
                                 <Link href="/dashboard">
                                     <Logo />
@@ -113,7 +136,7 @@ function Header() {
                                     <div className="flex justify-between mt-2 text-muted-foreground">
                                         <span>Member Since: {user?.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString() : 'N/A'}</span>
                                     </div>
-                                    <Link href="#" className="flex items-center justify-center gap-2 mt-4 text-primary hover:text-primary/80">
+                                    <Link href="/profile" className="flex items-center justify-center gap-2 mt-4 text-primary hover:text-primary/80">
                                         Complete Profile <ChevronRight className="w-4 h-4" />
                                     </Link>
                                 </div>
@@ -123,10 +146,10 @@ function Header() {
 
                             <nav className="flex-1 space-y-2 p-4">
                                 {sidebarNavLinks.map(link => (
-                                    <Link key={link.label} href={link.href} className={`flex items-center gap-4 p-3 rounded-lg transition-colors ${link.active ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground'}`}>
+                                    <Link key={link.label} href={link.href} className={`flex items-center gap-4 p-3 rounded-lg transition-colors ${pathname === link.href ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground'}`}>
                                         {link.icon}
                                         <span className="flex-1">{link.label}</span>
-                                        {link.active && <div className="w-1 h-6 bg-primary rounded-full"></div>}
+                                        {pathname === link.href && <div className="w-1 h-6 bg-primary rounded-full"></div>}
                                     </Link>
                                 ))}
                             </nav>
@@ -159,11 +182,11 @@ function Header() {
             <div className="flex items-center justify-end gap-2 flex-1 md:ml-auto">
                 <Button variant="ghost" className="hidden md:flex">
                     <Wallet className="h-4 w-4 mr-2"/>
-                    0.00 USD
+                    {balanceFormatted}
                 </Button>
                  <Button variant="ghost" className="flex md:hidden">
                     <Wallet className="h-4 w-4 mr-2"/>
-                    0.00 USD
+                    {balanceFormatted}
                 </Button>
                 <Button variant="ghost" size="icon" className="rounded-full">
                     <Globe className="h-5 w-5" />
@@ -245,5 +268,3 @@ export default function DashboardLayout({
         </div>
     );
 }
-
-    

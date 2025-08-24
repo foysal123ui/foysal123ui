@@ -63,7 +63,9 @@ export default function RegisterPage() {
         username: formData.username,
         email: formData.email,
         createdAt: serverTimestamp(),
-        userId: `ATP${Date.now().toString().slice(-6)}${Math.random().toString(36).substr(2, 4).toUpperCase()}`
+        userId: `ATP${Date.now().toString().slice(-6)}${Math.random().toString(36).substr(2, 4).toUpperCase()}`,
+        balance: 0,
+        nickname: ''
       });
       
       toast({

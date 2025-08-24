@@ -13,7 +13,7 @@ import { Logo } from '@/components/logo';
 import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, ArrowLeft, X, BarChart, Shield, KeyRound, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from '@/components/ui/badge';
@@ -26,18 +26,32 @@ function Header() {
     const [userData, setUserData] = useState<any>(null);
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+        const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
                 setUser(currentUser);
                 const userDocRef = doc(db, 'users', currentUser.uid);
-                const userDoc = await getDoc(userDocRef);
-                if (userDoc.exists()) {
-                    setUserData(userDoc.data());
-                }
+
+                const unsubscribeSnapshot = onSnapshot(userDocRef, (doc) => {
+                    if (doc.exists()) {
+                        setUserData(doc.data());
+                    } else {
+                        router.push('/login');
+                    }
+                }, (error) => {
+                    console.error("Error fetching user data:", error);
+                    router.push('/login');
+                });
+
+                return () => unsubscribeSnapshot();
+            } else {
+                setUser(null);
+                setUserData(null);
+                router.push('/login');
             }
         });
-        return () => unsubscribe();
-    }, []);
+
+        return () => unsubscribeAuth();
+    }, [router]);
 
     const handleLogout = async () => {
         try {
@@ -63,6 +77,11 @@ function Header() {
       { href: "/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
       { href: "/api-keys", label: "API Keys", icon: <KeyRound className="w-5 h-5" /> },
     ];
+
+    const balanceFormatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+    }).format(userData?.balance || 0);
 
     return (
         <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-lg px-4 md:px-6">
@@ -161,11 +180,11 @@ function Header() {
             <div className="flex items-center justify-end gap-2 flex-1 md:ml-auto">
                 <Button variant="ghost" className="hidden md:flex">
                     <Wallet className="h-4 w-4 mr-2"/>
-                    0.00 USD
+                    {balanceFormatted}
                 </Button>
                  <Button variant="ghost" className="flex md:hidden">
                     <Wallet className="h-4 w-4 mr-2"/>
-                    0.00 USD
+                    {balanceFormatted}
                 </Button>
                 <Button variant="ghost" size="icon" className="rounded-full">
                     <Globe className="h-5 w-5" />
@@ -222,7 +241,7 @@ function BottomNav() {
                     <Link
                         key={item.label}
                         href={item.href}
-                        className={`inline-flex flex-col items-center justify-center px-5 hover:bg-accent ${index === 0 ? 'text-primary' : 'text-muted-foreground'}`}
+                        className={`inline-flex flex-col items-center justify-center px-5 hover:bg-accent ${index === 4 ? 'text-primary' : 'text-muted-foreground'}`}
                     >
                         {item.icon}
                         <span className="text-xs">{item.label}</span>
@@ -247,5 +266,3 @@ export default function ProfileLayout({
         </div>
     );
 }
-
-    

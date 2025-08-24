@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, Cpu, MemoryStick, Network, HardDrive, ArrowDownToLine, ArrowUpFromLine, History as HistoryIcon, List, ChevronDown, UserCircle, Check } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -38,13 +38,19 @@ const chartConfig = {
   usage: { label: "CPU Usage", color: "hsl(var(--primary))" },
 };
 
-function AccountCard({ username }: { username?: string }) {
+function AccountCard({ username, balance }: { username?: string, balance?: number }) {
     const actions = [
         { label: 'Deposit', icon: <ArrowDownToLine strokeWidth={1.5} className="w-8 h-8" /> },
         { label: 'Withdraw', icon: <ArrowUpFromLine strokeWidth={1.5} className="w-8 h-8" /> },
         { label: 'History', icon: <HistoryIcon strokeWidth={1.5} className="w-8 h-8" /> },
         { label: 'Details', icon: <List strokeWidth={1.5} className="w-8 h-8" /> },
     ];
+
+    const balanceFormatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+    }).format(balance || 0);
+
     return (
         <Card className="shadow-lg rounded-xl md:hidden bg-card border-border">
             <CardContent className="p-4">
@@ -59,7 +65,7 @@ function AccountCard({ username }: { username?: string }) {
                         </Badge>
                     </div>
                 </div>
-                <p className="text-3xl font-bold text-foreground mb-4">0.00 USD</p>
+                <p className="text-3xl font-bold text-foreground mb-4">{balanceFormatted}</p>
                 <div className="grid grid-cols-4 gap-2">
                     {actions.map(action => (
                         <div key={action.label} className="flex flex-col items-center justify-center gap-2">
@@ -160,22 +166,29 @@ export default function DashboardPage() {
             if (currentUser) {
                 setUser(currentUser);
                 const userDocRef = doc(db, 'users', currentUser.uid);
-                const userDoc = await getDoc(userDocRef);
-                if (userDoc.exists()) {
-                    setUserData(userDoc.data());
-                } else {
-                    // Handle case where user exists in Auth but not in Firestore
-                    router.push('/login'); 
-                }
+                
+                const unsubSnapshot = onSnapshot(userDocRef, (doc) => {
+                    if (doc.exists()) {
+                        setUserData(doc.data());
+                    } else {
+                        router.push('/login'); 
+                    }
+                    setLoading(false);
+                }, (error) => {
+                    console.error("Error fetching user data in real-time:", error);
+                    setLoading(false);
+                });
+
+                return () => unsubSnapshot(); // Cleanup snapshot listener
             } else {
                 router.push('/login');
+                setLoading(false);
             }
-            setLoading(false);
         });
 
-        return () => unsubscribe();
+        return () => unsubscribe(); // Cleanup auth listener
     }, [router]);
-
+    
     if (loading) {
         return (
             <div className="flex h-screen items-center justify-center bg-background">
@@ -183,6 +196,12 @@ export default function DashboardPage() {
             </div>
         );
     }
+    
+    const balanceFormatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+    }).format(userData?.balance || 0);
+
 
     return (
         <div className="flex flex-col min-h-screen bg-background">
@@ -201,7 +220,7 @@ export default function DashboardPage() {
                 </div>
                 
                 {/* Account Card for Mobile */}
-                <AccountCard username={userData?.username} />
+                <AccountCard username={userData?.username} balance={userData?.balance} />
 
                 {/* System Resources Widget */}
                 <SystemResourcesWidget />
@@ -214,9 +233,9 @@ export default function DashboardPage() {
                             <Wallet className="h-5 w-5 text-primary" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-3xl font-bold text-foreground">$0.00</div>
+                            <div className="text-3xl font-bold text-foreground">{balanceFormatted}</div>
                             <p className="text-xs text-muted-foreground">
-                                No change today
+                                Your real-time virtual balance.
                             </p>
                         </CardContent>
                     </Card>
