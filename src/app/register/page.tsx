@@ -14,7 +14,7 @@ import { PasswordInput } from '@/components/auth/password-input';
 
 export default function RegisterPage() {
   return (
-    <Card className="w-full max-w-sm bg-background/80 backdrop-blur-sm border-border/20 animate-in fade-in-50 duration-500">
+    <Card className="w-full max-w-sm bg-card/50 backdrop-blur-sm border-border/20 animate-in fade-in-50 duration-500">
       <CardHeader className="text-center">
         <CardTitle className="text-2xl font-bold font-headline">
           Signup Form
