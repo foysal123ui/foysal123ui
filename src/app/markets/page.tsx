@@ -83,17 +83,17 @@ export default function MarketsPage() {
         </div>
 
         <div className="grid grid-cols-2 gap-4 mb-6">
-          <Select defaultValue="name">
+          <Select defaultValue="agency">
             <SelectTrigger className="w-full">
               <div>
-                <p className="text-xs text-muted-foreground">SORT</p>
-                <SelectValue placeholder="Sort by" />
+                <p className="text-xs text-muted-foreground">MARKET TYPE</p>
+                <SelectValue placeholder="Select market type" />
               </div>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="name">Name</SelectItem>
-              <SelectItem value="price">Price</SelectItem>
-              <SelectItem value="change">Change</SelectItem>
+              <SelectItem value="agency">Agency</SelectItem>
+              <SelectItem value="bank">Bank</SelectItem>
+              <SelectItem value="social">Social Group</SelectItem>
             </SelectContent>
           </Select>
 
