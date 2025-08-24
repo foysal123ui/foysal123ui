@@ -6,11 +6,11 @@ import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Logo } from '@/components/logo';
-import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, X, BarChart, CheckCircle, Trophy, DollarSign } from 'lucide-react';
+import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, X, BarChart, CheckCircle, Trophy, DollarSign, LayoutDashboard } from 'lucide-react';
 import Link from 'next/link';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
@@ -206,7 +206,7 @@ function Header() {
 function BottomNav() {
     const pathname = usePathname();
     const navItems = [
-        { href: "/dashboard", label: "Accounts", icon: <Home className="w-5 h-5" /> },
+        { href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard className="w-5 h-5" /> },
         { href: "/markets", label: "Markets", icon: <TrendingUp className="w-5 h-5" /> },
         { href: "/trade", label: "Trade", icon: <PlusCircle className="w-6 h-6" /> },
         { href: "/performance", label: "Performance", icon: <BarChart className="w-5 h-5" /> },
@@ -280,3 +280,5 @@ export default function MarketsLayout({
         </div>
     );
 }
+
+    
