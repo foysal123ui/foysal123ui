@@ -9,9 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
 import { Logo } from '@/components/logo';
-import { Bell, Home, Search, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle } from 'lucide-react';
+import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe } from 'lucide-react';
 import Link from 'next/link';
 
 function Header() {
@@ -25,55 +24,66 @@ function Header() {
             console.error('Logout error:', error);
         }
     };
+    
+    const navLinks = [
+        { href: "/dashboard", label: "Dashboard" },
+        { href: "#", label: "Trade" },
+        { href: "#", label: "Markets" },
+        { href: "#", label: "Wallet" },
+    ];
 
     return (
         <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-lg px-4 md:px-6">
-            <div className="hidden md:flex">
-                <Logo />
+            <div className="flex items-center gap-4">
+                 <Sheet>
+                    <SheetTrigger asChild>
+                        <Button variant="outline" size="icon" className="md:hidden shrink-0">
+                            <Menu className="h-5 w-5" />
+                            <span className="sr-only">Toggle navigation menu</span>
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left">
+                        <SheetHeader>
+                          <Logo />
+                          <SheetTitle className="sr-only">Mobile Menu</SheetTitle>
+                          <SheetDescription className="sr-only">Navigation links for mobile</SheetDescription>
+                        </SheetHeader>
+                        <nav className="grid gap-6 text-lg font-medium mt-6">
+                            {navLinks.map(link => (
+                                <Link key={link.href} href={link.href} className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
+                                    {link.label === "Dashboard" && <Home className="h-5 w-5" />}
+                                    {link.label === "Trade" && <TrendingUp className="h-5 w-5" />}
+                                    {link.label === "Markets" && <TrendingUp className="h-5 w-5" />}
+                                    {link.label === "Wallet" && <Wallet className="h-5 w-5" />}
+                                    {link.label}
+                                </Link>
+                            ))}
+                        </nav>
+                    </SheetContent>
+                </Sheet>
+                <div className="hidden md:flex">
+                    <Logo />
+                </div>
             </div>
 
-            {/* Mobile Menu */}
-            <Sheet>
-                <SheetTrigger asChild>
-                    <Button variant="outline" size="icon" className="md:hidden shrink-0">
-                        <Menu className="h-5 w-5" />
-                        <span className="sr-only">Toggle navigation menu</span>
-                    </Button>
-                </SheetTrigger>
-                <SheetContent side="left">
-                    <SheetHeader className="sr-only">
-                      <SheetTitle>Mobile Menu</SheetTitle>
-                      <SheetDescription>Navigation links for mobile</SheetDescription>
-                    </SheetHeader>
-                    <nav className="grid gap-6 text-lg font-medium mt-6">
-                        <Logo />
-                        <Link href="/dashboard" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
-                            <Home className="h-5 w-5" /> Dashboard
-                        </Link>
-                        <Link href="#" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
-                            <Wallet className="h-5 w-5" /> Wallet
-                        </Link>
-                        <Link href="#" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
-                            <TrendingUp className="h-5 w-5" /> Trade
-                        </Link>
-                        <Link href="#" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
-                            <Settings className="h-5 w-5" /> Settings
-                        </Link>
-                    </nav>
-                </SheetContent>
-            </Sheet>
+            <nav className="hidden md:flex flex-1 items-center justify-center space-x-6 text-sm font-medium">
+                {navLinks.map(link => (
+                    <Link key={link.href} href={link.href} className="text-foreground/60 transition-colors hover:text-foreground/80">
+                        {link.label}
+                    </Link>
+                ))}
+            </nav>
 
-            <div className="flex w-full items-center justify-end gap-4 md:ml-auto md:gap-2 lg:gap-4">
-                <form className="ml-auto flex-1 sm:flex-initial hidden md:block">
-                    <div className="relative">
-                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            type="search"
-                            placeholder="Search assets..."
-                            className="pl-8 sm:w-[300px] md:w-[200px] lg:w-[300px]"
-                        />
-                    </div>
-                </form>
+
+            <div className="flex w-full items-center justify-end gap-2 md:ml-auto">
+                <Button variant="ghost" className="hidden md:flex">
+                    <Wallet className="h-4 w-4 mr-2"/>
+                    0.00 USD
+                </Button>
+                <Button variant="ghost" size="icon" className="rounded-full">
+                    <Globe className="h-5 w-5" />
+                    <span className="sr-only">Change language</span>
+                </Button>
                 <Button variant="ghost" size="icon" className="rounded-full">
                     <Bell className="h-5 w-5" />
                     <span className="sr-only">Toggle notifications</span>
@@ -151,3 +161,5 @@ export default function DashboardLayout({
         </div>
     );
 }
+
+    
