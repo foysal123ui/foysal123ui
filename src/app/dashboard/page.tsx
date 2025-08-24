@@ -6,16 +6,14 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
-import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, Cpu, MemoryStick, Network, HardDrive, ArrowDownToLine, ArrowUpFromLine, History as HistoryIcon, List, ChevronDown, UserCircle, Check } from 'lucide-react';
+import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, UserCircle, Check, History as HistoryIcon, List, ArrowDownToLine, ArrowUpFromLine, BarChart, LayoutDashboard } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Progress } from '@/components/ui/progress';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { Line, LineChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from 'recharts';
+import Link from 'next/link';
+import { cn } from '@/lib/utils';
+
 
 const marketData = [
     { name: 'Bitcoin', price: '$68,234.56', change: '+2.5%', changeType: 'increase', icon: <Bitcoin className="w-6 h-6 text-orange-400" /> },
@@ -28,15 +26,6 @@ const recentActivities = [
     { type: 'Sell', asset: 'ETH', amount: '1.2 ETH', value: '$4,252.67', time: '2 hours ago' },
     { type: 'Deposit', asset: 'USD', amount: '$5,000.00', value: '', time: '1 day ago' },
 ];
-
-const monitorChartData = [
-  { time: "10:00", usage: 45 }, { time: "10:05", usage: 52 },
-  { time: "10:10", usage: 50 }, { time: "10:15", usage: 60 },
-  { time: "10:20", usage: 55 }, { time: "10:25", usage: 70 },
-];
-const chartConfig = {
-  usage: { label: "CPU Usage", color: "hsl(var(--primary))" },
-};
 
 function AccountCard({ username, balance }: { username?: string, balance?: number }) {
     const actions = [
@@ -81,75 +70,35 @@ function AccountCard({ username, balance }: { username?: string, balance?: numbe
     );
 }
 
-function SystemResourcesWidget() {
+function DesktopQuickNav() {
+    const navItems = [
+        { href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard className="w-8 h-8" /> },
+        { href: "/markets", label: "Markets", icon: <TrendingUp className="w-8 h-8" /> },
+        { href: "/trade", label: "Trade", icon: <PlusCircle className="w-8 h-8" /> },
+        { href: "/performance", label: "Performance", icon: <BarChart className="w-8 h-8" /> },
+        { href: "/profile", label: "Profile", icon: <UserCircle className="w-8 h-8" /> }
+    ];
+
     return (
-        <Card className="bg-card border-border shadow-md">
-            <CardHeader>
-                <CardTitle className="text-lg text-foreground">System Resources</CardTitle>
-                <CardDescription>A real-time overview of your trading environment's performance.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Tabs defaultValue="overview" className="w-full">
-                    <TabsList className="grid w-full grid-cols-3">
-                        <TabsTrigger value="overview">Overview</TabsTrigger>
-                        <TabsTrigger value="storage">Storage</TabsTrigger>
-                        <TabsTrigger value="system-monitor">System Monitor</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="overview" className="pt-4">
-                       <div className="space-y-4">
-                            <div className="flex items-center gap-4">
-                                <Cpu className="w-6 h-6 text-primary" />
-                                <div className="flex-1">
-                                    <p className="text-sm font-medium text-foreground">CPU Usage</p>
-                                    <Progress value={45} className="h-2 mt-1" />
+        <Card className="hidden md:block shadow-md border-border">
+            <CardContent className="p-4">
+                <div className="grid grid-cols-5 gap-4">
+                    {navItems.map(item => (
+                        <Link href={item.href} key={item.label}>
+                            <div className={cn(
+                                "group flex flex-col items-center justify-center gap-2 p-4 rounded-lg transition-colors duration-300",
+                                "bg-muted/50 hover:bg-primary/10"
+                            )}>
+                                <div className="text-primary transition-transform duration-300 group-hover:scale-110">
+                                    {item.icon}
                                 </div>
-                                <p className="text-sm font-semibold text-foreground">45%</p>
+                                <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                                    {item.label}
+                                </span>
                             </div>
-                            <div className="flex items-center gap-4">
-                                <MemoryStick className="w-6 h-6 text-primary" />
-                                <div className="flex-1">
-                                    <p className="text-sm font-medium text-foreground">Memory</p>
-                                    <Progress value={60} className="h-2 mt-1" />
-                                </div>
-                                <p className="text-sm font-semibold text-foreground">1.9GB / 4GB</p>
-                            </div>
-                             <div className="flex items-center gap-4">
-                                <Network className="w-6 h-6 text-primary" />
-                                <div className="flex-1">
-                                    <p className="text-sm font-medium text-foreground">Network</p>
-                                    <p className="text-xs text-muted-foreground">Up: 1.2MB/s, Down: 8.7MB/s</p>
-                                </div>
-                                <Badge variant="secondary" className="text-green-500 border-green-500/50">Stable</Badge>
-                            </div>
-                       </div>
-                    </TabsContent>
-                    <TabsContent value="storage" className="pt-4">
-                        <div className="space-y-4">
-                            <div className="flex items-center gap-4">
-                                <HardDrive className="w-6 h-6 text-primary" />
-                                <div className="flex-1">
-                                    <p className="text-sm font-medium text-foreground">Disk Space</p>
-                                    <Progress value={75} className="h-2 mt-1" />
-                                </div>
-                                <p className="text-sm font-semibold text-foreground">750GB / 1TB</p>
-                            </div>
-                            <p className="text-xs text-muted-foreground">Your storage is 75% full. Consider cleaning up old trade logs.</p>
-                        </div>
-                    </TabsContent>
-                    <TabsContent value="system-monitor" className="pt-4">
-                        <div className="h-[200px] w-full">
-                           <ChartContainer config={chartConfig} className="w-full h-full">
-                                <LineChart accessibilityLayer data={monitorChartData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                                    <XAxis dataKey="time" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} unit="%" />
-                                    <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
-                                    <Line type="monotone" dataKey="usage" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
-                                </LineChart>
-                            </ChartContainer>
-                        </div>
-                    </TabsContent>
-                </Tabs>
+                        </Link>
+                    ))}
+                </div>
             </CardContent>
         </Card>
     )
@@ -222,8 +171,8 @@ export default function DashboardPage() {
                 {/* Account Card for Mobile & Desktop */}
                 <AccountCard username={userData?.username} balance={userData?.balance} />
 
-                {/* System Resources Widget */}
-                <SystemResourcesWidget />
+                {/* Desktop Quick Navigation */}
+                <DesktopQuickNav />
 
                 {/* Main Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -333,7 +282,5 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-    
 
     
