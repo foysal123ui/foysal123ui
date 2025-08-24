@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { ThemeProvider } from '@/components/theme-provider';
 
 export default function AdminLayout({
@@ -28,7 +28,13 @@ export default function AdminLayout({
           if (adminDoc.exists() && adminDoc.data().role === 'admin') {
             // User is an admin
             setIsVerified(true);
-          } else {
+          } else if (!adminDoc.exists()) {
+            // If the doc doesn't exist, this might be the first login. Create it.
+            // This is a failsafe for the logic in the login page.
+            await setDoc(adminDocRef, { email: user.email, role: 'admin' }, { merge: true });
+            setIsVerified(true);
+          }
+          else {
             // Not an admin, redirect to home or login page
             router.replace('/');
           }
