@@ -174,8 +174,13 @@ export default function ProfilePage() {
     const copyToClipboard = (text: string) => {
         navigator.clipboard.writeText(text);
         toast({
-            title: "Copied!",
-            description: "User ID has been copied to your clipboard.",
+            title: (
+              <div className="flex items-center gap-2 font-semibold">
+                <span className="text-lg">✅</span>
+                <span>Copied!</span>
+              </div>
+            ),
+            description: "User ID has been copied to clipboard.",
         });
     };
 
@@ -246,7 +251,7 @@ export default function ProfilePage() {
                                         </div>
                                         <div className="text-center">
                                             <h2 className="text-2xl font-bold">{userData?.username}</h2>
-                                            <div className="flex items-center gap-2 text-muted-foreground mt-1">
+                                             <div className="flex items-center gap-2 text-muted-foreground mt-1">
                                                 <span>User ID: {userData?.userId}</span>
                                                 <Button
                                                     type="button"
@@ -367,3 +372,5 @@ export default function ProfilePage() {
         </div>
     );
 }
+
+    
