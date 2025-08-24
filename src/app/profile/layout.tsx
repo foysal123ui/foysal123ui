@@ -10,7 +10,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTr
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Logo } from '@/components/logo';
-import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, ArrowLeft, X, BarChart, Shield, KeyRound, ChevronRight } from 'lucide-react';
+import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, ArrowLeft, X, BarChart, Shield, KeyRound, ChevronRight, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc, onSnapshot } from 'firebase/firestore';
@@ -69,13 +69,12 @@ function Header() {
         { href: "/wallet", label: "Wallet" },
     ];
     
-    const sidebarNavLinks = [
-      { href: "/dashboard", label: "Dashboard", icon: <BarChart className="w-5 h-5" /> },
-      { href: "/profile", label: "Personal Info", icon: <UserCircle className="w-5 h-5" /> },
-      { href: "/security", label: "Security", icon: <Shield className="w-5 h-5" /> },
-      { href: "/notifications", label: "Notifications", icon: <Bell className="w-5 h-5" /> },
-      { href: "/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
-      { href: "/api-keys", label: "API Keys", icon: <KeyRound className="w-5 h-5" /> },
+    const topProfiteers = [
+        { name: "CryptoKing", profit: "+$12,580", volume: "$1.2M", avatar: "https://placehold.co/40x40.png" },
+        { name: "QueenOfCoins", profit: "+$9,820", volume: "$850K", avatar: "https://placehold.co/40x40.png" },
+        { name: "SatoshiJr", profit: "+$7,150", volume: "$620K", avatar: "https://placehold.co/40x40.png" },
+        { name: "LamboTrader", profit: "+$5,500", volume: "$480K", avatar: "https://placehold.co/40x40.png" },
+        { name: "DiamondHands", profit: "+$4,200", volume: "$350K", avatar: "https://placehold.co/40x40.png" },
     ];
 
     const balanceFormatted = new Intl.NumberFormat('en-US', {
@@ -142,15 +141,26 @@ function Header() {
                             
                             <Separator className="bg-border my-2" />
 
-                            <nav className="flex-1 space-y-2 p-4">
-                                {sidebarNavLinks.map(link => (
-                                    <Link key={link.label} href={link.href} className={`flex items-center gap-4 p-3 rounded-lg transition-colors ${pathname === link.href ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground'}`}>
-                                        {link.icon}
-                                        <span className="flex-1">{link.label}</span>
-                                        {pathname === link.href && <div className="w-1 h-6 bg-primary rounded-full"></div>}
-                                    </Link>
-                                ))}
-                            </nav>
+                            <div className="flex-1 p-4">
+                                <h3 className="text-lg font-semibold text-foreground mb-4 px-2 flex items-center gap-2"><Trophy className="w-5 h-5 text-amber-400" /> Top Profiteers</h3>
+                                <ul className="space-y-3">
+                                    {topProfiteers.map((trader, index) => (
+                                        <li key={index} className="flex items-center gap-4 p-2 rounded-lg hover:bg-secondary">
+                                            <Avatar className="h-10 w-10 border-2 border-border">
+                                                <AvatarImage src={trader.avatar} alt={trader.name} data-ai-hint="trader avatar" />
+                                                <AvatarFallback>{trader.name.charAt(0)}</AvatarFallback>
+                                            </Avatar>
+                                            <div className="flex-1">
+                                                <p className="font-semibold text-foreground">{trader.name}</p>
+                                                <p className="text-sm text-muted-foreground">Vol: {trader.volume}</p>
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="font-bold text-green-500">{trader.profit}</p>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
 
                              <div className="p-4 mt-auto border-t border-border">
                                 <Button onClick={handleLogout} className="w-full bg-secondary hover:bg-red-500/10 text-red-500 hover:text-red-600">
