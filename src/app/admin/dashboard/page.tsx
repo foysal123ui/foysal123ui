@@ -31,7 +31,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from '
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Legend, ResponsiveContainer, Line, LineChart } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import React, { useEffect, useState } from 'react';
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import Link from 'next/link';
 
@@ -173,12 +173,16 @@ export default function AdminDashboardPage() {
   const [totalUsers, setTotalUsers] = useState(0);
 
   useEffect(() => {
-    async function fetchUsers() {
-      const usersCollection = collection(db, 'users');
-      const usersSnapshot = await getDocs(usersCollection);
-      setTotalUsers(usersSnapshot.size);
-    }
-    fetchUsers();
+    const usersCollection = collection(db, 'users');
+    const unsubscribe = onSnapshot(usersCollection, (querySnapshot) => {
+        setTotalUsers(querySnapshot.size);
+    }, (error) => {
+        console.error("Error fetching user count: ", error);
+        // If there's a permission error, it will be caught here.
+        // We will not display a toast, but just log it.
+    });
+
+    return () => unsubscribe();
   }, []);
 
   return (
