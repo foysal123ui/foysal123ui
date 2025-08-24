@@ -98,6 +98,10 @@ function Header() {
                     <SheetContent side="left" className="p-0 bg-background text-foreground border-border w-full max-w-sm">
                         <SheetHeader className="p-4 border-b border-border">
                             <SheetTitle className="sr-only">Sidebar Menu</SheetTitle>
+                            <SheetClose className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
+                                <X className="h-4 w-4" />
+                                <span className="sr-only">Close</span>
+                            </SheetClose>
                         </SheetHeader>
                         <div className="flex h-full flex-col">
                             {/* Profile Section */}
@@ -216,23 +220,28 @@ function Header() {
 function BottomNav() {
     const pathname = usePathname();
     const navItems = [
-        { href: "/dashboard", label: "Home", icon: <Home className="w-6 h-6" /> },
-        { href: "/wallet", label: "Wallet", icon: <Wallet className="w-6 h-6" /> },
-        { href: "/trade", label: "Trade", icon: <PlusCircle className="w-8 h-8" /> },
-        { href: "/markets", label: "Markets", icon: <TrendingUp className="w-6 h-6" /> },
-        { href: "/profile", label: "Profile", icon: <UserCircle className="w-6 h-6" /> }
+        { href: "/dashboard", label: "Home", icon: <Home className="w-5 h-5" /> },
+        { href: "/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
+        { href: "/trade", label: "Trade", icon: <PlusCircle className="w-6 h-6" /> },
+        { href: "/markets", label: "Markets", icon: <TrendingUp className="w-5 h-5" /> },
+        { href: "/profile", label: "Profile", icon: <UserCircle className="w-5 h-5" /> }
     ];
 
     return(
-        <div className="fixed bottom-0 left-0 z-50 w-full h-20 bg-white dark:bg-slate-900 border-t border-border md:hidden">
-            <div className="grid h-full grid-cols-5 mx-auto">
+        <div className="fixed bottom-0 left-0 z-50 w-full h-20 bg-background/80 backdrop-blur-sm border-t border-border md:hidden">
+            <div className="grid h-full max-w-lg grid-cols-5 mx-auto">
                 {navItems.map((item) => {
                     const isActive = pathname === item.href;
                     if (item.label === 'Trade') {
                         return (
                              <div key={item.label} className="flex items-center justify-center">
-                                <Link href={item.href} className="flex items-center justify-center w-16 h-16 -mt-8 bg-primary hover:bg-primary/90 rounded-full shadow-lg shadow-primary/40 text-primary-foreground">
+                                <Link href={item.href} className={cn(
+                                    "flex flex-col items-center justify-center w-16 h-16 -mt-6 rounded-2xl text-primary-foreground transition-all duration-300",
+                                    "bg-gradient-to-br from-primary to-primary/70 shadow-lg shadow-primary/30",
+                                    "hover:scale-105 hover:shadow-primary/40"
+                                )}>
                                     {item.icon}
+                                    <span className="text-xs font-bold">{item.label}</span>
                                 </Link>
                             </div>
                         )
@@ -242,17 +251,27 @@ function BottomNav() {
                             key={item.label}
                             href={item.href}
                             className={cn(
-                                "inline-flex flex-col items-center justify-center font-medium text-muted-foreground hover:text-primary transition-colors",
-                                isActive && "text-primary"
+                                "inline-flex flex-col items-center justify-center font-medium text-muted-foreground hover:text-primary transition-colors group"
                             )}
                         >
                             <div className={cn(
-                                "flex items-center justify-center w-12 h-12 rounded-2xl",
-                                isActive ? "bg-primary/10" : ""
+                                "p-2 rounded-xl transition-all duration-300 relative",
+                                isActive ? "text-primary" : "text-muted-foreground",
                             )}>
+                                <div className={cn(
+                                  "absolute inset-0 rounded-xl transition-all duration-300",
+                                  isActive ? "bg-primary/10" : "bg-transparent group-hover:bg-muted"
+                                )}></div>
+                                 <div className={cn(
+                                  "absolute -top-2 left-1/2 -translate-x-1/2 h-1 w-8 rounded-full transition-all duration-300",
+                                  isActive ? "bg-primary" : "bg-transparent"
+                                )}></div>
                                 {item.icon}
                             </div>
-                            <span className="text-xs mt-1">{item.label}</span>
+                            <span className={cn(
+                                "text-xs transition-colors",
+                                 isActive ? "text-primary font-semibold" : "text-muted-foreground"
+                                )}>{item.label}</span>
                         </Link>
                     )
                 })}
@@ -275,7 +294,5 @@ export default function DashboardLayout({
         </div>
     );
 }
-
-    
 
     
