@@ -30,18 +30,22 @@ export function Header() {
         
         <div className="flex items-center justify-end gap-2 flex-1">
             <div className="hidden md:flex items-center space-x-2">
-                <Button variant="ghost">Login</Button>
-                <Button>Sign Up</Button>
+                <Button variant="ghost" asChild><Link href="/login">Login</Link></Button>
+                <Button asChild><Link href="/register">Sign Up</Link></Button>
             </div>
 
             <div className="flex md:hidden items-center space-x-2">
-                <Button variant="ghost" size="sm">
-                    <LogIn className="h-4 w-4 mr-1" />
-                    Login
+                <Button variant="ghost" size="sm" asChild>
+                    <Link href="/login">
+                        <LogIn className="h-4 w-4 mr-1" />
+                        Login
+                    </Link>
                 </Button>
-                <Button size="sm">
-                    <UserPlus className="h-4 w-4 mr-1" />
-                    Sign Up
+                <Button size="sm" asChild>
+                    <Link href="/register">
+                        <UserPlus className="h-4 w-4 mr-1" />
+                        Sign Up
+                    </Link>
                 </Button>
             </div>
 
@@ -66,13 +70,17 @@ export function Header() {
                       </nav>
                   </div>
                   <SheetFooter className="p-4 border-t flex-col sm:flex-col sm:space-x-0 space-y-2">
-                    <Button variant="ghost" className="w-full justify-start">
-                        <LogIn className="h-4 w-4 mr-2" />
-                        Login
+                    <Button variant="ghost" className="w-full justify-start" asChild>
+                      <Link href="/login">
+                          <LogIn className="h-4 w-4 mr-2" />
+                          Login
+                      </Link>
                     </Button>
-                    <Button className="w-full justify-start">
-                        <UserPlus className="h-4 w-4 mr-2" />
-                        Sign Up
+                    <Button className="w-full justify-start" asChild>
+                      <Link href="/register">
+                          <UserPlus className="h-4 w-4 mr-2" />
+                          Sign Up
+                      </Link>
                     </Button>
                   </SheetFooter>
                 </SheetContent>
