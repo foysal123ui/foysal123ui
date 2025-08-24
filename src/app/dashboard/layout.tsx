@@ -97,13 +97,6 @@ function Header() {
                     <SheetContent side="left" className="p-0 bg-background text-foreground border-border w-full max-w-sm">
                         <SheetHeader className="p-4 border-b border-border">
                             <SheetTitle className="sr-only">Sidebar Menu</SheetTitle>
-                             <div className="flex items-center justify-between">
-                                <SheetClose asChild>
-                                  <Button variant="ghost" size="icon">
-                                    <X className="w-5 h-5" />
-                                  </Button>
-                                </SheetClose>
-                            </div>
                         </SheetHeader>
                         <div className="flex h-full flex-col">
                             <div className="p-6 flex flex-col items-center">
