@@ -26,10 +26,20 @@ export default function AllUsersPage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // Temporarily disable Firestore fetching to avoid permission errors.
-        // In a real application, you would implement secure access via a backend function.
-        setUsers([]); 
-        setLoading(false);
+        const usersCollection = collection(db, 'users');
+        const unsubscribe = onSnapshot(usersCollection, (querySnapshot) => {
+            const usersData: UserData[] = querySnapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            } as UserData));
+            setUsers(usersData);
+            setLoading(false);
+        }, (error) => {
+            console.error("Error fetching users: ", error);
+            setLoading(false);
+        });
+
+        return () => unsubscribe();
     }, []);
 
     return (
@@ -49,7 +59,7 @@ export default function AllUsersPage() {
                     ) : users.length === 0 ? (
                         <div className="text-center text-muted-foreground py-16">
                             <p>No users to display.</p>
-                            <p className="text-sm mt-2">User data fetching is currently disabled to prevent permission errors. Secure backend implementation is required.</p>
+                            <p className="text-sm mt-2">If you see a permissions error in the console, please check your Firestore security rules.</p>
                         </div>
                     ) : (
                         <div className="border rounded-lg overflow-hidden">
