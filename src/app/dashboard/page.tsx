@@ -6,7 +6,7 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
-import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, Cpu, MemoryStick, Network, HardDrive, ArrowDownToLine, ArrowUpFromLine, History as HistoryIcon, List, ChevronDown } from 'lucide-react';
+import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, Cpu, MemoryStick, Network, HardDrive, ArrowDownToLine, ArrowUpFromLine, History as HistoryIcon, List, ChevronDown, UserCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -50,7 +50,8 @@ function AccountCard({ username }: { username?: string }) {
             <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2 cursor-pointer">
-                        <h3 className="font-semibold text-lg text-foreground"># {username ? `${username}_01` : '00000002'}</h3>
+                        <UserCircle className="w-6 h-6 text-muted-foreground" />
+                        <h3 className="font-semibold text-lg text-foreground">{username ? `${username}_01` : '00000002'}</h3>
                         <ChevronDown className="w-5 h-5 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-2">
@@ -318,4 +319,5 @@ export default function DashboardPage() {
     
 
     
+
 
