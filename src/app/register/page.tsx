@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -11,7 +12,7 @@ import { Bot, Eye, EyeOff, ArrowLeft, CheckCircle, User, Mail, Lock, Sparkles } 
 import Link from "next/link"
 import { auth, db } from "@/lib/firebase"
 import { createUserWithEmailAndPassword } from "firebase/auth"
-import { doc, setDoc } from "firebase/firestore"
+import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
 
 
@@ -60,7 +61,7 @@ export default function RegisterPage() {
       await setDoc(doc(db, "users", user.uid), {
         username: formData.username,
         email: formData.email,
-        createdAt: new Date(),
+        createdAt: serverTimestamp(),
         userId: `ATP${Date.now().toString().slice(-6)}${Math.random().toString(36).substr(2, 4).toUpperCase()}`
       });
       
@@ -224,3 +225,5 @@ export default function RegisterPage() {
     </div>
   )
 }
+
+    
