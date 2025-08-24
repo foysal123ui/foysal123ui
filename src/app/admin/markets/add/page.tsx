@@ -122,6 +122,7 @@ export default function AddMarketPage() {
                                     <Input 
                                         id="market-capital"
                                         placeholder="e.g., 1000000"
+                                        type="text"
                                         value={marketCapital}
                                         onChange={(e) => setMarketCapital(e.target.value)}
                                         className="pl-10"
