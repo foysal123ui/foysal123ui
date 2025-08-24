@@ -206,7 +206,7 @@ export default function ProfilePage() {
     }
 
     return (
-        <div className="container mx-auto py-8 px-4 md:px-6">
+        <div className="container mx-auto py-8 px-4 md:px-6 pb-24 md:pb-8">
             <h1 className="text-3xl font-bold text-foreground mb-2">Account Settings</h1>
             <p className="text-muted-foreground mb-8">Manage your profile, password, and account settings.</p>
 
@@ -393,3 +393,4 @@ export default function ProfilePage() {
 }
 
     
+
