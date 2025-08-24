@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Globe } from 'lucide-react';
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetFooter } from '@/components/ui/sheet';
+import { Menu, Globe, X } from 'lucide-react';
 import { Logo } from '@/components/logo';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 export function Header() {
   const navLinks = [
@@ -30,34 +31,60 @@ export function Header() {
           </nav>
         </div>
 
-        <div className="md:hidden">
+        <div className="md:hidden flex-1">
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">
-                <Menu className="h-5 w-5" />
+                <Menu className="h-6 w-6" />
                 <span className="sr-only">Toggle Menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-full max-w-xs sm:max-w-sm">
-              <Logo />
-              <div className="grid gap-4 py-6">
-                {navLinks.map(link => (
-                  <Link key={link.href} href={link.href} className="flex w-full items-center py-2 text-lg font-semibold">
-                    {link.label}
-                  </Link>
-                ))}
+            <SheetContent side="left" className="w-full max-w-xs sm:max-w-sm p-0 flex flex-col">
+              <SheetHeader className="p-4 border-b">
+                 <div className="flex justify-between items-center">
+                    <Logo />
+                    <SheetTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                            <X className="h-6 w-6" />
+                            <span className="sr-only">Close Menu</span>
+                        </Button>
+                    </SheetTrigger>
+                 </div>
+              </SheetHeader>
+              <div className="flex-1 overflow-y-auto">
+                <Accordion type="single" collapsible className="w-full">
+                  <div className="flex flex-col p-4 gap-2">
+                    {navLinks.map(link => (
+                      <Link key={link.href} href={link.href} className="flex w-full items-center py-3 text-base font-semibold rounded-md hover:bg-muted px-3">
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                </Accordion>
               </div>
+              <SheetFooter className="p-4 border-t">
+                  <div className="flex flex-col gap-4 w-full">
+                    <Button variant="ghost">লগইন করুন</Button>
+                    <Button>সাইন আপ করুন</Button>
+                  </div>
+              </SheetFooter>
             </SheetContent>
           </Sheet>
         </div>
+        
+        <div className="md:hidden">
+             <Logo />
+        </div>
 
-        <div className="flex flex-1 items-center justify-end space-x-2">
+        <div className="flex items-center justify-end space-x-2">
           <Button variant="ghost" size="icon">
             <Globe className="h-5 w-5" />
             <span className="sr-only">ভাষা পরিবর্তন করুন</span>
           </Button>
-          <Button variant="ghost" className="hidden sm:inline-flex">লগইন করুন</Button>
-          <Button className="hidden sm:inline-flex">সাইন আপ করুন</Button>
+          <div className="hidden sm:flex items-center space-x-2">
+            <Button variant="ghost">লগইন করুন</Button>
+            <Button>সাইন আপ করুন</Button>
+          </div>
         </div>
       </div>
     </header>
