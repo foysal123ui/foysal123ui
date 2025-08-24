@@ -7,6 +7,7 @@ import { Loader2 } from 'lucide-react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
+import { ThemeProvider } from '@/components/theme-provider';
 
 export default function AdminLayout({
   children,
@@ -48,8 +49,8 @@ export default function AdminLayout({
 
   if (loading) {
     return (
-      <div className="flex min-h-dvh w-full items-center justify-center bg-black">
-        <Loader2 className="h-12 w-12 animate-spin text-cyan-500" />
+      <div className="flex min-h-dvh w-full items-center justify-center bg-background">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
       </div>
     );
   }
@@ -57,11 +58,20 @@ export default function AdminLayout({
   if (!isVerified) {
     // This part will be shown briefly if not verified before redirect
     return (
-      <div className="flex min-h-dvh w-full items-center justify-center bg-black">
-        <Loader2 className="h-12 w-12 animate-spin text-cyan-500" />
+      <div className="flex min-h-dvh w-full items-center justify-center bg-background">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
       </div>
     );
   }
 
-  return <div className="bg-black text-white min-h-dvh">{children}</div>;
+  return (
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="light"
+      enableSystem
+      disableTransitionOnChange
+    >
+      <div className="bg-background text-foreground min-h-dvh">{children}</div>
+    </ThemeProvider>
+  );
 }
