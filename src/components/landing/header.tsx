@@ -28,10 +28,19 @@ export function Header() {
           ))}
         </nav>
         
-        <div className="flex items-center justify-end gap-2 md:flex-1 md:justify-end">
+        <div className="flex items-center justify-end gap-2 flex-1">
             <div className="hidden md:flex items-center space-x-2">
                 <Button variant="ghost">Login</Button>
                 <Button>Sign Up</Button>
+            </div>
+
+            <div className="flex md:hidden items-center space-x-2">
+                <Button variant="ghost" size="sm">
+                    <LogIn className="h-4 w-4" />
+                </Button>
+                <Button size="sm">
+                    <UserPlus className="h-4 w-4" />
+                </Button>
             </div>
 
             <Sheet>
