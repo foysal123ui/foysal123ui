@@ -83,9 +83,9 @@ function AiTradingTools() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-primary">
                     <Sparkles className="w-5 h-5" />
-                    AI Trading Tools
+                    Get an edge with AI-powered insights and assistance
                 </CardTitle>
-                <CardDescription>Get an edge with AI-powered insights and assistance.</CardDescription>
+                <CardDescription>Harness the power of AI for smarter trading decisions and support.</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -340,6 +340,8 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
 
     
 
