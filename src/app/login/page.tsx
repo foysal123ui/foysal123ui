@@ -11,35 +11,45 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { GoogleButton } from '@/components/auth/google-button';
 import { PasswordInput } from '@/components/auth/password-input';
 
 export default function LoginPage() {
   return (
-    <Card className="w-full max-w-md bg-secondary/50 border-border/50 animate-in fade-in-50 duration-500">
-      <CardHeader>
-        <CardTitle className="text-2xl font-bold font-headline">Login</CardTitle>
-        <CardDescription>
-          Enter your email below to login to your account
-        </CardDescription>
+    <Card className="w-full max-w-sm bg-background/80 backdrop-blur-sm border-border/20 animate-in fade-in-50 duration-500">
+      <CardHeader className="text-center">
+        <CardTitle className="text-2xl font-bold font-headline">
+          Login Form
+        </CardTitle>
       </CardHeader>
-      <CardContent className="grid gap-4">
-        <div className="grid gap-2">
-          <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" placeholder="m@example.com" required />
+      <CardContent className="grid gap-6">
+        <div className="grid grid-cols-2 gap-2">
+          <Button asChild>
+            <Link href="/login">Login</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href="/register">Signup</Link>
+          </Button>
         </div>
-        <div className="grid gap-2">
-            <Label htmlFor="password">Password</Label>
-          <PasswordInput id="password" required />
+        <div className="grid gap-4">
+          <div className="grid gap-2">
+            <Label htmlFor="email" className="sr-only">Email</Label>
+            <Input id="email" type="email" placeholder="Email Address" required />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="password"  className="sr-only">Password</Label>
+            <PasswordInput id="password" placeholder="Password" required />
+          </div>
+          <Link href="#" className="text-sm text-primary hover:underline text-right -mt-2">
+            Forgot password?
+          </Link>
         </div>
         <Button type="submit" className="w-full">
           Login
         </Button>
-        <GoogleButton />
-        <div className="mt-4 text-center text-sm">
-          Don&apos;t have an account?{' '}
-          <Link href="/register" className="underline text-primary">
-            Sign up
+        <div className="text-center text-sm">
+          Not a member?{' '}
+          <Link href="/register" className="underline font-semibold text-primary">
+            Signup now
           </Link>
         </div>
       </CardContent>
