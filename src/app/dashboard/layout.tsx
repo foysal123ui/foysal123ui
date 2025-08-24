@@ -74,7 +74,6 @@ function Header() {
     const menuItems = [
         { href: "/dashboard", label: "Trading", icon: <TrendingUp className="w-5 h-5" /> },
         { href: "/wallet", label: "Finance", icon: <DollarSign className="w-5 h-5" /> },
-        { href: "/profile", label: "Profile", icon: <UserCircle className="w-5 h-5" /> },
         { href: "/markets", label: "Markets", icon: <BarChart className="w-5 h-5" /> },
         { href: "/profile", label: "Achievements", icon: <Trophy className="w-5 h-5" /> },
         { href: "#", label: "Chat", icon: <MessageSquare className="w-5 h-5" /> },
@@ -146,12 +145,6 @@ function Header() {
                             {/* Footer Menu */}
                              <div className="p-4 mt-auto">
                                 <ul className="space-y-2">
-                                     <li>
-                                        <Link href="#" className="flex items-center gap-4 p-3 rounded-lg text-foreground/80 hover:bg-muted hover:text-foreground transition-colors">
-                                            <Settings className="w-5 h-5" />
-                                            <span className="font-medium">Settings</span>
-                                        </Link>
-                                    </li>
                                     <li>
                                         <button onClick={handleLogout} className="w-full flex items-center gap-4 p-3 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors">
                                             <LogOut className="w-5 h-5" />
@@ -268,3 +261,5 @@ export default function DashboardLayout({
         </div>
     );
 }
+
+    
