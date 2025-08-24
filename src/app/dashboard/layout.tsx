@@ -54,8 +54,8 @@ function Header() {
     ];
     
     const sidebarNavLinks = [
-      { href: "/dashboard", label: "Dashboard", icon: <BarChart className="w-5 h-5" />, active: true },
-      { href: "/profile", label: "Personal Info", icon: <UserCircle className="w-5 h-5" /> },
+      { href: "/dashboard", label: "Dashboard", icon: <BarChart className="w-5 h-5" /> },
+      { href: "/profile", label: "Personal Info", icon: <UserCircle className="w-5 h-5" />, active: true },
       { href: "/security", label: "Security", icon: <Shield className="w-5 h-5" /> },
       { href: "/notifications", label: "Notifications", icon: <Bell className="w-5 h-5" /> },
       { href: "/wallet", label: "Wallet", icon: <Wallet className="w-5 h-5" /> },
@@ -74,7 +74,7 @@ function Header() {
                     </SheetTrigger>
                     <SheetContent side="left" className="p-0 bg-background text-foreground border-border w-full max-w-sm">
                         <SheetHeader className="p-4 border-b border-border">
-                            <SheetTitle className="sr-only">Sidebar Menu</SheetTitle>
+                           <SheetTitle className="sr-only">Sidebar Menu</SheetTitle>
                              <div className="flex items-center justify-between">
                                 <Link href="/dashboard">
                                     <Logo />
@@ -185,14 +185,16 @@ function Header() {
                     <DropdownMenuContent align="end">
                         <DropdownMenuLabel>My Account</DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>
-                           <UserCircle className="w-4 h-4 mr-2" /> Profile
+                        <DropdownMenuItem asChild>
+                           <Link href="/profile" className="flex items-center cursor-pointer">
+                             <UserCircle className="w-4 h-4 mr-2" /> Profile
+                           </Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem>
                            <Settings className="w-4 h-4 mr-2" /> Settings
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={handleLogout} className="text-red-500 focus:text-red-500">
+                        <DropdownMenuItem onClick={handleLogout} className="text-red-500 focus:text-red-500 cursor-pointer">
                            <LogOut className="w-4 h-4 mr-2" /> Logout
                         </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -243,3 +245,5 @@ export default function DashboardLayout({
         </div>
     );
 }
+
+    
