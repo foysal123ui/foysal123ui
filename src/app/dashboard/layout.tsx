@@ -75,17 +75,9 @@ function Header() {
                     <SheetContent side="left" className="p-0 bg-background text-foreground border-border w-full max-w-sm">
                         <SheetHeader className="p-4 border-b border-border">
                              <div className="flex items-center justify-between">
-                                <Button variant="ghost" size="icon" className="text-foreground hover:bg-accent">
-                                    <ArrowLeft className="h-5 w-5" />
-                                </Button>
-                                <SheetTitle className="text-foreground sr-only">Home</SheetTitle>
-                                 <SheetDescription className="sr-only">Main mobile navigation</SheetDescription>
-                                <h2 className="font-semibold">Home</h2>
-                                <SheetTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="text-foreground hover:bg-accent">
-                                        <X className="h-5 w-5" />
-                                    </Button>
-                                </SheetTrigger>
+                                <Link href="/dashboard">
+                                    <Logo />
+                                </Link>
                             </div>
                         </SheetHeader>
                         <div className="flex h-full flex-col">
@@ -97,7 +89,7 @@ function Header() {
                                     </AvatarFallback>
                                 </Avatar>
                                 <p className="text-sm text-muted-foreground">UID: {userData?.userId?.slice(-8) || '00000000'}</p>
-                                <h3 className="text-2xl font-bold mt-1">{userData?.username || 'Trader'}</h3>
+                                <h3 className="text-2xl font-bold mt-1 text-foreground">{userData?.username || 'Trader'}</h3>
                                 <p className="text-muted-foreground">{userData?.email}</p>
                                 <Badge variant="secondary" className="mt-4">
                                     <span className="relative flex h-2 w-2 mr-2">
