@@ -15,7 +15,7 @@ import { ref, get, set } from "firebase/database"
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("admin@cxt.com")
-  const [password, setPassword] = useState("supersecretpassword")
+  const [password, setPassword] = useState("123456")
   const [loading, setLoading] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
