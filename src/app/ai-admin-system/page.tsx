@@ -32,12 +32,18 @@ export default function AdminLoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // Ensure the admin document exists in Realtime Database.
+      // After successful authentication, check if an admin entry exists.
+      // If not, create one. This is crucial for the first-ever admin login.
       const adminRef = ref(db, `admins/${user.uid}`);
       const adminSnapshot = await get(adminRef);
 
       if (!adminSnapshot.exists()) {
+          // The security rules should allow a user to write to their own admin node.
           await set(adminRef, { email: user.email, role: 'admin' });
+          toast({
+            title: "Admin Account Initialized",
+            description: "Your admin entry has been created in the database.",
+          });
       }
       
       // Set a session token in localStorage to speed up verification in AdminLayout
