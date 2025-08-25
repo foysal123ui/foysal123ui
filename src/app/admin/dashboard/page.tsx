@@ -29,7 +29,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
 import { Line, LineChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from 'recharts';
 import React, { useEffect, useState } from 'react';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { ref, onValue } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -231,9 +231,13 @@ export default function AdminDashboardPage() {
   const [totalUsers, setTotalUsers] = useState(0);
 
   useEffect(() => {
-    const usersCollection = collection(db, 'users');
-    const unsubscribe = onSnapshot(usersCollection, (querySnapshot) => {
-        setTotalUsers(querySnapshot.size);
+    const usersRef = ref(db, 'users');
+    const unsubscribe = onValue(usersRef, (snapshot) => {
+        if (snapshot.exists()) {
+            setTotalUsers(Object.keys(snapshot.val()).length);
+        } else {
+            setTotalUsers(0);
+        }
     }, (error) => {
         console.error("Error fetching user count: ", error);
     });
@@ -394,5 +398,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-
-    

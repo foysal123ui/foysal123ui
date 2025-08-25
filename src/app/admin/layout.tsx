@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { ref, get } from 'firebase/database';
 import { ThemeProvider } from '@/components/theme-provider';
 
 export default function AdminLayout({
@@ -21,23 +21,22 @@ export default function AdminLayout({
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
       if (user) {
-        // User is authenticated, now check if they are an admin in Firestore.
+        // User is authenticated, now check if they are an admin in Realtime Database.
         try {
-          const adminDocRef = doc(db, "admins", user.uid);
-          const adminDoc = await getDoc(adminDocRef);
+          const adminRef = ref(db, `admins/${user.uid}`);
+          const adminSnapshot = await get(adminRef);
           
-          if (adminDoc.exists() && adminDoc.data().role === 'admin') {
+          if (adminSnapshot.exists() && adminSnapshot.val().role === 'admin') {
             setIsVerified(true);
-            // Set a session token to avoid repeated Firestore reads on navigation
             localStorage.setItem('admin_auth_token', user.uid);
           } else {
             // User is not an admin, log them out.
             await auth.signOut();
             localStorage.removeItem('admin_auth_token');
-router.replace('/ai-admin-system');
+            router.replace('/ai-admin-system');
           }
         } catch (error) {
-           // Error fetching admin doc, likely due to rules. Log out.
+           // Error fetching admin doc. Log out.
            console.error("Admin verification error:", error);
            await auth.signOut();
            localStorage.removeItem('admin_auth_token');

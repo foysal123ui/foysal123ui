@@ -2,11 +2,11 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { ref, onValue } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Loader2, Users, MoreVertical, DollarSign } from 'lucide-react';
+import { Loader2, Users, MoreVertical } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
@@ -17,9 +17,7 @@ interface UserData {
     email: string;
     userId: string;
     balance: number;
-    createdAt: {
-        toDate: () => Date;
-    };
+    createdAt: string;
 }
 
 export default function AllUsersPage() {
@@ -27,13 +25,17 @@ export default function AllUsersPage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const usersCollection = collection(db, 'users');
-        const unsubscribe = onSnapshot(usersCollection, (querySnapshot) => {
-            const usersData: UserData[] = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            } as UserData));
-            setUsers(usersData);
+        const usersRef = ref(db, 'users');
+        const unsubscribe = onValue(usersRef, (snapshot) => {
+            if (snapshot.exists()) {
+                const usersData: UserData[] = Object.entries(snapshot.val()).map(([id, data]) => ({
+                    id,
+                    ...(data as Omit<UserData, 'id'>)
+                }));
+                setUsers(usersData);
+            } else {
+                setUsers([]);
+            }
             setLoading(false);
         }, (error) => {
             console.error("Error fetching users: ", error);
@@ -48,6 +50,11 @@ export default function AllUsersPage() {
             style: 'currency',
             currency: 'USD',
         }).format(balance || 0);
+    }
+
+    const formatDate = (dateString: string) => {
+        if (!dateString) return 'N/A';
+        return new Date(dateString).toLocaleDateString();
     }
 
     return (
@@ -67,7 +74,7 @@ export default function AllUsersPage() {
                     ) : users.length === 0 ? (
                         <div className="text-center text-muted-foreground py-16">
                             <p>No users to display.</p>
-                            <p className="text-sm mt-2">If you see a permissions error in the console, please check your Firestore security rules.</p>
+                            <p className="text-sm mt-2">When new users register, they will appear here.</p>
                         </div>
                     ) : (
                         <div className="border rounded-lg overflow-hidden">
@@ -93,7 +100,7 @@ export default function AllUsersPage() {
                                                 </Badge>
                                             </TableCell>
                                             <TableCell className="font-semibold text-right pr-4">{formatBalance(user.balance)}</TableCell>
-                                            <TableCell>{user.createdAt?.toDate().toLocaleDateString()}</TableCell>
+                                            <TableCell>{formatDate(user.createdAt)}</TableCell>
                                             <TableCell className="text-right">
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>

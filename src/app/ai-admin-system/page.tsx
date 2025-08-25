@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast"
 import { KeyRound, ShieldCheck } from "lucide-react"
 import { auth, db } from "@/lib/firebase"
 import { signInWithEmailAndPassword, setPersistence, browserSessionPersistence } from "firebase/auth"
-import { doc, setDoc, getDoc } from "firebase/firestore"
+import { ref, get, set } from "firebase/database"
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("admin@cxt.com")
@@ -32,12 +32,12 @@ export default function AdminLoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // Ensure the admin document exists in Firestore.
-      const adminRef = doc(db, "admins", user.uid);
-      const adminDoc = await getDoc(adminRef);
+      // Ensure the admin document exists in Realtime Database.
+      const adminRef = ref(db, `admins/${user.uid}`);
+      const adminSnapshot = await get(adminRef);
 
-      if (!adminDoc.exists()) {
-          await setDoc(adminRef, { email: user.email, role: 'admin' });
+      if (!adminSnapshot.exists()) {
+          await set(adminRef, { email: user.email, role: 'admin' });
       }
       
       // Set a session token in localStorage to speed up verification in AdminLayout

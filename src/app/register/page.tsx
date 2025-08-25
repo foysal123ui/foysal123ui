@@ -11,7 +11,7 @@ import { Eye, EyeOff, User, Mail, Lock } from 'lucide-react'
 import Link from "next/link"
 import { auth, db } from "@/lib/firebase"
 import { createUserWithEmailAndPassword } from "firebase/auth"
-import { doc, setDoc, serverTimestamp } from "firebase/firestore"
+import { ref, set } from "firebase/database"
 import { useToast } from "@/hooks/use-toast"
 import { useRouter } from "next/navigation"
 
@@ -58,11 +58,11 @@ export default function RegisterPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.password)
       const user = userCredential.user
 
-      // Store additional user data in Firestore
-      await setDoc(doc(db, "users", user.uid), {
+      // Store additional user data in Realtime Database
+      await set(ref(db, "users/" + user.uid), {
         username: formData.username,
         email: formData.email,
-        createdAt: serverTimestamp(),
+        createdAt: new Date().toISOString(),
         userId: `ATP${Date.now().toString().slice(-6)}${Math.random().toString(36).substr(2, 4).toUpperCase()}`,
         balance: 0,
         nickname: '',

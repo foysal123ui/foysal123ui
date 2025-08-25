@@ -2,11 +2,11 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { ref, onValue, query, orderByChild, equalTo } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Loader2, Users, MoreVertical, CheckCircle } from 'lucide-react';
+import { Loader2, MoreVertical, CheckCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
@@ -18,9 +18,7 @@ interface UserData {
     userId: string;
     balance: number;
     isVerified: boolean;
-    createdAt: {
-        toDate: () => Date;
-    };
+    createdAt: string;
 }
 
 export default function ActiveUsersPage() {
@@ -28,15 +26,19 @@ export default function ActiveUsersPage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const usersCollection = collection(db, 'users');
-        const q = query(usersCollection, where("isVerified", "==", true));
+        const usersRef = ref(db, 'users');
+        const q = query(usersRef, orderByChild("isVerified"), equalTo(true));
 
-        const unsubscribe = onSnapshot(q, (querySnapshot) => {
-            const usersData: UserData[] = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            } as UserData));
-            setUsers(usersData);
+        const unsubscribe = onValue(q, (snapshot) => {
+            if (snapshot.exists()) {
+                const usersData: UserData[] = Object.entries(snapshot.val()).map(([id, data]) => ({
+                    id,
+                    ...(data as Omit<UserData, 'id'>)
+                }));
+                setUsers(usersData);
+            } else {
+                setUsers([]);
+            }
             setLoading(false);
         }, (error) => {
             console.error("Error fetching active users: ", error);
@@ -51,6 +53,11 @@ export default function ActiveUsersPage() {
             style: 'currency',
             currency: 'USD',
         }).format(balance || 0);
+    }
+
+    const formatDate = (dateString: string) => {
+        if (!dateString) return 'N/A';
+        return new Date(dateString).toLocaleDateString();
     }
 
     return (
@@ -97,7 +104,7 @@ export default function ActiveUsersPage() {
                                                 </Badge>
                                             </TableCell>
                                             <TableCell className="font-semibold text-right pr-4">{formatBalance(user.balance)}</TableCell>
-                                            <TableCell>{user.createdAt?.toDate().toLocaleDateString()}</TableCell>
+                                            <TableCell>{formatDate(user.createdAt)}</TableCell>
                                             <TableCell>
                                                 <Badge className="bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300 border-green-300">
                                                     Verified

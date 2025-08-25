@@ -4,8 +4,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { auth, db, storage } from '@/lib/firebase';
 import { onAuthStateChanged, User, updatePassword, reauthenticateWithCredential, EmailAuthProvider, updateProfile } from 'firebase/auth';
-import { doc, getDoc, updateDoc, onSnapshot } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref as dbRef, get, update, onValue } from 'firebase/database';
+import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useRouter } from 'next/navigation';
 import { Loader2, UserCircle, Edit, Mail, Phone, Lock, Eye, EyeOff, Upload, Camera, CheckCircle, Shield, MailCheck, AlertTriangle, Copy, Gift, ArrowRight, UserCog } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -53,11 +53,11 @@ export default function ProfilePage() {
         const unsubscribeAuth = onAuthStateChanged(auth, async (currentUser) => {
             if (currentUser) {
                 setUser(currentUser);
-                const userDocRef = doc(db, 'users', currentUser.uid);
+                const userDbRef = dbRef(db, `users/${currentUser.uid}`);
                 
-                const unsubscribeSnapshot = onSnapshot(userDocRef, (doc) => {
-                    if (doc.exists()) {
-                        const data = doc.data();
+                const unsubscribeSnapshot = onValue(userDbRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        const data = snapshot.val();
                         setUserData(data);
                         setProfileData({
                             username: data.username,
@@ -84,8 +84,8 @@ export default function ProfilePage() {
         if (!user) return;
 
         try {
-            const userDocRef = doc(db, 'users', user.uid);
-            await updateDoc(userDocRef, {
+            const userDbRef = dbRef(db, `users/${user.uid}`);
+            await update(userDbRef, {
                 nickname: profileData.nickname,
             });
             toast({
@@ -156,12 +156,12 @@ export default function ProfilePage() {
         toast({ title: "Uploading...", description: "Your new profile picture is being uploaded." });
 
         try {
-            const storageRef = ref(storage, `profile_pictures/${user.uid}`);
-            await uploadBytes(storageRef, file);
-            const photoURL = await getDownloadURL(storageRef);
+            const fileStorageRef = storageRef(storage, `profile_pictures/${user.uid}`);
+            await uploadBytes(fileStorageRef, file);
+            const photoURL = await getDownloadURL(fileStorageRef);
             
-            const userDocRef = doc(db, 'users', user.uid);
-            await updateDoc(userDocRef, { photoURL });
+            const userDbRef = dbRef(db, `users/${user.uid}`);
+            await update(userDbRef, { photoURL });
 
             if (auth.currentUser) {
                 await updateProfile(auth.currentUser, { photoURL });
@@ -399,5 +399,3 @@ export default function ProfilePage() {
         </div>
     );
 }
-
-    

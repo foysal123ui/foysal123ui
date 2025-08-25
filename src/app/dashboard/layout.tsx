@@ -13,7 +13,7 @@ import { Logo } from '@/components/logo';
 import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, X, BarChart, CheckCircle, Trophy, DollarSign, LayoutDashboard, Briefcase } from 'lucide-react';
 import Link from 'next/link';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { ref, onValue } from 'firebase/database';
 import { Separator } from "@/components/ui/separator"
 import { Badge } from '@/components/ui/badge';
 import { usePathname } from 'next/navigation';
@@ -28,11 +28,11 @@ function Header() {
         const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
                 setUser(currentUser);
-                const userDocRef = doc(db, 'users', currentUser.uid);
+                const userDocRef = ref(db, `users/${currentUser.uid}`);
                 
-                const unsubscribeSnapshot = onSnapshot(userDocRef, (doc) => {
-                    if (doc.exists()) {
-                        setUserData(doc.data());
+                const unsubscribeSnapshot = onValue(userDocRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        setUserData(snapshot.val());
                     } else {
                          router.push('/login');
                     }
@@ -280,5 +280,3 @@ export default function DashboardLayout({
         </div>
     );
 }
-
-    

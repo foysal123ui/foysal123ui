@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Button } from '@/components/ui/button';
 import { Star, TrendingUp, Loader2, ArrowUp, ArrowDown } from 'lucide-react';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { ref, onValue } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import Image from 'next/image';
 
@@ -45,31 +45,35 @@ export default function MarketsPage() {
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
-    const marketsCollection = collection(db, 'markets');
-    const unsubscribe = onSnapshot(marketsCollection, (querySnapshot) => {
-        const markets: MarketData[] = querySnapshot.docs.map(doc => {
-            const data = doc.data();
-            const capital = data.capital || 0;
-            
-            // Create some random chart data and financial metrics for visual effect
-            const chartData = Array.from({length: 20}, () => ({ v: Math.random() * 100 }));
-            const change = (Math.random() - 0.5) * 10; // Random change between -5% and +5%
-            const price = capital / 10000 * (1 + (Math.random() - 0.5) * 0.2); // Price derived from capital with some randomness
-            const volume = capital * (Math.random() * 0.1 + 0.95);
+    const marketsRef = ref(db, 'markets');
+    const unsubscribe = onValue(marketsRef, (snapshot) => {
+        if (snapshot.exists()){
+            const markets: MarketData[] = Object.entries(snapshot.val()).map(([id, doc]) => {
+                const data = doc as Omit<MarketData, 'id'>;
+                const capital = data.capital || 0;
+                
+                // Create some random chart data and financial metrics for visual effect
+                const chartData = Array.from({length: 20}, () => ({ v: Math.random() * 100 }));
+                const change = (Math.random() - 0.5) * 10; // Random change between -5% and +5%
+                const price = capital / 10000 * (1 + (Math.random() - 0.5) * 0.2); // Price derived from capital with some randomness
+                const volume = capital * (Math.random() * 0.1 + 0.95);
 
-            return {
-                id: doc.id,
-                name: data.name,
-                logoUrl: data.logoUrl,
-                capital: capital,
-                type: data.type,
-                price,
-                change,
-                volume,
-                chartData,
-            } as MarketData
-        });
-        setMarketData(markets);
+                return {
+                    id: id,
+                    name: data.name,
+                    logoUrl: data.logoUrl,
+                    capital: capital,
+                    type: data.type,
+                    price,
+                    change,
+                    volume,
+                    chartData,
+                } as MarketData
+            });
+            setMarketData(markets);
+        } else {
+            setMarketData([]);
+        }
         setLoading(false);
     }, (error) => {
         console.error("Error fetching markets: ", error);
@@ -78,6 +82,70 @@ export default function MarketsPage() {
 
     return () => unsubscribe();
   }, []);
+
+  const renderMarketTable = (data: MarketData[]) => {
+      if (data.length === 0) {
+        return (
+            <div className="text-center py-16 text-muted-foreground">
+                <h3 className="text-xl font-semibold">No markets in this category.</h3>
+            </div>
+        );
+      }
+
+      return (
+        <div className="overflow-x-auto">
+            <Table>
+                <TableHeader>
+                    <TableRow className="border-b-0">
+                        <TableHead className="w-[250px]">Asset</TableHead>
+                        <TableHead>Price</TableHead>
+                        <TableHead>24h Change</TableHead>
+                        <TableHead>24h Volume</TableHead>
+                        <TableHead>Market Cap</TableHead>
+                        <TableHead className="w-[120px]">Last 24h</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {data.map((asset) => (
+                        <TableRow key={asset.id} className="hover:bg-muted/50 cursor-pointer">
+                            <TableCell>
+                                <div className="flex items-center gap-4">
+                                    <Image src={asset.logoUrl} alt={`${asset.name} logo`} width={32} height={32} className="rounded-full object-cover bg-muted" />
+                                    <div>
+                                        <p className="font-bold text-base text-foreground">{asset.name}</p>
+                                        <p className="text-muted-foreground text-sm">{asset.type}</p>
+                                    </div>
+                                </div>
+                            </TableCell>
+                            <TableCell className="font-medium text-foreground">{formatCurrency(asset.price, asset.price < 1 ? 4 : 2)}</TableCell>
+                            <TableCell className={asset.change >= 0 ? 'text-green-500' : 'text-red-500'}>
+                                <div className="flex items-center gap-1 font-medium">
+                                    {asset.change >= 0 ? <ArrowUp className="w-3 h-3"/> : <ArrowDown className="w-3 h-3"/>}
+                                    {asset.change.toFixed(2)}%
+                                </div>
+                            </TableCell>
+                            <TableCell className="text-muted-foreground">{formatCurrency(asset.volume, 0)}</TableCell>
+                            <TableCell className="text-muted-foreground">{formatCompact(asset.capital)}</TableCell>
+                            <TableCell>
+                                <div className="h-10 w-full">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <LineChart data={asset.chartData}>
+                                            <Line type="monotone" dataKey="v" stroke={asset.change >= 0 ? "#22c55e" : "#ef4444"} strokeWidth={2} dot={false} />
+                                        </LineChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            </TableCell>
+                            <TableCell className="text-right">
+                                <Button size="sm" variant="outline">Trade</Button>
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </div>
+      )
+  }
 
   return (
     <div className="bg-background text-foreground min-h-screen">
@@ -105,78 +173,33 @@ export default function MarketsPage() {
                     </TabsList>
                 </div>
                 
-                <TabsContent value="all">
-                    {loading ? (
-                        <div className="flex justify-center items-center h-96">
-                            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                        </div>
-                    ) : marketData.length === 0 ? (
-                        <div className="text-center py-16 text-muted-foreground">
-                            <h3 className="text-xl font-semibold">No markets found.</h3>
-                            <p>The admin has not added any markets yet.</p>
-                        </div>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow className="border-b-0">
-                                        <TableHead className="w-[250px]">Asset</TableHead>
-                                        <TableHead>Price</TableHead>
-                                        <TableHead>24h Change</TableHead>
-                                        <TableHead>24h Volume</TableHead>
-                                        <TableHead>Market Cap</TableHead>
-                                        <TableHead className="w-[120px]">Last 24h</TableHead>
-                                        <TableHead className="text-right">Action</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {marketData.map((asset) => (
-                                        <TableRow key={asset.id} className="hover:bg-muted/50 cursor-pointer">
-                                            <TableCell>
-                                                <div className="flex items-center gap-4">
-                                                    <Image src={asset.logoUrl} alt={`${asset.name} logo`} width={32} height={32} className="rounded-full object-cover bg-muted" />
-                                                    <div>
-                                                        <p className="font-bold text-base text-foreground">{asset.name}</p>
-                                                        <p className="text-muted-foreground text-sm">{asset.type}</p>
-                                                    </div>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="font-medium text-foreground">{formatCurrency(asset.price, asset.price < 1 ? 4 : 2)}</TableCell>
-                                            <TableCell className={asset.change >= 0 ? 'text-green-500' : 'text-red-500'}>
-                                                <div className="flex items-center gap-1 font-medium">
-                                                    {asset.change >= 0 ? <ArrowUp className="w-3 h-3"/> : <ArrowDown className="w-3 h-3"/>}
-                                                    {asset.change.toFixed(2)}%
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="text-muted-foreground">{formatCurrency(asset.volume, 0)}</TableCell>
-                                            <TableCell className="text-muted-foreground">{formatCompact(asset.capital)}</TableCell>
-                                            <TableCell>
-                                                <div className="h-10 w-full">
-                                                    <ResponsiveContainer width="100%" height="100%">
-                                                        <LineChart data={asset.chartData}>
-                                                            <Line type="monotone" dataKey="v" stroke={asset.change >= 0 ? "#22c55e" : "#ef4444"} strokeWidth={2} dot={false} />
-                                                        </LineChart>
-                                                    </ResponsiveContainer>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                                <Button size="sm" variant="outline">Trade</Button>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    )}
-                </TabsContent>
-
-                <TabsContent value="favorites">
-                    <div className="text-center py-16 text-muted-foreground">
-                        <Star className="w-12 h-12 mx-auto mb-4 text-yellow-400" />
-                        <h3 className="text-xl font-semibold">Your watchlist is empty.</h3>
-                        <p>Add assets to your watchlist to track them here.</p>
+                 {loading ? (
+                    <div className="flex justify-center items-center h-96">
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
                     </div>
-                </TabsContent>
+                ) : (
+                    <>
+                        <TabsContent value="all">
+                            {renderMarketTable(marketData)}
+                        </TabsContent>
+                        <TabsContent value="crypto">
+                            {renderMarketTable(marketData.filter(m => m.type === 'Crypto'))}
+                        </TabsContent>
+                         <TabsContent value="forex">
+                            {renderMarketTable(marketData.filter(m => m.type === 'Forex'))}
+                        </TabsContent>
+                         <TabsContent value="stock">
+                            {renderMarketTable(marketData.filter(m => m.type === 'Stock'))}
+                        </TabsContent>
+                        <TabsContent value="favorites">
+                            <div className="text-center py-16 text-muted-foreground">
+                                <Star className="w-12 h-12 mx-auto mb-4 text-yellow-400" />
+                                <h3 className="text-xl font-semibold">Your watchlist is empty.</h3>
+                                <p>Add assets to your watchlist to track them here.</p>
+                            </div>
+                        </TabsContent>
+                    </>
+                )}
                 </Tabs>
             </CardContent>
         </Card>

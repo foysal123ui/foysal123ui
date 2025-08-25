@@ -10,9 +10,9 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { db, storage } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { Loader2, Upload, PlusCircle, DollarSign, Type, FileText } from 'lucide-react';
+import { ref as dbRef, push, set } from 'firebase/database';
+import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { Loader2, Upload, PlusCircle, DollarSign, Type } from 'lucide-react';
 import Image from 'next/image';
 
 export default function AddMarketPage() {
@@ -69,17 +69,19 @@ export default function AddMarketPage() {
 
         try {
             // 1. Upload logo to Firebase Storage
-            const logoRef = ref(storage, `market_logos/${Date.now()}_${marketLogo.name}`);
-            const snapshot = await uploadBytes(logoRef, marketLogo);
+            const logoStorageRef = storageRef(storage, `market_logos/${Date.now()}_${marketLogo.name}`);
+            const snapshot = await uploadBytes(logoStorageRef, marketLogo);
             const logoUrl = await getDownloadURL(snapshot.ref);
 
-            // 2. Add market data to Firestore
-            await addDoc(collection(db, 'markets'), {
+            // 2. Add market data to Realtime Database
+            const marketsRef = dbRef(db, 'markets');
+            const newMarketRef = push(marketsRef); // Creates a unique key
+            await set(newMarketRef, {
                 name: marketName,
                 capital: Number(marketCapital),
                 type: marketType,
                 logoUrl: logoUrl,
-                createdAt: serverTimestamp(),
+                createdAt: new Date().toISOString(),
             });
 
             toast({
