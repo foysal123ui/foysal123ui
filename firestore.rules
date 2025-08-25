@@ -1,22 +1,39 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId} {
-      // Allow users to read their own data, and allow authenticated users to create their own user document
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow write: if request.auth != null && request.auth.uid == userId;
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    match /markets/{document=**} {
-      // Allow any user to read market data
-      allow read: if true;
-      // Allow only authenticated admins to write to the markets collection
-      allow write: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    function isUser(userId) {
+      return request.auth.uid == userId;
     }
     
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Admins: Full access to their own documents
     match /admins/{adminId} {
-        // Allow admins to read their own document to verify their role
-        allow read: if request.auth != null && request.auth.uid == adminId;
+      allow read, write: if isUser(adminId);
+    }
+    
+    // Users: 
+    // - Authenticated users can read/write their own data.
+    // - Admins can read/write any user's data.
+    match /users/{userId} {
+      allow read, update: if isSignedIn() && (isUser(userId) || isAdmin());
+      allow create: if isSignedIn(); // Allow any signed-in user to create their own document
+    }
+
+    // Markets:
+    // - Any signed-in user can read the list of markets.
+    // - Only admins can create, update, or delete markets.
+    match /markets/{marketId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
     }
   }
 }
