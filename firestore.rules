@@ -2,38 +2,29 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isUser(userId) {
-      return request.auth.uid == userId;
-    }
-    
     function isAdmin() {
-      return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      return request.auth != null && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Admins: Full access to their own documents
-    match /admins/{adminId} {
-      allow read, write: if isUser(adminId);
+    match /users/{userId} {
+      // Admins can list all users and read/write any individual user document.
+      allow list, read, write: if isAdmin();
+      
+      // A regular authenticated user can only read/write their own document.
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /markets/{marketId} {
+      // Any authenticated user can view the list of markets.
+      allow list, read: if request.auth != null;
+      // Only admins can create, update, or delete markets.
+      allow write: if isAdmin();
     }
     
-    // Users: 
-    // - Authenticated users can read/write their own data.
-    // - Admins can read/write any user's data.
-    match /users/{userId} {
-      allow read, update: if isSignedIn() && (isUser(userId) || isAdmin());
-      allow create: if isSignedIn(); // Allow any signed-in user to create their own document
-    }
-
-    // Markets:
-    // - Any signed-in user can read the list of markets.
-    // - Only admins can create, update, or delete markets.
-    match /markets/{marketId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
+    match /admins/{adminId} {
+      // Only the admin themselves can read their own admin status. No one can write.
+      allow read: if request.auth != null && request.auth.uid == adminId;
+      allow write: if false;
     }
   }
 }
