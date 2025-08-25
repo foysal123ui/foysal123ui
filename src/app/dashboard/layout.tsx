@@ -28,17 +28,14 @@ function Header() {
         const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
                 setUser(currentUser);
-                const userDocRef = ref(db, `users/${currentUser.uid}`);
+                const userRef = ref(db, `users/${currentUser.uid}`);
                 
-                const unsubscribeSnapshot = onValue(userDocRef, (snapshot) => {
+                const unsubscribeSnapshot = onValue(userRef, (snapshot) => {
                     if (snapshot.exists()) {
                         setUserData(snapshot.val());
-                    } else {
-                         router.push('/login');
                     }
                 }, (error) => {
                     console.error("Error fetching user data:", error);
-                    router.push('/login');
                 });
 
                 return () => unsubscribeSnapshot();
@@ -280,3 +277,5 @@ export default function DashboardLayout({
         </div>
     );
 }
+
+    

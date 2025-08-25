@@ -13,7 +13,7 @@ import { Logo } from '@/components/logo';
 import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, X, BarChart, CheckCircle, Trophy, DollarSign, LayoutDashboard, Briefcase } from 'lucide-react';
 import Link from 'next/link';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { ref, onValue } from 'firebase/database';
 import { Separator } from "@/components/ui/separator"
 import { Badge } from '@/components/ui/badge';
 import { usePathname } from 'next/navigation';
@@ -28,17 +28,14 @@ function Header() {
         const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
                 setUser(currentUser);
-                const userDocRef = doc(db, 'users', currentUser.uid);
+                const userRef = ref(db, `users/${currentUser.uid}`);
 
-                const unsubscribeSnapshot = onSnapshot(userDocRef, (doc) => {
-                    if (doc.exists()) {
-                        setUserData(doc.data());
-                    } else {
-                        router.push('/login');
+                const unsubscribeSnapshot = onValue(userRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        setUserData(snapshot.val());
                     }
                 }, (error) => {
                     console.error("Error fetching user data:", error);
-                    router.push('/login');
                 });
 
                 return () => unsubscribeSnapshot();
