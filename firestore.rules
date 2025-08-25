@@ -1,4 +1,3 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -25,9 +24,10 @@ service cloud.firestore {
     }
     
     match /admins/{adminId} {
-      // Only the admin themselves can read their own admin status. No one can write.
+      // An admin can read their own document to verify their role.
       allow read: if request.auth != null && request.auth.uid == adminId;
-      allow write: if false; // Admins cannot be created/modified from the client-side.
+      // No one can write to the admins collection from the client-side for security.
+      allow write: if false;
     }
   }
 }

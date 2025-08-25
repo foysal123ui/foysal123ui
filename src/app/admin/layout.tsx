@@ -23,10 +23,23 @@ export default function AdminLayout({
     
     const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
       if (user && sessionToken === user.uid) {
-        // User is authenticated and the session token matches.
-        // Bypassing Firestore check to avoid permission errors.
-        // Assuming that if they can log in via the admin portal, they are an admin.
-        setIsVerified(true);
+        // User is authenticated, now check if they are an admin in Firestore.
+        try {
+          const adminDocRef = doc(db, "admins", user.uid);
+          const adminDoc = await getDoc(adminDocRef);
+          if (adminDoc.exists() && adminDoc.data().role === 'admin') {
+            setIsVerified(true);
+          } else {
+            // User is not an admin, log them out.
+            localStorage.removeItem('admin_auth_token');
+            router.replace('/ai-admin-system');
+          }
+        } catch (error) {
+           // Error fetching admin doc, likely due to rules. Log out.
+           console.error("Admin verification error:", error);
+           localStorage.removeItem('admin_auth_token');
+           router.replace('/ai-admin-system');
+        }
       } else {
         // Not logged in or token mismatch, redirect to admin login
         localStorage.removeItem('admin_auth_token');
@@ -51,7 +64,7 @@ export default function AdminLayout({
     // This part will be shown briefly if not verified before redirect
     return (
       <div className="flex min-h-dvh w-full items-center justify-center bg-background">
-        <p className="text-muted-foreground">Redirecting to login...</p>
+        <p className="text-muted-foreground">Access Denied. Redirecting...</p>
       </div>
     );
   }
