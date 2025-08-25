@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 import { KeyRound, ShieldCheck } from "lucide-react"
 import { auth, db } from "@/lib/firebase"
-import { signInWithEmailAndPassword, setPersistence, browserSessionPersistence } from "firebase/auth"
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserSessionPersistence, User } from "firebase/auth"
 import { ref, get, set } from "firebase/database"
 
 export default function AdminLoginPage() {
@@ -20,30 +20,46 @@ export default function AdminLoginPage() {
   const router = useRouter()
   const { toast } = useToast()
 
+  const handleLoginOrRegister = async () => {
+    await setPersistence(auth, browserSessionPersistence);
+    try {
+      // First, try to sign in
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      return userCredential.user;
+    } catch (error: any) {
+      // If user not found, create a new user
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found') {
+        toast({
+          title: "Admin User Not Found",
+          description: "Creating a new admin account...",
+        });
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        return userCredential.user;
+      } else {
+        // For other errors (like wrong password), throw them
+        throw error;
+      }
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
 
     try {
-      // Set session persistence
-      await setPersistence(auth, browserSessionPersistence);
-      
-      // Sign in the admin user with Firebase Auth
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
+      // Step 1: Login or Register the user in Firebase Auth
+      const user = await handleLoginOrRegister();
 
-      // After successful authentication, check if an admin entry exists.
-      // If not, create one. This is crucial for the first-ever admin login.
+      // Step 2: Check and set the admin role in Realtime Database
       const adminRef = ref(db, `admins/${user.uid}`);
       const adminSnapshot = await get(adminRef);
 
       if (!adminSnapshot.exists()) {
-          // The security rules MUST allow a user to write to their own admin node.
-          await set(adminRef, { email: user.email, role: 'admin', createdAt: new Date().toISOString() });
-          toast({
-            title: "Admin Account Initialized",
-            description: "Your admin role has been created in the database.",
-          });
+        await set(adminRef, { email: user.email, role: 'admin', createdAt: new Date().toISOString() });
+        toast({
+          title: "Admin Account Initialized",
+          description: "Your admin role has been created in the database.",
+        });
       }
       
       toast({
@@ -51,13 +67,13 @@ export default function AdminLoginPage() {
         description: "Admin login successful. Redirecting...",
       })
 
-      // Redirect only after all async operations are complete.
+      // Step 3: Redirect to the dashboard
       router.push("/admin/dashboard")
 
     } catch (error: any) {
        toast({
         title: "Authentication Failed",
-        description: "Could not sign in. Please check credentials and ensure the admin user exists in Firebase Authentication.",
+        description: error.message || "An unexpected error occurred. Please check credentials or network.",
         variant: "destructive",
       })
       console.error("Admin Login Error: ", error);
