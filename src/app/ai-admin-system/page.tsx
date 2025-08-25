@@ -38,22 +38,20 @@ export default function AdminLoginPage() {
       const adminSnapshot = await get(adminRef);
 
       if (!adminSnapshot.exists()) {
-          // The security rules should allow a user to write to their own admin node.
-          await set(adminRef, { email: user.email, role: 'admin' });
+          // The security rules MUST allow a user to write to their own admin node.
+          await set(adminRef, { email: user.email, role: 'admin', createdAt: new Date().toISOString() });
           toast({
             title: "Admin Account Initialized",
-            description: "Your admin entry has been created in the database.",
+            description: "Your admin role has been created in the database.",
           });
       }
-      
-      // Set a session token in localStorage to speed up verification in AdminLayout
-      localStorage.setItem('admin_auth_token', user.uid);
       
       toast({
         title: "Success",
         description: "Admin login successful. Redirecting...",
       })
 
+      // Redirect only after all async operations are complete.
       router.push("/admin/dashboard")
 
     } catch (error: any) {

@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { onAuthStateChanged, User, signOut } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { ref, get } from 'firebase/database';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -28,23 +28,19 @@ export default function AdminLayout({
           
           if (adminSnapshot.exists() && adminSnapshot.val().role === 'admin') {
             setIsVerified(true);
-            localStorage.setItem('admin_auth_token', user.uid);
           } else {
             // User is not an admin, log them out.
-            await auth.signOut();
-            localStorage.removeItem('admin_auth_token');
+            await signOut(auth);
             router.replace('/ai-admin-system');
           }
         } catch (error) {
            // Error fetching admin doc. Log out.
            console.error("Admin verification error:", error);
-           await auth.signOut();
-           localStorage.removeItem('admin_auth_token');
+           await signOut(auth);
            router.replace('/ai-admin-system');
         }
       } else {
         // Not logged in, redirect to admin login
-        localStorage.removeItem('admin_auth_token');
         router.replace('/ai-admin-system');
       }
       setLoading(false);
@@ -56,14 +52,22 @@ export default function AdminLayout({
 
   if (loading) {
     return (
-      <div className="flex min-h-dvh w-full items-center justify-center bg-background">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      </div>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="light"
+        enableSystem
+        disableTransitionOnChange
+      >
+        <div className="flex min-h-dvh w-full items-center justify-center bg-background">
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        </div>
+      </ThemeProvider>
     );
   }
 
   if (!isVerified) {
-    // This part will be shown briefly if not verified before redirect
+    // This state will be briefly visible before the redirect happens if not verified.
+    // Or if the check completes and the user is not an admin.
     return null;
   }
 
