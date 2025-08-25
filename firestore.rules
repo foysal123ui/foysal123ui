@@ -1,17 +1,20 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
+      // Check if the user is authenticated and has an 'admin' role in the 'admins' collection.
       return request.auth != null && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
     }
 
     match /users/{userId} {
-      // Admins can list all users and read/write any individual user document.
-      allow list, read, write: if isAdmin();
+      // Admins can list and read all user documents.
+      allow list, read: if isAdmin();
       
-      // A regular authenticated user can only read/write their own document.
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      // An authenticated user can only read/write their OWN document.
+      // An admin can also write to any user document.
+      allow write: if (request.auth != null && request.auth.uid == userId) || isAdmin();
     }
 
     match /markets/{marketId} {
@@ -24,7 +27,7 @@ service cloud.firestore {
     match /admins/{adminId} {
       // Only the admin themselves can read their own admin status. No one can write.
       allow read: if request.auth != null && request.auth.uid == adminId;
-      allow write: if false;
+      allow write: if false; // Admins cannot be created/modified from the client-side.
     }
   }
 }
