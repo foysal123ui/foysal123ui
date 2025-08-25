@@ -19,29 +19,32 @@ export default function AdminLayout({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const sessionToken = localStorage.getItem('admin_auth_token');
-    
     const unsubscribe = onAuthStateChanged(auth, async (user: User | null) => {
-      if (user && sessionToken === user.uid) {
+      if (user) {
         // User is authenticated, now check if they are an admin in Firestore.
         try {
           const adminDocRef = doc(db, "admins", user.uid);
           const adminDoc = await getDoc(adminDocRef);
+          
           if (adminDoc.exists() && adminDoc.data().role === 'admin') {
             setIsVerified(true);
+            // Set a session token to avoid repeated Firestore reads on navigation
+            localStorage.setItem('admin_auth_token', user.uid);
           } else {
             // User is not an admin, log them out.
+            await auth.signOut();
             localStorage.removeItem('admin_auth_token');
-            router.replace('/ai-admin-system');
+router.replace('/ai-admin-system');
           }
         } catch (error) {
            // Error fetching admin doc, likely due to rules. Log out.
            console.error("Admin verification error:", error);
+           await auth.signOut();
            localStorage.removeItem('admin_auth_token');
            router.replace('/ai-admin-system');
         }
       } else {
-        // Not logged in or token mismatch, redirect to admin login
+        // Not logged in, redirect to admin login
         localStorage.removeItem('admin_auth_token');
         router.replace('/ai-admin-system');
       }
@@ -62,11 +65,7 @@ export default function AdminLayout({
 
   if (!isVerified) {
     // This part will be shown briefly if not verified before redirect
-    return (
-      <div className="flex min-h-dvh w-full items-center justify-center bg-background">
-        <p className="text-muted-foreground">Access Denied. Redirecting...</p>
-      </div>
-    );
+    return null;
   }
 
   return (

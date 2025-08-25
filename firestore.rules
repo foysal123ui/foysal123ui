@@ -4,31 +4,39 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Helper function to check if the user is an admin
+    // Helper function to check if the requesting user is an admin.
     function isAdmin() {
-      return request.auth != null && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
+      // An admin's UID must exist in the 'admins' collection with role 'admin'.
+      return exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
     }
 
+    // Rules for the 'users' collection
     match /users/{userId} {
-      // Admins can perform any action on the users collection
-      allow list, read, write: if isAdmin();
+      // Admins can perform any read (get, list) or write (create, update, delete) operation.
+      allow read, write: if isAdmin();
       
-      // Regular users can only read and write their own data. They cannot list other users.
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      // A regular authenticated user can only read and update their own document.
+      // They cannot create new documents here directly (creation is handled at registration).
+      // They cannot delete their own account from the client.
+      allow read, update: if request.auth.uid == userId;
     }
 
+    // Rules for the 'markets' collection
     match /markets/{marketId} {
       // Any authenticated user can view the list of markets.
       allow list, read: if request.auth != null;
-      
       // Only admins can create, update, or delete markets.
       allow write: if isAdmin();
     }
     
+    // Rules for the 'admins' collection
     match /admins/{adminId} {
-      // An admin can read their own document. No one can write.
-      allow read: if request.auth != null && request.auth.uid == adminId;
-      allow write: if false; // Prevent client-side modification of admin roles
+      // Only an admin can read their own document to verify their role.
+      allow read: if request.auth.uid == adminId && isAdmin();
+      // No one can write to the admins collection from the client-side.
+      // This must be managed from the server or Firebase Console for security.
+      allow write: if false;
     }
   }
 }
