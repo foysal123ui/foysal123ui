@@ -2,18 +2,29 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { ref, onValue, update } from 'firebase/database';
+import { ref, onValue, update, remove } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Loader2, Store, MoreVertical, Edit, Trash2, ArrowUp, ArrowDown, DollarSign, Percent, AreaChart } from 'lucide-react';
+import { Loader2, Store, MoreVertical, Edit, Trash2, ArrowUp, ArrowDown, DollarSign, Percent, AreaChart, AlertTriangle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 
 interface MarketData {
@@ -50,7 +61,8 @@ export default function AllMarketsPage() {
     const [markets, setMarkets] = useState<MarketData[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedMarket, setSelectedMarket] = useState<MarketData | null>(null);
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [editData, setEditData] = useState({ price: '', capital: '', change: '', volume: '' });
     const [isUpdating, setIsUpdating] = useState(false);
     const { toast } = useToast();
@@ -76,7 +88,7 @@ export default function AllMarketsPage() {
         return () => unsubscribe();
     }, []);
 
-    const handleOpenDialog = (market: MarketData) => {
+    const handleOpenEditDialog = (market: MarketData) => {
         setSelectedMarket(market);
         setEditData({
             price: market.price?.toString() || '',
@@ -84,7 +96,7 @@ export default function AllMarketsPage() {
             change: market.change?.toString() || '',
             volume: market.volume?.toString() || '',
         });
-        setIsDialogOpen(true);
+        setIsEditDialogOpen(true);
     };
 
     const handleUpdateMarket = async () => {
@@ -103,7 +115,7 @@ export default function AllMarketsPage() {
                 volume: Number(editData.volume),
             });
             toast({ title: "Success", description: `${selectedMarket.name} has been updated.` });
-            setIsDialogOpen(false);
+            setIsEditDialogOpen(false);
         } catch (error) {
             console.error("Error updating market: ", error);
             toast({ title: "Error", description: "Failed to update market.", variant: "destructive" });
@@ -112,6 +124,28 @@ export default function AllMarketsPage() {
         }
     };
     
+    const handleOpenDeleteDialog = (market: MarketData) => {
+        setSelectedMarket(market);
+        setIsDeleteDialogOpen(true);
+    };
+
+    const handleDeleteMarket = async () => {
+        if (!selectedMarket) return;
+        
+        setIsUpdating(true);
+        const marketRef = ref(db, `markets/${selectedMarket.id}`);
+        try {
+            await remove(marketRef);
+            toast({ title: "Success", description: `Market "${selectedMarket.name}" has been deleted.` });
+            setIsDeleteDialogOpen(false);
+        } catch (error) {
+             console.error("Error deleting market: ", error);
+            toast({ title: "Error", description: "Failed to delete market.", variant: "destructive" });
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+
     const formatDate = (dateString: string) => {
         if (!dateString) return 'N/A';
         return new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
@@ -168,8 +202,8 @@ export default function AllMarketsPage() {
                                                         <Button variant="ghost" size="icon" className="h-8 w-8"><MoreVertical className="h-4 w-4" /><span className="sr-only">Open menu</span></Button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem className="cursor-pointer flex items-center gap-2" onClick={() => handleOpenDialog(market)}><Edit className="w-4 h-4" /> Edit</DropdownMenuItem>
-                                                        <DropdownMenuItem className="cursor-pointer text-red-500 focus:text-red-500 flex items-center gap-2"><Trash2 className="w-4 h-4" /> Delete</DropdownMenuItem>
+                                                        <DropdownMenuItem className="cursor-pointer flex items-center gap-2" onClick={() => handleOpenEditDialog(market)}><Edit className="w-4 h-4" /> Edit</DropdownMenuItem>
+                                                        <DropdownMenuItem className="cursor-pointer text-red-500 focus:text-red-500 flex items-center gap-2" onClick={() => handleOpenDeleteDialog(market)}><Trash2 className="w-4 h-4" /> Delete</DropdownMenuItem>
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
                                             </TableCell>
@@ -182,7 +216,8 @@ export default function AllMarketsPage() {
                 </CardContent>
             </Card>
 
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            {/* Edit Dialog */}
+            <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>Edit Market: {selectedMarket?.name}</DialogTitle>
@@ -227,6 +262,27 @@ export default function AllMarketsPage() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            {/* Delete Confirmation Dialog */}
+            <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="flex items-center gap-2"><AlertTriangle className="text-destructive"/>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the <strong>{selectedMarket?.name}</strong> market from the database.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDeleteMarket} className="bg-destructive hover:bg-destructive/90" disabled={isUpdating}>
+                            {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Delete
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </main>
     );
 }
+
+    
