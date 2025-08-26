@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, ChevronDown, CandlestickChart as CandlestickChartIcon, Loader2, Bitcoin, Landmark, Activity, Check, ChevronLeft, ChevronRight, Wallet, DollarSign, TrendingUp, TrendingDown } from 'lucide-react';
 import { ResponsiveContainer, XAxis, YAxis, CartesianGrid, ComposedChart, Bar } from 'recharts';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
-import { ref, onValue, update, push } from 'firebase/database';
+import { ref, onValue, update, push, set } from 'firebase/database';
 import { db, auth } from '@/lib/firebase';
 import Link from 'next/link';
 import { onAuthStateChanged, User } from 'firebase/auth';
@@ -228,7 +228,7 @@ export default function TradePage() {
 
                 const positionRef = ref(db, `positions/${user.uid}`);
                 const newPositionRef = push(positionRef);
-                await update(newPositionRef, {
+                await set(newPositionRef, {
                     marketId: market.id,
                     marketName: market.name,
                     marketType: market.type,
