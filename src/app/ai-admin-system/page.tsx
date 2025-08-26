@@ -20,7 +20,7 @@ export default function AdminLoginPage() {
   const router = useRouter()
   const { toast } = useToast()
 
-  const handleLoginOrRegister = async () => {
+  const handleLoginOrRegister = async (): Promise<User> => {
     await setPersistence(auth, browserSessionPersistence);
     try {
       // First, try to sign in
@@ -55,6 +55,7 @@ export default function AdminLoginPage() {
       const adminSnapshot = await get(adminRef);
 
       if (!adminSnapshot.exists()) {
+        // This write operation is now allowed by the updated database rules
         await set(adminRef, { email: user.email, role: 'admin', createdAt: new Date().toISOString() });
         toast({
           title: "Admin Account Initialized",
@@ -67,7 +68,7 @@ export default function AdminLoginPage() {
         description: "Admin login successful. Redirecting...",
       })
 
-      // Step 3: Redirect to the dashboard
+      // Step 3: Redirect to the dashboard only after all async operations are complete
       router.push("/admin/dashboard")
 
     } catch (error: any) {
