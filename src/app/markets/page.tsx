@@ -4,12 +4,13 @@
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { TrendingUp, Loader2, ArrowUp, ArrowDown } from 'lucide-react';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
 import { ref, onValue } from 'firebase/database';
 import { db } from '@/lib/firebase';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 interface MarketData {
     id: string;
@@ -41,6 +42,83 @@ const formatCompact = (value: number, currency: string) => {
     }).format(value || 0);
 };
 
+function MarketCard({ asset }: { asset: MarketData }) {
+    const isPositiveChange = asset.change >= 0;
+
+    return (
+        <Card className="hover:shadow-lg hover:border-primary/30 transition-all duration-300 cursor-pointer">
+            <CardContent className="p-4 grid grid-cols-3 gap-4 items-center">
+                {/* Asset Info */}
+                <div className="col-span-3 sm:col-span-1 flex flex-col justify-center">
+                    <p className="font-bold text-lg text-foreground">{asset.name}</p>
+                    <Badge variant="secondary" className="font-mono text-xs w-fit mt-1">{asset.type}</Badge>
+                </div>
+
+                {/* Price and Chart */}
+                <div className="col-span-3 sm:col-span-1 flex items-center gap-4">
+                    <div className="h-10 w-16">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <LineChart data={asset.chartData}>
+                                <Line 
+                                    type="monotone" 
+                                    dataKey="v" 
+                                    stroke={isPositiveChange ? "hsl(var(--primary))" : "hsl(var(--destructive))"} 
+                                    strokeWidth={2} 
+                                    dot={false} 
+                                />
+                            </LineChart>
+                        </ResponsiveContainer>
+                    </div>
+                     <div>
+                        <p className="font-semibold text-base text-foreground">{formatCurrency(asset.price, asset.currency, asset.price < 1 ? 4 : 2)}</p>
+                        <div className={cn(
+                            "flex items-center gap-1 text-sm font-medium",
+                            isPositiveChange ? 'text-green-500' : 'text-red-500'
+                        )}>
+                            {isPositiveChange ? <ArrowUp className="w-4 h-4"/> : <ArrowDown className="w-4 h-4"/>}
+                            {asset.change.toFixed(2)}%
+                        </div>
+                    </div>
+                </div>
+
+                {/* Action and Details */}
+                <div className="col-span-3 sm:col-span-1 flex items-center justify-between sm:justify-end gap-4">
+                    <div className="text-right sm:hidden">
+                        <p className="text-xs text-muted-foreground">Volume</p>
+                        <p className="font-medium text-foreground">{formatCompact(asset.volume, asset.currency)}</p>
+                    </div>
+                     <div className="text-right sm:hidden">
+                        <p className="text-xs text-muted-foreground">Market Cap</p>
+                        <p className="font-medium text-foreground">{formatCompact(asset.capital, asset.currency)}</p>
+                    </div>
+                    <Button size="sm">Trade</Button>
+                </div>
+                 {/* Desktop-only details */}
+                <div className="hidden sm:col-span-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:pt-4 sm:border-t sm:mt-4">
+                     <div className="text-left">
+                        <p className="text-sm text-muted-foreground">24h Change</p>
+                        <p className={cn(
+                            "font-medium text-foreground flex items-center gap-1",
+                             isPositiveChange ? 'text-green-500' : 'text-red-500'
+                        )}>
+                             {isPositiveChange ? <ArrowUp className="w-3 h-3"/> : <ArrowDown className="w-3 h-3"/>}
+                             {asset.change.toFixed(2)}%
+                        </p>
+                    </div>
+                    <div className="text-left">
+                        <p className="text-sm text-muted-foreground">24h Volume</p>
+                        <p className="font-medium text-foreground">{formatCompact(asset.volume, asset.currency)}</p>
+                    </div>
+                     <div className="text-left">
+                        <p className="text-sm text-muted-foreground">Market Cap</p>
+                        <p className="font-medium text-foreground">{formatCompact(asset.capital, asset.currency)}</p>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
 export default function MarketsPage() {
   const [marketData, setMarketData] = useState<MarketData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,7 +129,6 @@ export default function MarketsPage() {
         if (snapshot.exists()){
             const markets: MarketData[] = Object.entries(snapshot.val()).map(([id, doc]) => {
                 const data = doc as Omit<MarketData, 'id'>;
-                // Create some random chart data for visual effect
                 const chartData = Array.from({length: 20}, () => ({ v: Math.random() * 100 }));
 
                 return {
@@ -79,7 +156,7 @@ export default function MarketsPage() {
     return () => unsubscribe();
   }, []);
 
-  const renderMarketTable = (data: MarketData[]) => {
+  const renderMarketList = (data: MarketData[]) => {
       if (data.length === 0) {
         return (
             <div className="text-center py-16 text-muted-foreground">
@@ -89,53 +166,10 @@ export default function MarketsPage() {
       }
 
       return (
-        <div className="overflow-x-auto">
-            <Table>
-                <TableHeader>
-                    <TableRow className="border-b-0">
-                        <TableHead className="w-[250px]">Asset</TableHead>
-                        <TableHead>Price</TableHead>
-                        <TableHead>24h Change</TableHead>
-                        <TableHead>24h Volume</TableHead>
-                        <TableHead>Market Cap</TableHead>
-                        <TableHead className="w-[120px]">Last 24h</TableHead>
-                        <TableHead className="text-right">Action</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {data.map((asset) => (
-                        <TableRow key={asset.id} className="hover:bg-muted/50 cursor-pointer">
-                            <TableCell>
-                                <div>
-                                    <p className="font-bold text-base text-foreground">{asset.name}</p>
-                                    <p className="text-muted-foreground text-sm">{asset.type}</p>
-                                </div>
-                            </TableCell>
-                            <TableCell className="font-medium text-foreground">{formatCurrency(asset.price, asset.currency, asset.price < 1 ? 4 : 2)}</TableCell>
-                            <TableCell className={asset.change >= 0 ? 'text-green-500' : 'text-red-500'}>
-                                <div className="flex items-center gap-1 font-medium">
-                                    {asset.change >= 0 ? <ArrowUp className="w-3 h-3"/> : <ArrowDown className="w-3 h-3"/>}
-                                    {asset.change.toFixed(2)}%
-                                </div>
-                            </TableCell>
-                            <TableCell className="text-muted-foreground">{formatCompact(asset.volume, asset.currency)}</TableCell>
-                            <TableCell className="text-muted-foreground">{formatCompact(asset.capital, asset.currency)}</TableCell>
-                            <TableCell>
-                                <div className="h-10 w-full">
-                                    <ResponsiveContainer width="100%" height="100%">
-                                        <LineChart data={asset.chartData}>
-                                            <Line type="monotone" dataKey="v" stroke={asset.change >= 0 ? "#22c55e" : "#ef4444"} strokeWidth={2} dot={false} />
-                                        </LineChart>
-                                    </ResponsiveContainer>
-                                </div>
-                            </TableCell>
-                            <TableCell className="text-right">
-                                <Button size="sm" variant="outline">Trade</Button>
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
+        <div className="space-y-4">
+            {data.map((asset) => (
+                <MarketCard key={asset.id} asset={asset} />
+            ))}
         </div>
       )
   }
@@ -154,39 +188,38 @@ export default function MarketsPage() {
         </div>
         
         <Card className="shadow-sm">
-            <CardContent className="p-0">
+            <CardHeader>
                 <Tabs defaultValue="all" className="w-full">
-                <div className="p-4 border-b">
-                    <TabsList className="bg-muted p-1 h-auto rounded-lg">
+                    <TabsList className="bg-muted p-1 h-auto rounded-lg grid grid-cols-2 sm:grid-cols-4">
                         <TabsTrigger value="all">All</TabsTrigger>
                         <TabsTrigger value="digital_crex">Digital Crex</TabsTrigger>
                         <TabsTrigger value="essensial">Essensial</TabsTrigger>
                         <TabsTrigger value="digital_stock">Digital Stock</TabsTrigger>
                     </TabsList>
-                </div>
-                
-                 {loading ? (
-                    <div className="flex justify-center items-center h-96">
-                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    </div>
-                ) : (
-                    <>
-                        <TabsContent value="all">
-                            {renderMarketTable(marketData)}
-                        </TabsContent>
-                        <TabsContent value="digital_crex">
-                            {renderMarketTable(marketData.filter(m => m.type === 'Digital Crex'))}
-                        </TabsContent>
-                         <TabsContent value="essensial">
-                            {renderMarketTable(marketData.filter(m => m.type === 'Essensial'))}
-                        </TabsContent>
-                         <TabsContent value="digital_stock">
-                            {renderMarketTable(marketData.filter(m => m.type === 'Digital Stock'))}
-                        </TabsContent>
-                    </>
-                )}
+                    <CardContent className="p-0 mt-6">
+                        {loading ? (
+                            <div className="flex justify-center items-center h-96">
+                                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                            </div>
+                        ) : (
+                            <>
+                                <TabsContent value="all">
+                                    {renderMarketList(marketData)}
+                                </TabsContent>
+                                <TabsContent value="digital_crex">
+                                    {renderMarketList(marketData.filter(m => m.type === 'Digital Crex'))}
+                                </TabsContent>
+                                 <TabsContent value="essensial">
+                                    {renderMarketList(marketData.filter(m => m.type === 'Essensial'))}
+                                 </TabsContent>
+                                 <TabsContent value="digital_stock">
+                                    {renderMarketList(marketData.filter(m => m.type === 'Digital Stock'))}
+                                 </TabsContent>
+                            </>
+                        )}
+                    </CardContent>
                 </Tabs>
-            </CardContent>
+            </CardHeader>
         </Card>
       </div>
     </div>
