@@ -13,7 +13,7 @@ import { Logo } from '@/components/logo';
 import { Bell, Home, Settings, UserCircle, LogOut, Wallet, TrendingUp, Menu, MessageSquare, PlusCircle, Globe, X, BarChart, CheckCircle, Trophy, DollarSign, LayoutDashboard, Briefcase } from 'lucide-react';
 import Link from 'next/link';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { ref, onValue } from 'firebase/database';
+import { ref, onValue, query, limitToFirst, get } from 'firebase/database';
 import { Separator } from "@/components/ui/separator"
 import { Badge } from '@/components/ui/badge';
 import { usePathname } from 'next/navigation';
@@ -202,10 +202,24 @@ function Header() {
 
 function BottomNav() {
     const pathname = usePathname();
+    const [firstMarketId, setFirstMarketId] = useState<string | null>(null);
+
+    useEffect(() => {
+        const marketsRef = query(ref(db, 'markets'), limitToFirst(1));
+        const fetchFirstMarket = async () => {
+            const snapshot = await get(marketsRef);
+            if (snapshot.exists()) {
+                const firstMarketKey = Object.keys(snapshot.val())[0];
+                setFirstMarketId(firstMarketKey);
+            }
+        };
+        fetchFirstMarket();
+    }, []);
+
     const navItems = [
         { href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard className="w-5 h-5" /> },
         { href: "/markets", label: "Markets", icon: <TrendingUp className="w-5 h-5" /> },
-        { href: "/trade", label: "Trade", icon: <PlusCircle className="w-6 h-6" /> },
+        { href: firstMarketId ? `/trade/${firstMarketId}` : "/markets", label: "Trade", icon: <PlusCircle className="w-6 h-6" /> },
         { href: "/performance", label: "Portfolio", icon: <Briefcase className="w-5 h-5" /> },
         { href: "/profile", label: "Profile", icon: <UserCircle className="w-5 h-5" /> }
     ];
