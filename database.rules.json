@@ -23,9 +23,11 @@
       "$uid": {
         // A user can only read their own transactions.
         ".read": "auth != null && auth.uid === $uid",
-        // Only an admin can write transactions for a user. Transactions are immutable.
+        // An admin can write transactions for any user. Transactions are immutable once created.
         ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
-        ".validate": "newData.hasChildren(['amount', 'type', 'status', 'description', 'timestamp'])"
+        "$transactionId": {
+          ".validate": "newData.hasChildren(['amount', 'type', 'status', 'description', 'timestamp'])"
+        }
       }
     }
   }
