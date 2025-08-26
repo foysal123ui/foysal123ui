@@ -16,6 +16,7 @@ interface MarketData {
     name: string;
     type: 'Digital Crex' | 'Essensial' | 'Digital Stock';
     price: number;
+    currency: string;
 }
 
 // Demo data for the candlestick chart
@@ -35,7 +36,7 @@ const CustomCandle = (props: any) => {
   
   const [open, high, low, close] = payload.price;
   const isBullish = close >= open;
-  const color = isBullish ? '#2ecc71' : '#e74c3c';
+  const color = isBullish ? 'hsl(var(--primary))' : 'hsl(var(--destructive))';
 
   const yAxisDomain = [1.052, 1.060];
   const yRange = yAxisDomain[1] - yAxisDomain[0];
@@ -52,18 +53,28 @@ const CustomCandle = (props: any) => {
   );
 };
 
-const MarketTypeIcon = ({ type }: { type: MarketData['type'] }) => {
+const MarketTypeIcon = ({ type, className = "w-6 h-6" }: { type: MarketData['type'], className?: string }) => {
     switch (type) {
         case 'Digital Crex':
-            return <Bitcoin className="w-6 h-6 text-orange-400" />;
+            return <Bitcoin className={`${className} text-orange-400`} />;
         case 'Essensial':
-            return <Landmark className="w-6 h-6 text-blue-500" />;
+            return <Landmark className={`${className} text-blue-500`} />;
         case 'Digital Stock':
-            return <Activity className="w-6 h-6 text-green-500" />;
+            return <Activity className={`${className} text-green-500`} />;
         default:
             return null;
     }
 };
+
+const formatCurrency = (value: number, currency: string, decimals: number = 2) => {
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: currency,
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+    }).format(value || 0);
+};
+
 
 export default function TradePage() {
     const router = useRouter();
@@ -76,12 +87,17 @@ export default function TradePage() {
 
     useEffect(() => {
         if (!marketId) return;
+        setLoading(true);
         const marketRef = ref(db, `markets/${marketId}`);
         const unsubscribe = onValue(marketRef, (snapshot) => {
             if (snapshot.exists()) {
                 setMarket({ id: snapshot.key, ...snapshot.val() });
             } else {
                 console.error("Market not found");
+                 // Optionally redirect to a default market or a 404 page
+                if (allMarkets.length > 0) {
+                    router.push(`/trade/${allMarkets[0].id}`);
+                }
             }
             setLoading(false);
         }, (error) => {
@@ -104,7 +120,7 @@ export default function TradePage() {
             unsubscribe();
             unsubscribeAll();
         }
-    }, [marketId]);
+    }, [marketId, router]);
 
     if (loading) {
         return (
@@ -116,8 +132,10 @@ export default function TradePage() {
     
     if (!market) {
         return (
-            <div className="flex items-center justify-center h-screen bg-background text-foreground">
-                <p>Market not found.</p>
+            <div className="flex flex-col gap-4 items-center justify-center h-screen bg-background text-foreground">
+                <p className="text-xl font-semibold">Market not found.</p>
+                <p className="text-muted-foreground">The market you are looking for does not exist or has been removed.</p>
+                <Button onClick={() => router.push('/markets')}>Explore Other Markets</Button>
             </div>
         );
     }
@@ -127,7 +145,7 @@ export default function TradePage() {
             {/* Header */}
             <header className="flex items-center justify-between p-4 border-b">
                 <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                    <Button variant="ghost" size="icon" onClick={() => router.push('/markets')}>
                         <ArrowLeft className="h-5 w-5" />
                     </Button>
                     <div className="flex items-center gap-2">
@@ -140,15 +158,21 @@ export default function TradePage() {
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline">Change Market</Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-56" align="end">
+                    <DropdownMenuContent className="w-64" align="end">
                         <DropdownMenuLabel>Select a Market</DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
                            {allMarkets.map((m) => (
                                <Link href={`/trade/${m.id}`} key={m.id}>
-                                   <DropdownMenuItem className="flex justify-between cursor-pointer">
-                                       {m.name}
-                                       {m.id === marketId && <Check className="w-4 h-4" />}
+                                   <DropdownMenuItem className="flex justify-between items-center cursor-pointer p-2">
+                                       <div className="flex items-center gap-2">
+                                           <MarketTypeIcon type={m.type} className="w-5 h-5" />
+                                           <span className="font-medium">{m.name}</span>
+                                       </div>
+                                       <div className="flex items-center gap-2">
+                                          <span className="text-muted-foreground font-mono text-sm">{formatCurrency(m.price, m.currency, m.price < 1 ? 4 : 2)}</span>
+                                          {m.id === marketId && <Check className="w-4 h-4 text-primary" />}
+                                       </div>
                                    </DropdownMenuItem>
                                </Link>
                            ))}
@@ -214,3 +238,5 @@ export default function TradePage() {
         </div>
     );
 }
+
+    
