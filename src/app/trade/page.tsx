@@ -108,13 +108,11 @@ export default function TradePage() {
 
             {/* Footer with Buy/Sell buttons */}
             <footer className="grid grid-cols-2 gap-4 p-4 border-t">
-                <Button className="h-14 bg-red-600 hover:bg-red-700 text-white rounded-lg flex flex-col">
-                    <span className="text-xs">SELL</span>
-                    <span className="text-lg font-bold">1.05335</span>
+                <Button className="h-14 bg-red-600 hover:bg-red-700 text-white rounded-lg text-lg font-bold">
+                    SELL
                 </Button>
-                <Button className="h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex flex-col">
-                    <span className="text-xs">BUY</span>
-                    <span className="text-lg font-bold">1.05345</span>
+                <Button className="h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-lg font-bold">
+                    BUY
                 </Button>
             </footer>
         </div>
