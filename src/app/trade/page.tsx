@@ -5,20 +5,44 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ChevronDown, CandlestickChart as CandlestickChartIcon } from 'lucide-react';
-import { ResponsiveContainer, XAxis, YAxis, CartesianGrid, ComposedChart, Bar, Candlestick } from 'recharts';
+import { ResponsiveContainer, XAxis, YAxis, CartesianGrid, ComposedChart, Bar } from 'recharts';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 // Demo data for the candlestick chart
 const data = [
-    { time: '06:00', price: [1.056, 1.058, 1.055, 1.057] },
+    { time: '06:00', price: [1.056, 1.058, 1.055, 1.057] }, // [open, high, low, close]
     { time: '07:00', price: [1.057, 1.059, 1.056, 1.058] },
-    { time: '08:00', price: [1.058, 1.058, 1.054, 1.055] },
+    { time: '08:00', price: [1.058, 1.055, 1.054, 1.055] },
     { time: '09:00', price: [1.055, 1.057, 1.054, 1.056] },
     { time: '10:00', price: [1.056, 1.059, 1.055, 1.058] },
-    { time: '11:00', price: [1.058, 1.058, 1.053, 1.054] },
-    { time: '12:00', price: [1.054, 1.055, 1.052, 1.053] },
+    { time: '11:00', price: [1.058, 1.054, 1.053, 1.054] },
+    { time: '12:00', price: [1.054, 1.053, 1.052, 1.053] },
 ];
+
+// Custom shape for Candlestick to control colors
+const CustomCandle = (props: any) => {
+  const { x, y, width, height, payload } = props;
+  const [open, high, low, close] = payload.price;
+  const isBullish = close >= open;
+  const color = isBullish ? '#2ecc71' : '#e74c3c';
+
+  const yAxisDomain = [1.052, 1.060]; // This should be dynamic based on data
+  const yRange = yAxisDomain[1] - yAxisDomain[0];
+  
+  const getY = (price:number) => y + height * (yAxisDomain[1] - price) / yRange;
+
+  const bodyHeight = Math.abs(getY(open) - getY(close));
+
+  return (
+    <g>
+      <line x1={x + width / 2} y1={getY(high)} x2={x + width / 2} y2={getY(low)} stroke={color} strokeWidth={1}/>
+      <rect x={x} y={isBullish ? getY(close) : getY(open)} width={width} height={bodyHeight} fill={color} />
+    </g>
+  );
+};
+
 
 export default function TradePage() {
     const router = useRouter();
@@ -31,8 +55,8 @@ export default function TradePage() {
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
                 <div className="flex items-center gap-2 ml-4">
-                     <Image src="https://flagcdn.com/w40/eu.png" width={24} height={24} alt="EU Flag" className="rounded-full" />
-                     <Image src="https://flagcdn.com/w40/us.png" width={24} height={24} alt="US Flag" className="rounded-full" />
+                     <Image src="https://flagcdn.com/w40/eu.png" width={24} height={24} alt="EU Flag" className="rounded-full" data-ai-hint="europe flag"/>
+                     <Image src="https://flagcdn.com/w40/us.png" width={24} height={24} alt="US Flag" className="rounded-full" data-ai-hint="america flag"/>
                     <h1 className="text-xl font-bold">EURUSD</h1>
                 </div>
             </header>
@@ -73,23 +97,10 @@ export default function TradePage() {
                     <ResponsiveContainer width="100%" height="100%">
                          <ComposedChart data={data} margin={{ top: 0, right: 0, left: -40, bottom: 0 }}>
                             <XAxis dataKey="time" tickLine={false} axisLine={false} stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                            <YAxis orientation="right" domain={['dataMin - 0.001', 'dataMax + 0.001']} tickLine={false} axisLine={false} stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(value) => value.toFixed(5)} />
+                            <YAxis orientation="right" domain={['dataMin - 0.001', 'dataMax + 0.001']} tickLine={false} axisLine={false} stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(value) => (typeof value === 'number' ? value.toFixed(5) : '')} />
                             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                            <Candlestick dataKey="price" fill="hsl(var(--primary))" stroke="hsl(var(--primary))" isAnimationActive={false} />
-                             {/* Custom candle colors */}
-                            {data.map((entry, index) => {
-                                const isBullish = entry.price[3] >= entry.price[0];
-                                return (
-                                <Bar
-                                    key={`bar-${index}`}
-                                    dataKey="price"
-                                    fill={isBullish ? '#2ecc71' : '#e74c3c'} // green for bullish, red for bearish
-                                    shape={<rect />} // Use a simple rect shape, styling is done by fill
-                                    barSize={10}
-                                    data={[{ ...entry, fill: isBullish ? '#2ecc71' : '#e74c3c' }]} // Pass color in data
-                                />
-                                );
-                            })}
+                            <Bar dataKey="price" shape={<CustomCandle />} isAnimationActive={false}>
+                            </Bar>
                         </ComposedChart>
                     </ResponsiveContainer>
                 </div>
@@ -110,16 +121,3 @@ export default function TradePage() {
     );
 }
 
-// Custom shape for Candlestick to control colors
-const CustomCandle = (props: any) => {
-  const { x, y, width, height, low, high, open, close } = props;
-  const isBullish = close >= open;
-  const color = isBullish ? '#2ecc71' : '#e74c3c';
-
-  return (
-    <g>
-      <line x1={x + width / 2} y1={low} x2={x + width / 2} y2={high} stroke={color} />
-      <rect x={x} y={isBullish ? close : open} width={width} height={Math.abs(open - close)} fill={color} />
-    </g>
-  );
-};
