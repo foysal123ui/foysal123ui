@@ -14,29 +14,31 @@ import { db } from '@/lib/firebase';
 interface MarketData {
     id: string;
     name: string;
-    icon: string;
-    capital: number;
     type: 'Crypto' | 'Forex' | 'Stock';
+    currency: string;
     price: number;
     change: number;
     volume: number;
-    chartData: {v: number}[];
+    capital: number;
+    chartData?: {v: number}[];
 }
 
-const formatCurrency = (value: number, decimals: number = 2) => {
+const formatCurrency = (value: number, currency: string, decimals: number = 2) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'USD',
+      currency: currency,
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
-    }).format(value);
+    }).format(value || 0);
 };
 
-const formatCompact = (value: number) => {
+const formatCompact = (value: number, currency: string) => {
     return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: currency,
         notation: 'compact',
         compactDisplay: 'short',
-    }).format(value);
+    }).format(value || 0);
 };
 
 export default function MarketsPage() {
@@ -49,23 +51,18 @@ export default function MarketsPage() {
         if (snapshot.exists()){
             const markets: MarketData[] = Object.entries(snapshot.val()).map(([id, doc]) => {
                 const data = doc as Omit<MarketData, 'id'>;
-                const capital = data.capital || 0;
-                
-                // Create some random chart data and financial metrics for visual effect
+                // Create some random chart data for visual effect
                 const chartData = Array.from({length: 20}, () => ({ v: Math.random() * 100 }));
-                const change = (Math.random() - 0.5) * 10; // Random change between -5% and +5%
-                const price = capital / 10000 * (1 + (Math.random() - 0.5) * 0.2); // Price derived from capital with some randomness
-                const volume = capital * (Math.random() * 0.1 + 0.95);
 
                 return {
                     id: id,
                     name: data.name,
-                    icon: data.icon,
-                    capital: capital,
                     type: data.type,
-                    price,
-                    change,
-                    volume,
+                    currency: data.currency || 'USD',
+                    price: data.price || 0,
+                    change: data.change || 0,
+                    volume: data.volume || 0,
+                    capital: data.capital || 0,
                     chartData,
                 } as MarketData
             });
@@ -114,15 +111,15 @@ export default function MarketsPage() {
                                     <p className="text-muted-foreground text-sm">{asset.type}</p>
                                 </div>
                             </TableCell>
-                            <TableCell className="font-medium text-foreground">{formatCurrency(asset.price, asset.price < 1 ? 4 : 2)}</TableCell>
+                            <TableCell className="font-medium text-foreground">{formatCurrency(asset.price, asset.currency, asset.price < 1 ? 4 : 2)}</TableCell>
                             <TableCell className={asset.change >= 0 ? 'text-green-500' : 'text-red-500'}>
                                 <div className="flex items-center gap-1 font-medium">
                                     {asset.change >= 0 ? <ArrowUp className="w-3 h-3"/> : <ArrowDown className="w-3 h-3"/>}
                                     {asset.change.toFixed(2)}%
                                 </div>
                             </TableCell>
-                            <TableCell className="text-muted-foreground">{formatCurrency(asset.volume, 0)}</TableCell>
-                            <TableCell className="text-muted-foreground">{formatCompact(asset.capital)}</TableCell>
+                            <TableCell className="text-muted-foreground">{formatCompact(asset.volume, asset.currency)}</TableCell>
+                            <TableCell className="text-muted-foreground">{formatCompact(asset.capital, asset.currency)}</TableCell>
                             <TableCell>
                                 <div className="h-10 w-full">
                                     <ResponsiveContainer width="100%" height="100%">
