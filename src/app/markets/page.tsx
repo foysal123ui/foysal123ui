@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Star, TrendingUp, Loader2, ArrowUp, ArrowDown, Bitcoin, Landmark, Activity, Store } from 'lucide-react';
+import { Star, TrendingUp, Loader2, ArrowUp, ArrowDown } from 'lucide-react';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
 import { ref, onValue } from 'firebase/database';
 import { db } from '@/lib/firebase';
@@ -37,15 +37,6 @@ const formatCompact = (value: number) => {
         notation: 'compact',
         compactDisplay: 'short',
     }).format(value);
-};
-
-const MarketIcon = ({ type }: { type: MarketData['type'] }) => {
-    switch(type) {
-        case 'Crypto': return <Bitcoin className="w-8 h-8 text-orange-400" />;
-        case 'Forex': return <Landmark className="w-8 h-8 text-blue-500" />;
-        case 'Stock': return <Activity className="w-8 h-8 text-green-500" />;
-        default: return <Store className="w-8 h-8 text-muted-foreground" />;
-    }
 };
 
 export default function MarketsPage() {
@@ -118,14 +109,9 @@ export default function MarketsPage() {
                     {data.map((asset) => (
                         <TableRow key={asset.id} className="hover:bg-muted/50 cursor-pointer">
                             <TableCell>
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-muted">
-                                      <MarketIcon type={asset.type} />
-                                    </div>
-                                    <div>
-                                        <p className="font-bold text-base text-foreground">{asset.name}</p>
-                                        <p className="text-muted-foreground text-sm">{asset.type}</p>
-                                    </div>
+                                <div>
+                                    <p className="font-bold text-base text-foreground">{asset.name}</p>
+                                    <p className="text-muted-foreground text-sm">{asset.type}</p>
                                 </div>
                             </TableCell>
                             <TableCell className="font-medium text-foreground">{formatCurrency(asset.price, asset.price < 1 ? 4 : 2)}</TableCell>

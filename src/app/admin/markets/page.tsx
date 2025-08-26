@@ -60,16 +60,6 @@ export default function AllMarketsPage() {
         });
     }
 
-    const getIcon = (type: MarketData['type']) => {
-        switch(type) {
-            case 'Crypto': return <Bitcoin className="w-5 h-5 text-orange-400" />;
-            case 'Forex': return <Landmark className="w-5 h-5 text-blue-500" />;
-            case 'Stock': return <Activity className="w-5 h-5 text-green-500" />;
-            default: return <Store className="w-5 h-5 text-muted-foreground" />;
-        }
-    }
-
-
     return (
         <main className="flex-1 p-6 md:p-8">
             <Card>
@@ -105,10 +95,7 @@ export default function AllMarketsPage() {
                                     {markets.map((market) => (
                                         <TableRow key={market.id}>
                                             <TableCell className="font-medium">
-                                                <div className="flex items-center gap-3">
-                                                    {getIcon(market.type)}
-                                                    <span>{market.name}</span>
-                                                </div>
+                                                {market.name}
                                             </TableCell>
                                             <TableCell>
                                                 <Badge variant="secondary">{market.type}</Badge>
