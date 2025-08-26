@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { TrendingUp, Loader2, ArrowUp, ArrowDown } from 'lucide-react';
+import { TrendingUp, Loader2, ArrowUp, ArrowDown, Bitcoin, Landmark, Activity, AreaChart, Percent, DollarSign } from 'lucide-react';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
 import { ref, onValue } from 'firebase/database';
 import { db } from '@/lib/firebase';
@@ -42,76 +42,81 @@ const formatCompact = (value: number, currency: string) => {
     }).format(value || 0);
 };
 
+const MarketTypeIcon = ({ type }: { type: MarketData['type'] }) => {
+    switch (type) {
+        case 'Digital Crex':
+            return <Bitcoin className="w-5 h-5 text-orange-400" />;
+        case 'Essensial':
+            return <Landmark className="w-5 h-5 text-blue-500" />;
+        case 'Digital Stock':
+            return <Activity className="w-5 h-5 text-green-500" />;
+        default:
+            return null;
+    }
+};
+
+
 function MarketCard({ asset }: { asset: MarketData }) {
     const isPositiveChange = asset.change >= 0;
 
     return (
-        <Card className="hover:shadow-lg hover:border-primary/30 transition-all duration-300 cursor-pointer">
-            <CardContent className="p-4 grid grid-cols-3 gap-4 items-center">
-                {/* Asset Info */}
-                <div className="col-span-3 sm:col-span-1 flex flex-col justify-center">
-                    <p className="font-bold text-lg text-foreground">{asset.name}</p>
-                    <Badge variant="secondary" className="font-mono text-xs w-fit mt-1">{asset.type}</Badge>
-                </div>
-
-                {/* Price and Chart */}
-                <div className="col-span-3 sm:col-span-1 flex items-center gap-4">
-                    <div className="h-10 w-16">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <LineChart data={asset.chartData}>
-                                <Line 
-                                    type="monotone" 
-                                    dataKey="v" 
-                                    stroke={isPositiveChange ? "hsl(var(--primary))" : "hsl(var(--destructive))"} 
-                                    strokeWidth={2} 
-                                    dot={false} 
-                                />
-                            </LineChart>
-                        </ResponsiveContainer>
-                    </div>
-                     <div>
-                        <p className="font-semibold text-base text-foreground">{formatCurrency(asset.price, asset.currency, asset.price < 1 ? 4 : 2)}</p>
-                        <div className={cn(
-                            "flex items-center gap-1 text-sm font-medium",
-                            isPositiveChange ? 'text-green-500' : 'text-red-500'
-                        )}>
-                            {isPositiveChange ? <ArrowUp className="w-4 h-4"/> : <ArrowDown className="w-4 h-4"/>}
-                            {asset.change.toFixed(2)}%
+        <Card className="hover:shadow-lg hover:border-primary/30 transition-all duration-300">
+            <CardContent className="p-4 flex flex-col gap-4">
+                {/* Header: Name, Icon, Type, Trade Button */}
+                <div className="flex justify-between items-start">
+                    <div className="flex items-center gap-3">
+                        <MarketTypeIcon type={asset.type} />
+                        <div>
+                            <p className="font-bold text-lg text-foreground">{asset.name}</p>
+                            <Badge variant="secondary" className="font-mono text-xs w-fit">{asset.type}</Badge>
                         </div>
-                    </div>
-                </div>
-
-                {/* Action and Details */}
-                <div className="col-span-3 sm:col-span-1 flex items-center justify-between sm:justify-end gap-4">
-                    <div className="text-right sm:hidden">
-                        <p className="text-xs text-muted-foreground">Volume</p>
-                        <p className="font-medium text-foreground">{formatCompact(asset.volume, asset.currency)}</p>
-                    </div>
-                     <div className="text-right sm:hidden">
-                        <p className="text-xs text-muted-foreground">Market Cap</p>
-                        <p className="font-medium text-foreground">{formatCompact(asset.capital, asset.currency)}</p>
                     </div>
                     <Button size="sm">Trade</Button>
                 </div>
-                 {/* Desktop-only details */}
-                <div className="hidden sm:col-span-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:pt-4 sm:border-t sm:mt-4">
-                     <div className="text-left">
-                        <p className="text-sm text-muted-foreground">24h Change</p>
-                        <p className={cn(
-                            "font-medium text-foreground flex items-center gap-1",
-                             isPositiveChange ? 'text-green-500' : 'text-red-500'
-                        )}>
-                             {isPositiveChange ? <ArrowUp className="w-3 h-3"/> : <ArrowDown className="w-3 h-3"/>}
-                             {asset.change.toFixed(2)}%
-                        </p>
+
+                {/* Body: Price, Chart, and All Details */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {/* Price & Chart */}
+                    <div className="md:col-span-1 flex flex-col justify-between">
+                         <div>
+                            <p className="text-sm text-muted-foreground">Price</p>
+                            <p className="font-semibold text-2xl text-foreground">{formatCurrency(asset.price, asset.currency, asset.price < 1 ? 4 : 2)}</p>
+                        </div>
+                        <div className="h-12 w-full mt-2">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <LineChart data={asset.chartData}>
+                                    <Line 
+                                        type="monotone" 
+                                        dataKey="v" 
+                                        stroke={isPositiveChange ? "hsl(var(--primary))" : "hsl(var(--destructive))"} 
+                                        strokeWidth={2} 
+                                        dot={false} 
+                                    />
+                                </LineChart>
+                            </ResponsiveContainer>
+                        </div>
                     </div>
-                    <div className="text-left">
-                        <p className="text-sm text-muted-foreground">24h Volume</p>
-                        <p className="font-medium text-foreground">{formatCompact(asset.volume, asset.currency)}</p>
-                    </div>
-                     <div className="text-left">
-                        <p className="text-sm text-muted-foreground">Market Cap</p>
-                        <p className="font-medium text-foreground">{formatCompact(asset.capital, asset.currency)}</p>
+
+                    {/* Financial Details */}
+                    <div className="md:col-span-2 grid grid-cols-2 gap-4">
+                        <div className="bg-muted/50 p-3 rounded-lg">
+                            <p className="text-sm text-muted-foreground flex items-center gap-1"><Percent className="w-3 h-3" /> 24h Change</p>
+                            <p className={cn(
+                                "font-semibold text-lg flex items-center gap-1",
+                                isPositiveChange ? 'text-green-500' : 'text-red-500'
+                            )}>
+                                {isPositiveChange ? <ArrowUp className="w-4 h-4"/> : <ArrowDown className="w-4 h-4"/>}
+                                {asset.change.toFixed(2)}%
+                            </p>
+                        </div>
+                         <div className="bg-muted/50 p-3 rounded-lg">
+                            <p className="text-sm text-muted-foreground flex items-center gap-1"><AreaChart className="w-3 h-3" /> 24h Volume</p>
+                            <p className="font-semibold text-lg text-foreground">{formatCompact(asset.volume, asset.currency)}</p>
+                        </div>
+                         <div className="bg-muted/50 p-3 rounded-lg col-span-2">
+                            <p className="text-sm text-muted-foreground flex items-center gap-1"><DollarSign className="w-3 h-3" /> Market Cap</p>
+                            <p className="font-semibold text-lg text-foreground">{formatCompact(asset.capital, asset.currency)}</p>
+                        </div>
                     </div>
                 </div>
             </CardContent>
