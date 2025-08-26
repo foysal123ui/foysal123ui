@@ -14,10 +14,10 @@
     },
     "admins": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
+        ".write": "auth != null && auth.uid === $uid",
+        ".read": "auth != null && auth.uid === $uid"
       },
-      ".read": "auth != null && root.child('admins').child(auth.uid).exists()"
+      ".read": false
     }
   }
 }
