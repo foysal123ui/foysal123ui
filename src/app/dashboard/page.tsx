@@ -6,13 +6,22 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { ref, onValue, query, limitToLast } from 'firebase/database';
 import { useRouter } from 'next/navigation';
-import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, UserCircle, Check, History as HistoryIcon, List, ArrowDownToLine, ArrowUpFromLine, BarChart, LayoutDashboard, Briefcase, Newspaper, Sparkles, LifeBuoy, Bot, Flame, Users, Trophy, Landmark } from 'lucide-react';
+import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, UserCircle, Check, History as HistoryIcon, List, ArrowDownToLine, ArrowUpFromLine, BarChart, LayoutDashboard, Briefcase, Newspaper, Sparkles, LifeBuoy, Bot, Flame, Users, Trophy, Landmark, AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 interface MarketData {
     id: string;
@@ -161,11 +170,26 @@ function DesktopQuickNav() {
     )
 }
 
+const noticeContent = {
+    en: {
+        title: "Important Notice",
+        description: "This platform is currently under development. Some features may not work as expected. Thank you for your understanding.",
+        button: "I Understand",
+    },
+    bn: {
+        title: "গুরুত্বপূর্ণ বিজ্ঞপ্তি",
+        description: "এই প্ল্যাটফর্মটি বর্তমানেระหว่าง নির্মাণাধীন। কিছু বৈশিষ্ট্য সঠিকভাবে কাজ নাও করতে পারে। আপনার সহযোগিতার জন্য ধন্যবাদ।",
+        button: "আমি বুঝতে পেরেছি",
+    }
+};
+
 export default function DashboardPage() {
     const [user, setUser] = useState<User | null>(null);
     const [userData, setUserData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [markets, setMarkets] = useState<MarketData[]>([]);
+    const [showNotice, setShowNotice] = useState(false);
+    const [noticeLanguage, setNoticeLanguage] = useState<'en' | 'bn'>('en');
     const router = useRouter();
 
     useEffect(() => {
@@ -177,6 +201,7 @@ export default function DashboardPage() {
                 const unsubSnapshot = onValue(userDocRef, (snapshot) => {
                     if (snapshot.exists()) {
                         setUserData(snapshot.val());
+                        setShowNotice(true); 
                     } else {
                         router.push('/login'); 
                     }
@@ -220,6 +245,29 @@ export default function DashboardPage() {
     
     return (
         <div className="flex flex-col min-h-screen bg-background">
+             <AlertDialog open={showNotice} onOpenChange={setShowNotice}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="flex items-center gap-2">
+                            <AlertTriangle className="text-destructive"/> 
+                            {noticeContent[noticeLanguage].title}
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            {noticeContent[noticeLanguage].description}
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter className="sm:justify-between">
+                        <div className="flex gap-2">
+                             <Button variant={noticeLanguage === 'en' ? 'default' : 'outline'} size="sm" onClick={() => setNoticeLanguage('en')}>English</Button>
+                             <Button variant={noticeLanguage === 'bn' ? 'default' : 'outline'} size="sm" onClick={() => setNoticeLanguage('bn')}>বাংলা</Button>
+                        </div>
+                        <AlertDialogAction onClick={() => setShowNotice(false)}>
+                            {noticeContent[noticeLanguage].button}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+            
             <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 pb-20 md:pb-8">
                 {/* Welcome Message for Desktop */}
                 <div className="hidden md:flex items-center justify-between">
@@ -357,3 +405,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
