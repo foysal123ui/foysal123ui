@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ChevronDown, CandlestickChart as CandlestickChartIcon, Loader2, Bitcoin, Landmark, Activity, Check, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -83,6 +83,32 @@ export default function TradePage() {
     const [chartData, setChartData] = useState<CandleData[]>([]);
     const [loading, setLoading] = useState(true);
     const [yAxisDomain, setYAxisDomain] = useState<[number, number]>([0, 0]);
+    const chartContainerRef = useRef<HTMLDivElement>(null);
+    const [canScrollLeft, setCanScrollLeft] = useState(false);
+    const [canScrollRight, setCanScrollRight] = useState(false);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            if (chartContainerRef.current) {
+                const { scrollLeft, scrollWidth, clientWidth } = chartContainerRef.current;
+                setCanScrollLeft(scrollLeft > 0);
+                setCanScrollRight(scrollLeft < scrollWidth - clientWidth -1);
+            }
+        };
+
+        const container = chartContainerRef.current;
+        if (container) {
+            container.addEventListener('scroll', handleScroll, { passive: true });
+            handleScroll(); // Initial check
+        }
+
+        return () => {
+            if (container) {
+                container.removeEventListener('scroll', handleScroll);
+            }
+        };
+    }, [chartData]); // Re-attach listener if chartData changes
+
 
     useEffect(() => {
         if (!marketId) return;
@@ -135,6 +161,17 @@ export default function TradePage() {
             unsubscribeAll();
         }
     }, [marketId, router, allMarkets.length]);
+
+    const scrollChart = (direction: 'left' | 'right') => {
+        if (chartContainerRef.current) {
+            const scrollAmount = chartContainerRef.current.clientWidth / 2;
+            chartContainerRef.current.scrollBy({ 
+                left: direction === 'left' ? -scrollAmount : scrollAmount, 
+                behavior: 'smooth' 
+            });
+        }
+    };
+
 
     if (loading) {
         return (
@@ -197,17 +234,17 @@ export default function TradePage() {
 
             {/* Chart Controls */}
              <div className="flex items-center justify-between gap-4 p-4 border-b flex-shrink-0">
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" onClick={() => scrollChart('left')} disabled={!canScrollLeft}>
                     <ChevronLeft className="h-5 w-5" />
                 </Button>
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" onClick={() => scrollChart('right')} disabled={!canScrollRight}>
                     <ChevronRight className="h-5 w-5" />
                 </Button>
             </div>
 
             {/* Chart */}
             <main className="flex-1 flex flex-col p-4 overflow-hidden">
-                 <div className="w-full h-full overflow-x-auto">
+                 <div ref={chartContainerRef} className="w-full h-full overflow-x-auto" style={{ scrollBehavior: 'smooth' }}>
                     <div className="h-full" style={{ minWidth: chartData.length * 12 }}>
                     {chartData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
