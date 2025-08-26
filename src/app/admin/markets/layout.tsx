@@ -44,6 +44,7 @@ function SidebarMenuContent() {
     const isUsersActive = pathname.startsWith('/admin/users');
     const isMarketActive = pathname.startsWith('/admin/markets');
     const isAddMarketActive = pathname === '/admin/markets/add';
+    const isAllMarketActive = pathname === '/admin/markets';
 
 
     return (
@@ -145,9 +146,11 @@ function SidebarMenuContent() {
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                                 <SidebarMenuItem>
-                                    <SidebarMenuButton>
-                                        <Store className="w-4 h-4 mr-2" />
-                                        <span>All Market</span>
+                                    <SidebarMenuButton asChild isActive={isAllMarketActive}>
+                                        <Link href="/admin/markets">
+                                          <Store className="w-4 h-4 mr-2" />
+                                          <span>All Market</span>
+                                        </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             </SidebarMenu>
@@ -246,5 +249,3 @@ export default function MarketsLayout({
     </div>
   );
 }
-
-    

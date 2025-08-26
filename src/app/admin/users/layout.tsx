@@ -145,9 +145,11 @@ function SidebarMenuContent() {
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                                 <SidebarMenuItem>
-                                    <SidebarMenuButton>
-                                        <Store className="w-4 h-4 mr-2" />
-                                        <span>All Market</span>
+                                    <SidebarMenuButton asChild>
+                                        <Link href="/admin/markets">
+                                            <Store className="w-4 h-4 mr-2" />
+                                            <span>All Market</span>
+                                        </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             </SidebarMenu>
@@ -246,5 +248,3 @@ export default function UsersLayout({
     </div>
   );
 }
-
-    
