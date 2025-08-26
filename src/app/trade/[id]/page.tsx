@@ -4,11 +4,12 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ChevronDown, CandlestickChart as CandlestickChartIcon, Loader2, Bitcoin, Landmark, Activity } from 'lucide-react';
+import { ArrowLeft, ChevronDown, CandlestickChart as CandlestickChartIcon, Loader2, Bitcoin, Landmark, Activity, Check } from 'lucide-react';
 import { ResponsiveContainer, XAxis, YAxis, CartesianGrid, ComposedChart, Bar } from 'recharts';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { ref, onValue } from 'firebase/database';
 import { db } from '@/lib/firebase';
+import Link from 'next/link';
 
 interface MarketData {
     id: string;
@@ -70,6 +71,7 @@ export default function TradePage() {
     const marketId = params.id as string;
     
     const [market, setMarket] = useState<MarketData | null>(null);
+    const [allMarkets, setAllMarkets] = useState<MarketData[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -80,7 +82,6 @@ export default function TradePage() {
                 setMarket({ id: snapshot.key, ...snapshot.val() });
             } else {
                 console.error("Market not found");
-                // Optionally redirect or show an error message
             }
             setLoading(false);
         }, (error) => {
@@ -88,7 +89,21 @@ export default function TradePage() {
             setLoading(false);
         });
 
-        return () => unsubscribe();
+        const allMarketsRef = ref(db, 'markets');
+        const unsubscribeAll = onValue(allMarketsRef, (snapshot) => {
+            if (snapshot.exists()) {
+                 const marketsData: MarketData[] = Object.entries(snapshot.val()).map(([id, data]) => ({
+                    id,
+                    ...(data as Omit<MarketData, 'id'>)
+                }));
+                setAllMarkets(marketsData);
+            }
+        });
+
+        return () => {
+            unsubscribe();
+            unsubscribeAll();
+        }
     }, [marketId]);
 
     if (loading) {
@@ -110,14 +125,36 @@ export default function TradePage() {
     return (
         <div className="flex flex-col h-screen bg-background text-foreground">
             {/* Header */}
-            <header className="flex items-center p-4 border-b">
-                <Button variant="ghost" size="icon" onClick={() => router.back()}>
-                    <ArrowLeft className="h-5 w-5" />
-                </Button>
-                <div className="flex items-center gap-2 ml-4">
-                    <MarketTypeIcon type={market.type} />
-                    <h1 className="text-xl font-bold">{market.name}</h1>
+            <header className="flex items-center justify-between p-4 border-b">
+                <div className="flex items-center gap-2">
+                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                        <ArrowLeft className="h-5 w-5" />
+                    </Button>
+                    <div className="flex items-center gap-2">
+                        <MarketTypeIcon type={market.type} />
+                        <h1 className="text-xl font-bold">{market.name}</h1>
+                    </div>
                 </div>
+
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline">Change Market</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-56" align="end">
+                        <DropdownMenuLabel>Select a Market</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                           {allMarkets.map((m) => (
+                               <Link href={`/trade/${m.id}`} key={m.id}>
+                                   <DropdownMenuItem className="flex justify-between cursor-pointer">
+                                       {m.name}
+                                       {m.id === marketId && <Check className="w-4 h-4" />}
+                                   </DropdownMenuItem>
+                               </Link>
+                           ))}
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </header>
 
             {/* Chart Controls */}
