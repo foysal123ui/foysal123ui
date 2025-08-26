@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Briefcase, ArrowLeft, Loader2, ArrowUp, ArrowDown, Bitcoin, Landmark, Activity, TrendingUp } from 'lucide-react';
+import { Briefcase, ArrowLeft, Loader2, ArrowUp, ArrowDown, Bitcoin, Landmark, Activity, TrendingUp, DollarSign } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { ref, onValue, update } from 'firebase/database';
