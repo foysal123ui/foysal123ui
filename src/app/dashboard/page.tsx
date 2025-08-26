@@ -31,8 +31,8 @@ function AccountCard({ username, balance }: { username?: string, balance?: numbe
     const actions = [
         { label: 'Deposit', icon: <ArrowDownToLine className="w-5 h-5" /> },
         { label: 'Withdraw', icon: <ArrowUpFromLine className="w-5 h-5" /> },
-        { label: 'History', icon: <HistoryIcon className="w-5 h-5" /> },
-        { label: 'Details', icon: <List className="w-5 h-5" /> },
+        { label: 'History', icon: <HistoryIcon className="w-5 h-5" />, href: "/transactions"},
+        { label: 'Details', icon: <List className="w-5 h-5" />, href: "/profile"},
     ];
 
     const balanceFormatted = new Intl.NumberFormat('en-US', {
@@ -57,12 +57,12 @@ function AccountCard({ username, balance }: { username?: string, balance?: numbe
                 <p className="text-3xl font-bold text-foreground mb-4">{balanceFormatted}</p>
                 <div className="grid grid-cols-4 gap-2">
                     {actions.map(action => (
-                        <div key={action.label} className="flex flex-col items-center justify-center gap-2">
-                            <Button variant="outline" className="bg-muted/50 hover:bg-muted border-foreground/10 rounded-lg h-16 w-full flex flex-col gap-1 items-center justify-center transition-all hover:border-primary/50 hover:text-primary">
-                                <div className="text-foreground group-hover:text-primary">{action.icon}</div>
-                                <span className="text-xs text-muted-foreground font-medium">{action.label}</span>
-                            </Button>
-                        </div>
+                        <Button key={action.label} variant="outline" className="bg-muted/50 hover:bg-muted border-foreground/10 rounded-lg h-16 w-full flex flex-col gap-1 items-center justify-center transition-all hover:border-primary/50 hover:text-primary" asChild>
+                           <Link href={action.href || "#"}>
+                             <div className="text-foreground group-hover:text-primary">{action.icon}</div>
+                             <span className="text-xs text-muted-foreground font-medium">{action.label}</span>
+                           </Link>
+                        </Button>
                     ))}
                 </div>
             </CardContent>

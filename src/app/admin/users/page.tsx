@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { ref, onValue, update } from 'firebase/database';
+import { ref, onValue, update, push } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -111,12 +111,25 @@ export default function AllUsersPage() {
         }
 
         try {
+            // Create transaction log
+            const transactionRef = ref(db, `transactions/${selectedUser.id}`);
+            const newTransactionRef = push(transactionRef);
+            await update(newTransactionRef, {
+                amount: numericAmount,
+                type: operation === 'add' ? 'Credit' : 'Debit',
+                status: operation === 'add' ? 'Credit by Admin' : 'Debit by Admin',
+                description: `Balance ${operation === 'add' ? 'added' : 'deducted'} by AI Admin System.`,
+                timestamp: new Date().toISOString(),
+            });
+
+            // Update user balance
             const userRef = ref(db, `users/${selectedUser.id}`);
             await update(userRef, { balance: newBalance });
             toast({
                 title: "Success",
                 description: `${selectedUser.username}'s balance updated to ${formatBalance(newBalance)}.`,
             });
+            
             // Close dialog and reset state
             setIsDialogOpen(false);
             setSelectedUser(null);
@@ -252,4 +265,3 @@ export default function AllUsersPage() {
         </main>
     );
 }
-
