@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { TrendingUp, Loader2, ArrowUp, ArrowDown, Bitcoin, Landmark, Activity, AreaChart, Percent, DollarSign } from 'lucide-react';
+import { TrendingUp, Loader2, ArrowUp, ArrowDown, Bitcoin, Landmark, Activity, AreaChart, Percent, DollarSign, LayoutGrid } from 'lucide-react';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
 import { ref, onValue } from 'firebase/database';
 import { db } from '@/lib/firebase';
@@ -45,11 +45,11 @@ const formatCompact = (value: number, currency: string) => {
 const MarketTypeIcon = ({ type }: { type: MarketData['type'] }) => {
     switch (type) {
         case 'Digital Crex':
-            return <Bitcoin className="w-6 h-6 text-orange-400" />;
+            return <Bitcoin className="w-5 h-5 text-orange-400" />;
         case 'Essensial':
-            return <Landmark className="w-6 h-6 text-blue-500" />;
+            return <Landmark className="w-5 h-5 text-blue-500" />;
         case 'Digital Stock':
-            return <Activity className="w-6 h-6 text-green-500" />;
+            return <Activity className="w-5 h-5 text-green-500" />;
         default:
             return null;
     }
@@ -60,49 +60,59 @@ function MarketCard({ asset }: { asset: MarketData }) {
     const isPositiveChange = asset.change >= 0;
 
     return (
-        <Card className="hover:shadow-lg hover:border-primary/30 transition-all duration-300 w-full">
-            <CardContent className="p-4 flex flex-col gap-4">
-                <div className="flex justify-between items-center">
-                    <div className="flex flex-col">
-                        <div className="flex items-center gap-2">
-                           <MarketTypeIcon type={asset.type} />
-                           <p className="font-bold text-base text-foreground">{asset.name}</p>
-                        </div>
-                        <Badge variant="secondary" className="font-mono text-xs w-fit mt-1 ml-8">{asset.type}</Badge>
-                    </div>
-                    <div className="h-10 w-20">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <LineChart data={asset.chartData}>
-                                <Line 
-                                    type="monotone" 
-                                    dataKey="v" 
-                                    stroke={isPositiveChange ? "hsl(var(--primary))" : "hsl(var(--destructive))"} 
-                                    strokeWidth={2} 
-                                    dot={false} 
-                                />
-                            </LineChart>
-                        </ResponsiveContainer>
-                    </div>
+        <Card className="hover:shadow-lg hover:border-primary/30 transition-all duration-300 w-full flex flex-col">
+            <CardContent className="p-4 flex flex-col gap-4 flex-grow">
+                <div className="flex items-start gap-2">
+                   <div className="w-8 h-8 flex-shrink-0 mt-1">
+                     <MarketTypeIcon type={asset.type} />
+                   </div>
+                   <div className="flex-1">
+                       <p className="font-bold text-base text-foreground leading-tight">{asset.name}</p>
+                       <Badge variant="secondary" className="font-mono text-xs w-fit mt-1">{asset.type}</Badge>
+                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-                     <div>
+                <div className="flex-grow space-y-2 mt-2">
+                     <div className="flex justify-between items-baseline">
                         <p className="text-xs text-muted-foreground">Price</p>
-                        <p className="font-semibold text-lg text-foreground">{formatCurrency(asset.price, asset.currency, asset.price < 1 ? 4 : 2)}</p>
+                        <p className="font-semibold text-base text-foreground">{formatCurrency(asset.price, asset.currency, asset.price < 1 ? 4 : 2)}</p>
                     </div>
-                     <div>
+                     <div className="flex justify-between items-baseline">
                         <p className="text-xs text-muted-foreground flex items-center gap-1">24h Change</p>
                         <p className={cn(
-                            "font-semibold text-lg flex items-center gap-1",
+                            "font-semibold text-base flex items-center gap-1",
                             isPositiveChange ? 'text-green-500' : 'text-red-500'
                         )}>
-                            {isPositiveChange ? <ArrowUp className="w-4 h-4"/> : <ArrowDown className="w-4 h-4"/>}
+                            {isPositiveChange ? <ArrowUp className="w-3 h-3"/> : <ArrowDown className="w-3 h-3"/>}
                             {asset.change.toFixed(2)}%
                         </p>
                     </div>
+                     <div className="flex justify-between items-baseline">
+                        <p className="text-xs text-muted-foreground">Volume</p>
+                        <p className="font-semibold text-sm text-foreground">{formatCompact(asset.volume, asset.currency)}</p>
+                    </div>
+                     <div className="flex justify-between items-baseline">
+                        <p className="text-xs text-muted-foreground">Market Cap</p>
+                        <p className="font-semibold text-sm text-foreground">{formatCompact(asset.capital, asset.currency)}</p>
+                    </div>
                 </div>
-                 <Button size="sm" className="w-full">Trade</Button>
+                 <div className="h-10 w-full mt-2">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={asset.chartData}>
+                            <Line 
+                                type="monotone" 
+                                dataKey="v" 
+                                stroke={isPositiveChange ? "hsl(var(--primary))" : "hsl(var(--destructive))"} 
+                                strokeWidth={2} 
+                                dot={false} 
+                            />
+                        </LineChart>
+                    </ResponsiveContainer>
+                </div>
             </CardContent>
+            <div className="p-4 pt-0">
+                <Button size="sm" className="w-full">Trade</Button>
+            </div>
         </Card>
     );
 }
@@ -154,7 +164,7 @@ export default function MarketsPage() {
       }
 
       return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {data.map((asset) => (
                 <MarketCard key={asset.id} asset={asset} />
             ))}
@@ -179,10 +189,10 @@ export default function MarketsPage() {
             <CardHeader>
                 <Tabs defaultValue="all" className="w-full">
                     <TabsList className="bg-muted p-1 h-auto rounded-lg grid grid-cols-2 sm:grid-cols-4">
-                        <TabsTrigger value="all">All</TabsTrigger>
-                        <TabsTrigger value="digital_crex">Digital Crex</TabsTrigger>
-                        <TabsTrigger value="essensial">Essensial</TabsTrigger>
-                        <TabsTrigger value="digital_stock">Digital Stock</TabsTrigger>
+                        <TabsTrigger value="all" className="flex items-center gap-2"><LayoutGrid className="w-4 h-4"/>All</TabsTrigger>
+                        <TabsTrigger value="digital_crex" className="flex items-center gap-2"><Bitcoin className="w-4 h-4"/>Digital Crex</TabsTrigger>
+                        <TabsTrigger value="essensial" className="flex items-center gap-2"><Landmark className="w-4 h-4"/>Essensial</TabsTrigger>
+                        <TabsTrigger value="digital_stock" className="flex items-center gap-2"><Activity className="w-4 h-4"/>Digital Stock</TabsTrigger>
                     </TabsList>
                     <CardContent className="p-0 mt-6">
                         {loading ? (
