@@ -19,7 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 interface MarketData {
     id: string;
     name: string;
-    type: 'Crypto' | 'Forex' | 'Stock';
+    type: 'Digital Crex' | 'Essensial' | 'Digital Stock';
     currency: string;
     capital: number;
     price: number;

@@ -27,9 +27,9 @@ export default function AddMarketPage() {
     const [volume, setVolume] = useState('');
 
     const marketTypeIcons = {
-        Forex: <Landmark className="w-4 h-4 mr-2" />,
-        Crypto: <Bitcoin className="w-4 h-4 mr-2" />,
-        Stock: <Activity className="w-4 h-4 mr-2" />,
+        Essensial: <Landmark className="w-4 h-4 mr-2" />,
+        'Digital Crex': <Bitcoin className="w-4 h-4 mr-2" />,
+        'Digital Stock': <Activity className="w-4 h-4 mr-2" />,
     };
     
     const resetForm = () => {
@@ -115,9 +115,9 @@ export default function AddMarketPage() {
                                 <Select onValueChange={setMarketType} value={marketType}>
                                     <SelectTrigger id="market-type"><SelectValue placeholder="Select market type" /></SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="Forex"><div className="flex items-center">{marketTypeIcons.Forex} Forex</div></SelectItem>
-                                        <SelectItem value="Crypto"><div className="flex items-center">{marketTypeIcons.Crypto} Crypto</div></SelectItem>
-                                        <SelectItem value="Stock"><div className="flex items-center">{marketTypeIcons.Stock} Stock</div></SelectItem>
+                                        <SelectItem value="Essensial"><div className="flex items-center">{marketTypeIcons.Essensial} Essensial</div></SelectItem>
+                                        <SelectItem value="Digital Crex"><div className="flex items-center">{marketTypeIcons['Digital Crex']} Digital Crex</div></SelectItem>
+                                        <SelectItem value="Digital Stock"><div className="flex items-center">{marketTypeIcons['Digital Stock']} Digital Stock</div></SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>

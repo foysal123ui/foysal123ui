@@ -14,7 +14,7 @@ import { db } from '@/lib/firebase';
 interface MarketData {
     id: string;
     name: string;
-    type: 'Crypto' | 'Forex' | 'Stock';
+    type: 'Digital Crex' | 'Essensial' | 'Digital Stock';
     currency: string;
     price: number;
     change: number;
@@ -160,9 +160,9 @@ export default function MarketsPage() {
                     <TabsList className="bg-muted p-1 h-auto rounded-lg">
                         <TabsTrigger value="all">All</TabsTrigger>
                         <TabsTrigger value="favorites"> <Star className="w-4 h-4 mr-2" /> Watchlist</TabsTrigger>
-                        <TabsTrigger value="crypto">Crypto</TabsTrigger>
-                        <TabsTrigger value="forex">Forex</TabsTrigger>
-                        <TabsTrigger value="stock">Stock</TabsTrigger>
+                        <TabsTrigger value="digital_crex">Digital Crex</TabsTrigger>
+                        <TabsTrigger value="essensial">Essensial</TabsTrigger>
+                        <TabsTrigger value="digital_stock">Digital Stock</TabsTrigger>
                     </TabsList>
                 </div>
                 
@@ -175,14 +175,14 @@ export default function MarketsPage() {
                         <TabsContent value="all">
                             {renderMarketTable(marketData)}
                         </TabsContent>
-                        <TabsContent value="crypto">
-                            {renderMarketTable(marketData.filter(m => m.type === 'Crypto'))}
+                        <TabsContent value="digital_crex">
+                            {renderMarketTable(marketData.filter(m => m.type === 'Digital Crex'))}
                         </TabsContent>
-                         <TabsContent value="forex">
-                            {renderMarketTable(marketData.filter(m => m.type === 'Forex'))}
+                         <TabsContent value="essensial">
+                            {renderMarketTable(marketData.filter(m => m.type === 'Essensial'))}
                         </TabsContent>
-                         <TabsContent value="stock">
-                            {renderMarketTable(marketData.filter(m => m.type === 'Stock'))}
+                         <TabsContent value="digital_stock">
+                            {renderMarketTable(marketData.filter(m => m.type === 'Digital Stock'))}
                         </TabsContent>
                         <TabsContent value="favorites">
                             <div className="text-center py-16 text-muted-foreground">
