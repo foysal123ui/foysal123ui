@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Briefcase, ArrowLeft, Loader2, ArrowUp, ArrowDown, Bitcoin, Landmark, Activity, TrendingUp, DollarSign } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { ref, onValue, update } from 'firebase/database';
+import { ref, onValue, update, get } from 'firebase/database';
 import { auth, db } from '@/lib/firebase';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -103,23 +103,25 @@ export default function PerformancePage() {
      try {
         // Update user balance
         const userRef = ref(db, `users/${user.uid}`);
-        onValue(userRef, async (snapshot) => {
-            if (snapshot.exists()) {
-                const currentBalance = snapshot.val().balance || 0;
-                await update(userRef, { balance: currentBalance + returnValue });
-            }
-        }, { onlyOnce: true });
+        const snapshot = await get(userRef);
 
-        // Update position status
-        const positionRef = ref(db, `positions/${user.uid}/${position.id}`);
-        await update(positionRef, {
-            status: 'CLOSED',
-            closePrice: currentPrice,
-            closedAt: new Date().toISOString(),
-            pnl: pnl,
-        });
+        if (snapshot.exists()) {
+            const currentBalance = snapshot.val().balance || 0;
+            await update(userRef, { balance: currentBalance + returnValue });
 
-        toast({ title: "Position Closed", description: `Returned ${formatCurrency(returnValue)} to your main balance.` });
+            // Update position status
+            const positionRef = ref(db, `positions/${user.uid}/${position.id}`);
+            await update(positionRef, {
+                status: 'CLOSED',
+                closePrice: currentPrice,
+                closedAt: new Date().toISOString(),
+                pnl: pnl,
+            });
+
+            toast({ title: "Position Closed", description: `Returned ${formatCurrency(returnValue)} to your main balance.` });
+        } else {
+             toast({ title: "Error", description: "User data not found.", variant: "destructive" });
+        }
      } catch(error) {
         console.error("Error closing position:", error);
         toast({ title: "Error", description: "Failed to close position.", variant: "destructive" });
@@ -244,4 +246,5 @@ export default function PerformancePage() {
       </div>
     </div>
   );
-}
+
+    
