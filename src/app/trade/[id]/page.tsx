@@ -1,14 +1,21 @@
 
 "use client";
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ChevronDown, CandlestickChart as CandlestickChartIcon } from 'lucide-react';
+import { ArrowLeft, ChevronDown, CandlestickChart as CandlestickChartIcon, Loader2, Bitcoin, Landmark, Activity } from 'lucide-react';
 import { ResponsiveContainer, XAxis, YAxis, CartesianGrid, ComposedChart, Bar } from 'recharts';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import Image from 'next/image';
-import { cn } from '@/lib/utils';
+import { ref, onValue } from 'firebase/database';
+import { db } from '@/lib/firebase';
+
+interface MarketData {
+    id: string;
+    name: string;
+    type: 'Digital Crex' | 'Essensial' | 'Digital Stock';
+    price: number;
+}
 
 // Demo data for the candlestick chart
 const data = [
@@ -21,14 +28,15 @@ const data = [
     { time: '12:00', price: [1.054, 1.053, 1.052, 1.053] },
 ];
 
-// Custom shape for Candlestick to control colors
 const CustomCandle = (props: any) => {
   const { x, y, width, height, payload } = props;
+  if (!payload || !payload.price) return null;
+  
   const [open, high, low, close] = payload.price;
   const isBullish = close >= open;
   const color = isBullish ? '#2ecc71' : '#e74c3c';
 
-  const yAxisDomain = [1.052, 1.060]; // This should be dynamic based on data
+  const yAxisDomain = [1.052, 1.060];
   const yRange = yAxisDomain[1] - yAxisDomain[0];
   
   const getY = (price:number) => y + height * (yAxisDomain[1] - price) / yRange;
@@ -43,9 +51,61 @@ const CustomCandle = (props: any) => {
   );
 };
 
+const MarketTypeIcon = ({ type }: { type: MarketData['type'] }) => {
+    switch (type) {
+        case 'Digital Crex':
+            return <Bitcoin className="w-6 h-6 text-orange-400" />;
+        case 'Essensial':
+            return <Landmark className="w-6 h-6 text-blue-500" />;
+        case 'Digital Stock':
+            return <Activity className="w-6 h-6 text-green-500" />;
+        default:
+            return null;
+    }
+};
 
 export default function TradePage() {
     const router = useRouter();
+    const params = useParams();
+    const marketId = params.id as string;
+    
+    const [market, setMarket] = useState<MarketData | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        if (!marketId) return;
+        const marketRef = ref(db, `markets/${marketId}`);
+        const unsubscribe = onValue(marketRef, (snapshot) => {
+            if (snapshot.exists()) {
+                setMarket({ id: snapshot.key, ...snapshot.val() });
+            } else {
+                console.error("Market not found");
+                // Optionally redirect or show an error message
+            }
+            setLoading(false);
+        }, (error) => {
+            console.error("Error fetching market data: ", error);
+            setLoading(false);
+        });
+
+        return () => unsubscribe();
+    }, [marketId]);
+
+    if (loading) {
+        return (
+            <div className="flex items-center justify-center h-screen bg-background text-foreground">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+        );
+    }
+    
+    if (!market) {
+        return (
+            <div className="flex items-center justify-center h-screen bg-background text-foreground">
+                <p>Market not found.</p>
+            </div>
+        );
+    }
 
     return (
         <div className="flex flex-col h-screen bg-background text-foreground">
@@ -55,9 +115,8 @@ export default function TradePage() {
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
                 <div className="flex items-center gap-2 ml-4">
-                     <Image src="https://flagcdn.com/w40/eu.png" width={24} height={24} alt="EU Flag" className="rounded-full" data-ai-hint="europe flag"/>
-                     <Image src="https://flagcdn.com/w40/us.png" width={24} height={24} alt="US Flag" className="rounded-full" data-ai-hint="america flag"/>
-                    <h1 className="text-xl font-bold">EURUSD</h1>
+                    <MarketTypeIcon type={market.type} />
+                    <h1 className="text-xl font-bold">{market.name}</h1>
                 </div>
             </header>
 
@@ -118,4 +177,3 @@ export default function TradePage() {
         </div>
     );
 }
-

@@ -11,6 +11,7 @@ import { ref, onValue } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 interface MarketData {
     id: string;
@@ -104,7 +105,9 @@ function MarketCard({ asset }: { asset: MarketData }) {
                 </div>
             </CardContent>
             <div className="p-4 pt-2">
-                <Button size="sm" className="w-full font-semibold transition-all group-hover:bg-primary/90">Trade</Button>
+                <Link href={`/trade/${asset.id}`} className="w-full">
+                    <Button size="sm" className="w-full font-semibold transition-all group-hover:bg-primary/90">Trade</Button>
+                </Link>
             </div>
         </Card>
     );
@@ -216,5 +219,3 @@ export default function MarketsPage() {
     </div>
   );
 }
-
-    
