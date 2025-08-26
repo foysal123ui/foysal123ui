@@ -6,7 +6,7 @@ import { ref, onValue, update, remove, push, serverTimestamp, get, query, limitT
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Loader2, Store, MoreVertical, Edit, Trash2, ArrowUp, ArrowDown, DollarSign, Percent, AreaChart, AlertTriangle } from 'lucide-react';
+import { Loader2, Store, MoreVertical, Edit, Trash2, ArrowUp, ArrowDown, DollarSign, Percent, AreaChart, AlertTriangle, Bot } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
@@ -72,6 +72,7 @@ export default function AllMarketsPage() {
     const [loading, setLoading] = useState(true);
     const [selectedMarket, setSelectedMarket] = useState<MarketData | null>(null);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+    const [isAiPriceDialogOpen, setIsAiPriceDialogOpen] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [editData, setEditData] = useState({ price: '', capital: '', change: '', volume: '' });
     const [isUpdating, setIsUpdating] = useState(false);
@@ -97,6 +98,12 @@ export default function AllMarketsPage() {
 
         return () => unsubscribe();
     }, []);
+    
+    const handleOpenAiPriceDialog = (market: MarketData) => {
+        setSelectedMarket(market);
+        setEditData({ ...editData, price: market.price?.toString() || '' });
+        setIsAiPriceDialogOpen(true);
+    };
 
     const handleOpenEditDialog = (market: MarketData) => {
         setSelectedMarket(market);
@@ -109,9 +116,14 @@ export default function AllMarketsPage() {
         setIsEditDialogOpen(true);
     };
 
-    const handleUpdateMarket = async () => {
-        if (!selectedMarket || !editData.price || !editData.capital || !editData.change || !editData.volume) {
-            toast({ title: "Error", description: "All fields are required.", variant: "destructive" });
+    const handleUpdateMarket = async (isQuickUpdate = false) => {
+        if (!selectedMarket || !editData.price) {
+            toast({ title: "Error", description: "Price is required.", variant: "destructive" });
+            return;
+        }
+        
+        if (!isQuickUpdate && (!editData.capital || !editData.change || !editData.volume)) {
+             toast({ title: "Error", description: "All fields are required for a full update.", variant: "destructive" });
             return;
         }
 
@@ -143,15 +155,21 @@ export default function AllMarketsPage() {
             const newPriceHistoryRef = push(priceHistoryRef);
             await set(newPriceHistoryRef, newCandle);
             
-            await update(marketRef, {
-                price: newPrice,
-                capital: Number(editData.capital),
-                change: Number(editData.change),
-                volume: Number(editData.volume),
-            });
+            const updatePayload: any = { price: newPrice };
+            if(!isQuickUpdate) {
+                updatePayload.capital = Number(editData.capital);
+                updatePayload.change = Number(editData.change);
+                updatePayload.volume = Number(editData.volume);
+            }
+
+            await update(marketRef, updatePayload);
 
             toast({ title: "Success", description: `${selectedMarket.name} has been updated.` });
-            setIsEditDialogOpen(false);
+            if (isQuickUpdate) {
+                setIsAiPriceDialogOpen(false);
+            } else {
+                setIsEditDialogOpen(false);
+            }
         } catch (error) {
             console.error("Error updating market: ", error);
             toast({ title: "Error", description: "Failed to update market.", variant: "destructive" });
@@ -233,15 +251,21 @@ export default function AllMarketsPage() {
                                             <TableCell>{formatCompact(market.volume, market.currency)}</TableCell>
                                             <TableCell>{formatCompact(market.capital, market.currency)}</TableCell>
                                             <TableCell className="text-right">
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" size="icon" className="h-8 w-8"><MoreVertical className="h-4 w-4" /><span className="sr-only">Open menu</span></Button>
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem className="cursor-pointer flex items-center gap-2" onClick={() => handleOpenEditDialog(market)}><Edit className="w-4 h-4" /> Edit</DropdownMenuItem>
-                                                        <DropdownMenuItem className="cursor-pointer text-red-500 focus:text-red-500 flex items-center gap-2" onClick={() => handleOpenDeleteDialog(market)}><Trash2 className="w-4 h-4" /> Delete</DropdownMenuItem>
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" onClick={() => handleOpenAiPriceDialog(market)}>
+                                                        <Bot className="h-4 w-4" />
+                                                        <span className="sr-only">AI Quick Update</span>
+                                                    </Button>
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger asChild>
+                                                            <Button variant="ghost" size="icon" className="h-8 w-8"><MoreVertical className="h-4 w-4" /><span className="sr-only">Open menu</span></Button>
+                                                        </DropdownMenuTrigger>
+                                                        <DropdownMenuContent align="end">
+                                                            <DropdownMenuItem className="cursor-pointer flex items-center gap-2" onClick={() => handleOpenEditDialog(market)}><Edit className="w-4 h-4" /> Edit</DropdownMenuItem>
+                                                            <DropdownMenuItem className="cursor-pointer text-red-500 focus:text-red-500 flex items-center gap-2" onClick={() => handleOpenDeleteDialog(market)}><Trash2 className="w-4 h-4" /> Delete</DropdownMenuItem>
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -251,6 +275,39 @@ export default function AllMarketsPage() {
                     )}
                 </CardContent>
             </Card>
+            
+            {/* AI Quick Price Dialog */}
+            <Dialog open={isAiPriceDialogOpen} onOpenChange={setIsAiPriceDialogOpen}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2"><Bot className="text-primary"/>AI Quick Price Update</DialogTitle>
+                        <DialogDescription>Quickly update the price for {selectedMarket?.name}. This will create a new candle in the chart.</DialogDescription>
+                    </DialogHeader>
+                     <div className="py-4">
+                        <Label htmlFor="quick-price">New Price</Label>
+                        <div className="relative mt-2">
+                            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input 
+                                id="quick-price" 
+                                type="number" 
+                                step="any"
+                                value={editData.price} 
+                                onChange={(e) => setEditData({...editData, price: e.target.value})} 
+                                className="pl-8"
+                                placeholder={`Current: ${formatCurrency(selectedMarket?.price || 0, selectedMarket?.currency || 'USD')}`}
+                            />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild><Button type="button" variant="secondary">Cancel</Button></DialogClose>
+                        <Button type="button" onClick={() => handleUpdateMarket(true)} disabled={isUpdating}>
+                            {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Update Price
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
 
             {/* Edit Dialog */}
             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
@@ -291,7 +348,7 @@ export default function AllMarketsPage() {
                     </div>
                     <DialogFooter>
                         <DialogClose asChild><Button type="button" variant="secondary">Cancel</Button></DialogClose>
-                        <Button type="button" onClick={handleUpdateMarket} disabled={isUpdating}>
+                        <Button type="button" onClick={() => handleUpdateMarket(false)} disabled={isUpdating}>
                             {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                             Save Changes
                         </Button>
@@ -320,3 +377,5 @@ export default function AllMarketsPage() {
         </main>
     );
 }
+
+    
