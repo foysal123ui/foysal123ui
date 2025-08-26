@@ -4,9 +4,9 @@
 import React, { useEffect, useState } from 'react';
 import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { ref, onValue } from 'firebase/database';
+import { ref, onValue, query, limitToLast } from 'firebase/database';
 import { useRouter } from 'next/navigation';
-import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, UserCircle, Check, History as HistoryIcon, List, ArrowDownToLine, ArrowUpFromLine, BarChart, LayoutDashboard, Briefcase, Newspaper, Sparkles, LifeBuoy, Bot, Flame, Users, Trophy } from 'lucide-react';
+import { Loader2, ArrowUp, ArrowDown, DollarSign, Bitcoin, Wallet, Activity, TrendingUp, MoreVertical, PlusCircle, UserCircle, Check, History as HistoryIcon, List, ArrowDownToLine, ArrowUpFromLine, BarChart, LayoutDashboard, Briefcase, Newspaper, Sparkles, LifeBuoy, Bot, Flame, Users, Trophy, Landmark } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -14,18 +14,37 @@ import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
+interface MarketData {
+    id: string;
+    name: string;
+    type: 'Digital Crex' | 'Essensial' | 'Digital Stock';
+    price: number;
+    change: number;
+    currency: string;
+}
 
-const marketData = [
-    { name: 'Bitcoin', price: '$68,234.56', change: '+2.5%', changeType: 'increase', icon: <Bitcoin className="w-6 h-6 text-orange-400" /> },
-    { name: 'Ethereum', price: '$3,543.89', change: '-1.2%', changeType: 'decrease', icon: <svg className="w-6 h-6 text-gray-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.75l-6.25 10.5L12 17.5l6.25-5.25L12 1.75zM5.75 13.25L12 22.25l6.25-9-6.25 5.25-6.25-5.25z"/></svg> },
-    { name: 'Solana', price: '$150.12', change: '+5.8%', changeType: 'increase', icon: <svg className="w-6 h-6 text-purple-400" viewBox="0 0 24 24" fill="currentColor"><path d="M4.64 10.42c-.25 0-.48.1-.64.29a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm5.32-2.5c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm-5.32 5.02c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm5.32 2.52c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm5.32-2.52c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zm-2.66-5.02c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.২৮.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm5.32-2.5c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.64.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29zM9.96 18.2c-.26 0-.5.1-.66.28a.9.9 0 00-.28.66c0 .25.1.48.28.64.17.16.4.29.66.29.26 0 .5-.1.66-.29.18-.16.29-.39.29-.64a.9.9 0 00-.29-.66c-.16-.16-.4-.28-.66-.28zm-2.66-5.01c-.25 0-.48.1-.64.28a.88.88 0 00-.29.65c0 .26.1.5.29.66.16.17.39.28.g4.28.25 0 .48-.1.64-.28.17-.17.28-.4.28-.66 0-.25-.1-.5-.28-.65a.88.88 0 00-.64-.29z"/></svg> },
-];
+const MarketTypeIcon = ({ type }: { type: MarketData['type'] }) => {
+    switch (type) {
+        case 'Digital Crex':
+            return <Bitcoin className="w-6 h-6 text-orange-400" />;
+        case 'Essensial':
+            return <Landmark className="w-6 h-6 text-blue-500" />;
+        case 'Digital Stock':
+            return <Activity className="w-6 h-6 text-green-500" />;
+        default:
+            const Icon = type as any;
+            return <Icon className="w-6 h-6" />;
+    }
+};
 
-const recentActivities = [
-    { type: 'Buy', asset: 'BTC', amount: '0.05 BTC', value: '$3,411.72', time: '15 mins ago' },
-    { type: 'Sell', asset: 'ETH', amount: '1.2 ETH', value: '$4,252.67', time: '2 hours ago' },
-    { type: 'Deposit', asset: 'USD', amount: '$5,000.00', value: '', time: '1 day ago' },
-];
+const formatCurrency = (value: number, currency: string, decimals: number = 2) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: currency,
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(value || 0);
+};
 
 function AccountCard({ username, balance }: { username?: string, balance?: number }) {
     const actions = [
@@ -146,6 +165,7 @@ export default function DashboardPage() {
     const [user, setUser] = useState<User | null>(null);
     const [userData, setUserData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [markets, setMarkets] = useState<MarketData[]>([]);
     const router = useRouter();
 
     useEffect(() => {
@@ -165,15 +185,29 @@ export default function DashboardPage() {
                     console.error("Error fetching user data in real-time:", error);
                     setLoading(false);
                 });
+                
+                const marketsRef = query(ref(db, 'markets'), limitToLast(3));
+                const unsubMarkets = onValue(marketsRef, (snapshot) => {
+                    const marketsData: MarketData[] = [];
+                    if(snapshot.exists()){
+                         snapshot.forEach(child => {
+                            marketsData.push({ id: child.key!, ...child.val() });
+                         });
+                    }
+                    setMarkets(marketsData.reverse());
+                });
 
-                return () => unsubSnapshot(); // Cleanup snapshot listener
+                return () => {
+                     unsubSnapshot();
+                     unsubMarkets();
+                }
             } else {
                 router.push('/login');
                 setLoading(false);
             }
         });
 
-        return () => unsubscribe(); // Cleanup auth listener
+        return () => unsubscribe();
     }, [router]);
     
     if (loading) {
@@ -273,26 +307,8 @@ export default function DashboardPage() {
                             <CardDescription>Your latest transactions and account events.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <div className="space-y-4">
-                                {recentActivities.map((activity, index) => (
-                                    <div key={index} className="flex items-center justify-between">
-                                        <div className="flex items-center gap-4">
-                                            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${activity.type === 'Buy' ? 'bg-green-500/10' : activity.type === 'Sell' ? 'bg-red-500/10' : 'bg-blue-500/10'}`}>
-                                                {activity.type === 'Buy' && <ArrowDown className="w-5 h-5 text-green-500" />}
-                                                {activity.type === 'Sell' && <ArrowUp className="w-5 h-5 text-red-500" />}
-                                                {activity.type === 'Deposit' && <Wallet className="w-5 h-5 text-blue-500" />}
-                                            </div>
-                                            <div>
-                                                <p className="font-semibold text-foreground">{activity.type} {activity.asset}</p>
-                                                <p className="text-sm text-muted-foreground">{activity.time}</p>
-                                            </div>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="font-semibold text-foreground">{activity.amount}</p>
-                                            <p className="text-sm text-muted-foreground">{activity.value}</p>
-                                        </div>
-                                    </div>
-                                ))}
+                           <div className="flex items-center justify-center h-24 text-muted-foreground">
+                                <p>No recent activity to display.</p>
                             </div>
                         </CardContent>
                     </Card>
@@ -306,25 +322,34 @@ export default function DashboardPage() {
                              <CardDescription>Top assets by market cap.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <ul className="space-y-4">
-                                {marketData.map((item) => (
-                                    <li key={item.name} className="flex items-center justify-between">
-                                        <div className="flex items-center gap-4">
-                                            {item.icon}
-                                            <div>
-                                                <p className="font-semibold text-foreground">{item.name}</p>
-                                                <p className="text-sm text-muted-foreground">{item.price}</p>
+                            {markets.length > 0 ? (
+                                <ul className="space-y-4">
+                                    {markets.map((item) => (
+                                        <li key={item.id} className="flex items-center justify-between">
+                                            <div className="flex items-center gap-4">
+                                                <MarketTypeIcon type={item.type} />
+                                                <div>
+                                                    <p className="font-semibold text-foreground">{item.name}</p>
+                                                    <p className="text-sm text-muted-foreground">{formatCurrency(item.price, item.currency, item.price < 1 ? 4 : 2)}</p>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <Badge
-                                            variant={item.changeType === 'increase' ? 'default' : 'destructive'}
-                                            className={`${item.changeType === 'increase' ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300'}`}
-                                        >
-                                            {item.change}
-                                        </Badge>
-                                    </li>
-                                ))}
-                            </ul>
+                                            <Badge
+                                                variant={item.change >= 0 ? 'default' : 'destructive'}
+                                                className={cn(
+                                                    'font-mono',
+                                                    item.change >= 0 ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300'
+                                                )}
+                                            >
+                                                {item.change >= 0 ? '+' : ''}{item.change.toFixed(2)}%
+                                            </Badge>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <div className="flex items-center justify-center h-24 text-muted-foreground">
+                                    <p>No market data available.</p>
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
                 </div>
@@ -332,5 +357,3 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-    
