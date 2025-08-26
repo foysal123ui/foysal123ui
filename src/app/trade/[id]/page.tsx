@@ -34,7 +34,7 @@ const CustomCandle = (props: any) => {
 
   const { open, high, low, close } = payload;
   const isBullish = close >= open;
-  const color = isBullish ? 'hsl(var(--primary))' : 'hsl(var(--destructive))';
+  const color = isBullish ? 'hsl(142.1, 76.2%, 41.2%)' : 'hsl(350, 83%, 58%)'; // green-500, red-500
 
   const yRange = yAxisDomain[1] - yAxisDomain[0];
   
@@ -134,7 +134,7 @@ export default function TradePage() {
             unsubscribe();
             unsubscribeAll();
         }
-    }, [marketId, router]);
+    }, [marketId, router, allMarkets.length]);
 
     if (loading) {
         return (
@@ -157,7 +157,7 @@ export default function TradePage() {
     return (
         <div className="flex flex-col h-screen bg-background text-foreground">
             {/* Header */}
-            <header className="flex items-center justify-between p-4 border-b">
+            <header className="flex items-center justify-between p-4 border-b flex-shrink-0">
                 <div className="flex items-center gap-2">
                     <Button variant="ghost" size="icon" onClick={() => router.push('/markets')}>
                         <ArrowLeft className="h-5 w-5" />
@@ -196,7 +196,7 @@ export default function TradePage() {
             </header>
 
             {/* Chart Controls */}
-            <div className="flex items-center gap-4 p-4 border-b">
+            <div className="flex items-center gap-4 p-4 border-b flex-shrink-0">
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline" className="flex items-center gap-1">
@@ -226,8 +226,9 @@ export default function TradePage() {
             </div>
 
             {/* Chart */}
-            <main className="flex-1 flex flex-col p-4">
-                 <div className="w-full h-full">
+            <main className="flex-1 flex flex-col p-4 overflow-hidden">
+                 <div className="w-full h-full overflow-x-auto">
+                    <div className="h-full" style={{ width: Math.max(chartData.length * 15, 100) + '%' }}>
                     {chartData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
                             <ComposedChart data={chartData} margin={{ top: 5, right: 5, left: -40, bottom: 5 }}>
@@ -238,6 +239,7 @@ export default function TradePage() {
                                     stroke="hsl(var(--muted-foreground))" 
                                     fontSize={12} 
                                     tickFormatter={(time) => new Date(time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                    interval="preserveStartEnd"
                                 />
                                 <YAxis 
                                     orientation="right" 
@@ -246,11 +248,11 @@ export default function TradePage() {
                                     axisLine={false} 
                                     stroke="hsl(var(--muted-foreground))" 
                                     fontSize={12} 
-                                    tickFormatter={(value) => (typeof value === 'number' ? value.toFixed(5) : '')}
+                                    tickFormatter={(value) => (typeof value === 'number' ? value.toFixed(market.price < 1 ? 5 : 2) : '')}
                                     allowDataOverflow={true}
                                 />
                                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                                <Bar dataKey="close" shape={<CustomCandle yAxisDomain={yAxisDomain} />} isAnimationActive={false} />
+                                <Bar dataKey="close" shape={<CustomCandle yAxisDomain={yAxisDomain} />} isAnimationActive={false} barSize={8} />
                             </ComposedChart>
                         </ResponsiveContainer>
                     ) : (
@@ -258,11 +260,12 @@ export default function TradePage() {
                             <p>No chart data available for this market yet.</p>
                         </div>
                     )}
+                    </div>
                 </div>
             </main>
 
             {/* Footer with Buy/Sell buttons */}
-            <footer className="grid grid-cols-2 gap-4 p-4 border-t">
+            <footer className="grid grid-cols-2 gap-4 p-4 border-t flex-shrink-0">
                 <Button className="h-14 bg-red-600 hover:bg-red-700 text-white rounded-lg text-lg font-bold">
                     SELL
                 </Button>
