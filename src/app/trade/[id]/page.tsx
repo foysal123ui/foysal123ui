@@ -98,7 +98,6 @@ export default function TradePage() {
     const [canScrollRight, setCanScrollRight] = useState(false);
     const [user, setUser] = useState<User | null>(null);
     const [userData, setUserData] = useState<UserData | null>(null);
-    const [tradeAmount, setTradeAmount] = useState('');
     const [isTradeDialogOpen, setIsTradeDialogOpen] = useState(false);
     const [tradeType, setTradeType] = useState<'BUY' | 'SELL' | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
@@ -207,11 +206,11 @@ export default function TradePage() {
     };
 
     const handleTradeConfirm = async () => {
-        if (!user || !userData || !market || !tradeAmount) return;
+        if (!user || !userData || !market) return;
 
-        const amount = parseFloat(tradeAmount);
+        const amount = market.price;
         if (isNaN(amount) || amount <= 0) {
-            toast({ title: "Error", description: "Please enter a valid amount.", variant: "destructive" });
+            toast({ title: "Error", description: "Invalid market price.", variant: "destructive" });
             return;
         }
 
@@ -239,9 +238,8 @@ export default function TradePage() {
                     openedAt: new Date().toISOString(),
                 });
 
-                toast({ title: "Success", description: `Successfully bought ${formatCurrency(amount, 'USD')} of ${market.name}.` });
+                toast({ title: "Success", description: `Successfully bought 1 unit of ${market.name} for ${formatCurrency(amount, 'USD')}.` });
                 setIsTradeDialogOpen(false);
-                setTradeAmount('');
             } catch (error) {
                 console.error("Trade error:", error);
                 toast({ title: "Error", description: "Failed to complete trade.", variant: "destructive" });
@@ -362,7 +360,7 @@ export default function TradePage() {
 
             {/* Footer with Buy/Sell buttons */}
             <footer className="grid grid-cols-2 gap-4 p-4 border-t flex-shrink-0">
-                <Button className="h-14 text-lg font-bold" variant="destructive" onClick={() => openTradeDialog('SELL')}>SELL</Button>
+                <Button className="h-14 text-lg font-bold" variant="destructive" onClick={() => openTradeDialog('SELL')} disabled>SELL</Button>
                 <Button className="h-14 text-lg font-bold" variant="default" onClick={() => openTradeDialog('BUY')}>BUY</Button>
             </footer>
 
@@ -374,33 +372,21 @@ export default function TradePage() {
                             Confirm {tradeType} Order
                         </DialogTitle>
                         <DialogDescription>
-                            You are about to place a {tradeType?.toLowerCase()} order for <strong>{market.name}</strong>.
+                            You are about to buy 1 unit of <strong>{market.name}</strong> at the current market price.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                          <div className="flex justify-between items-center text-sm p-3 rounded-lg bg-muted">
-                            <span className="text-muted-foreground">Current Price</span>
+                            <span className="text-muted-foreground">Market Price</span>
                             <span className="font-bold">{formatCurrency(market.price, market.currency, market.price < 1 ? 4 : 2)}</span>
                         </div>
                         <div className="flex justify-between items-center text-sm p-3 rounded-lg bg-muted">
                             <span className="text-muted-foreground flex items-center gap-2"><Wallet /> Your Balance</span>
                             <span className="font-bold">{formatCurrency(userData?.balance || 0, 'USD')}</span>
                         </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="amount" className="text-right">
-                                Amount (USD)
-                            </Label>
-                            <div className="relative">
-                                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input
-                                    id="amount"
-                                    type="number"
-                                    placeholder="e.g., 100.00"
-                                    value={tradeAmount}
-                                    onChange={(e) => setTradeAmount(e.target.value)}
-                                    className="pl-8"
-                                />
-                            </div>
+                         <div className="flex justify-between items-center text-sm p-3 rounded-lg bg-muted border border-primary/20">
+                            <span className="text-muted-foreground">Cost</span>
+                            <span className="font-bold text-primary">{formatCurrency(market.price, 'USD')}</span>
                         </div>
                     </div>
                     <DialogFooter>
@@ -409,11 +395,11 @@ export default function TradePage() {
                         </DialogClose>
                         <Button 
                             onClick={handleTradeConfirm} 
-                            disabled={isProcessing || !tradeAmount || parseFloat(tradeAmount) <= 0}
+                            disabled={isProcessing}
                             className={cn(tradeType === 'BUY' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700')}
                         >
                             {isProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                            Confirm {tradeType}
+                            Confirm Buy
                         </Button>
                     </DialogFooter>
                 </DialogContent>
