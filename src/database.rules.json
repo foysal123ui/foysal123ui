@@ -33,9 +33,7 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
         "$positionId": {
-           // Allow creating new positions
           ".write": "!data.exists() && newData.exists()",
-           // Allow updating existing positions only by the owner
           ".update": "data.child('status').val() === 'OPEN'"
         }
       }
