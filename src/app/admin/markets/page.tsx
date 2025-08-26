@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { ref, onValue, update, remove } from 'firebase/database';
+import { ref, onValue, update, remove, push, serverTimestamp, get } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -37,7 +37,17 @@ interface MarketData {
     change: number;
     volume: number;
     createdAt: string;
+    priceHistory: Record<string, CandleData>;
 }
+
+interface CandleData {
+    open: number;
+    high: number;
+    low: number;
+    close: number;
+    timestamp: any;
+}
+
 
 const formatCurrency = (value: number, currency: string, decimals: number = 2) => {
     return new Intl.NumberFormat('en-US', {
@@ -107,13 +117,36 @@ export default function AllMarketsPage() {
 
         setIsUpdating(true);
         const marketRef = ref(db, `markets/${selectedMarket.id}`);
+        const newPrice = Number(editData.price);
+
         try {
+            const lastCandleSnapshot = await get(ref(db, `markets/${selectedMarket.id}/priceHistory`).limitToLast(1));
+            let lastCandle: CandleData | null = null;
+            if(lastCandleSnapshot.exists()) {
+                const key = Object.keys(lastCandleSnapshot.val())[0];
+                lastCandle = lastCandleSnapshot.val()[key];
+            }
+
+            const openPrice = lastCandle ? lastCandle.close : selectedMarket.price;
+            
+            const newCandle: CandleData = {
+                open: openPrice,
+                high: Math.max(openPrice, newPrice),
+                low: Math.min(openPrice, newPrice),
+                close: newPrice,
+                timestamp: serverTimestamp(),
+            };
+
+            const priceHistoryRef = ref(db, `markets/${selectedMarket.id}/priceHistory`);
+            await push(priceHistoryRef, newCandle);
+            
             await update(marketRef, {
-                price: Number(editData.price),
+                price: newPrice,
                 capital: Number(editData.capital),
                 change: Number(editData.change),
                 volume: Number(editData.volume),
             });
+
             toast({ title: "Success", description: `${selectedMarket.name} has been updated.` });
             setIsEditDialogOpen(false);
         } catch (error) {
@@ -284,5 +317,3 @@ export default function AllMarketsPage() {
         </main>
     );
 }
-
-    

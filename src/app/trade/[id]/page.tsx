@@ -17,38 +17,36 @@ interface MarketData {
     type: 'Digital Crex' | 'Essensial' | 'Digital Stock';
     price: number;
     currency: string;
+    priceHistory: Record<string, CandleData>;
 }
 
-// Demo data for the candlestick chart
-const data = [
-    { time: '06:00', price: [1.056, 1.058, 1.055, 1.057] }, // [open, high, low, close]
-    { time: '07:00', price: [1.057, 1.059, 1.056, 1.058] },
-    { time: '08:00', price: [1.058, 1.055, 1.054, 1.055] },
-    { time: '09:00', price: [1.055, 1.057, 1.054, 1.056] },
-    { time: '10:00', price: [1.056, 1.059, 1.055, 1.058] },
-    { time: '11:00', price: [1.058, 1.054, 1.053, 1.054] },
-    { time: '12:00', price: [1.054, 1.053, 1.052, 1.053] },
-];
+interface CandleData {
+    open: number;
+    high: number;
+    low: number;
+    close: number;
+    timestamp: number;
+}
 
 const CustomCandle = (props: any) => {
-  const { x, y, width, height, payload } = props;
-  if (!payload || !payload.price) return null;
-  
-  const [open, high, low, close] = payload.price;
+  const { x, y, width, height, payload, yAxisDomain } = props;
+  if (!payload || !payload.open || !payload.close || !payload.high || !payload.low) return null;
+
+  const { open, high, low, close } = payload;
   const isBullish = close >= open;
   const color = isBullish ? 'hsl(var(--primary))' : 'hsl(var(--destructive))';
 
-  const yAxisDomain = [1.052, 1.060];
   const yRange = yAxisDomain[1] - yAxisDomain[0];
   
   const getY = (price:number) => y + height * (yAxisDomain[1] - price) / yRange;
 
-  const bodyHeight = Math.abs(getY(open) - getY(close));
+  const bodyY = isBullish ? getY(close) : getY(open);
+  const bodyHeight = Math.max(1, Math.abs(getY(open) - getY(close)));
 
   return (
     <g>
       <line x1={x + width / 2} y1={getY(high)} x2={x + width / 2} y2={getY(low)} stroke={color} strokeWidth={1}/>
-      <rect x={x} y={isBullish ? getY(close) : getY(open)} width={width} height={bodyHeight} fill={color} />
+      <rect x={x} y={bodyY} width={width} height={bodyHeight} fill={color} />
     </g>
   );
 };
@@ -75,7 +73,6 @@ const formatCurrency = (value: number, currency: string, decimals: number = 2) =
     }).format(value || 0);
 };
 
-
 export default function TradePage() {
     const router = useRouter();
     const params = useParams();
@@ -83,7 +80,9 @@ export default function TradePage() {
     
     const [market, setMarket] = useState<MarketData | null>(null);
     const [allMarkets, setAllMarkets] = useState<MarketData[]>([]);
+    const [chartData, setChartData] = useState<CandleData[]>([]);
     const [loading, setLoading] = useState(true);
+    const [yAxisDomain, setYAxisDomain] = useState<[number, number]>([0, 0]);
 
     useEffect(() => {
         if (!marketId) return;
@@ -91,10 +90,25 @@ export default function TradePage() {
         const marketRef = ref(db, `markets/${marketId}`);
         const unsubscribe = onValue(marketRef, (snapshot) => {
             if (snapshot.exists()) {
-                setMarket({ id: snapshot.key, ...snapshot.val() });
+                const marketData = { id: snapshot.key, ...snapshot.val() };
+                setMarket(marketData);
+
+                if (marketData.priceHistory) {
+                    const history: CandleData[] = Object.values(marketData.priceHistory).sort((a,b) => a.timestamp - b.timestamp);
+                    setChartData(history);
+                    if (history.length > 0) {
+                        const prices = history.flatMap(d => [d.high, d.low]);
+                        const minPrice = Math.min(...prices);
+                        const maxPrice = Math.max(...prices);
+                        const padding = (maxPrice - minPrice) * 0.1;
+                        setYAxisDomain([minPrice - padding, maxPrice + padding]);
+                    }
+                } else {
+                     setChartData([]);
+                }
+
             } else {
                 console.error("Market not found");
-                 // Optionally redirect to a default market or a 404 page
                 if (allMarkets.length > 0) {
                     router.push(`/trade/${allMarkets[0].id}`);
                 }
@@ -213,16 +227,37 @@ export default function TradePage() {
 
             {/* Chart */}
             <main className="flex-1 flex flex-col p-4">
-                <div className="w-full h-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                         <ComposedChart data={data} margin={{ top: 0, right: 0, left: -40, bottom: 0 }}>
-                            <XAxis dataKey="time" tickLine={false} axisLine={false} stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                            <YAxis orientation="right" domain={['dataMin - 0.001', 'dataMax + 0.001']} tickLine={false} axisLine={false} stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(value) => (typeof value === 'number' ? value.toFixed(5) : '')} />
-                            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                            <Bar dataKey="price" shape={<CustomCandle />} isAnimationActive={false}>
-                            </Bar>
-                        </ComposedChart>
-                    </ResponsiveContainer>
+                 <div className="w-full h-full">
+                    {chartData.length > 0 ? (
+                        <ResponsiveContainer width="100%" height="100%">
+                            <ComposedChart data={chartData} margin={{ top: 5, right: 5, left: -40, bottom: 5 }}>
+                                <XAxis 
+                                    dataKey="timestamp" 
+                                    tickLine={false} 
+                                    axisLine={false} 
+                                    stroke="hsl(var(--muted-foreground))" 
+                                    fontSize={12} 
+                                    tickFormatter={(time) => new Date(time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                />
+                                <YAxis 
+                                    orientation="right" 
+                                    domain={yAxisDomain}
+                                    tickLine={false} 
+                                    axisLine={false} 
+                                    stroke="hsl(var(--muted-foreground))" 
+                                    fontSize={12} 
+                                    tickFormatter={(value) => (typeof value === 'number' ? value.toFixed(5) : '')}
+                                    allowDataOverflow={true}
+                                />
+                                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                                <Bar dataKey="close" shape={<CustomCandle yAxisDomain={yAxisDomain} />} isAnimationActive={false} />
+                            </ComposedChart>
+                        </ResponsiveContainer>
+                    ) : (
+                        <div className="flex items-center justify-center h-full text-muted-foreground">
+                            <p>No chart data available for this market yet.</p>
+                        </div>
+                    )}
                 </div>
             </main>
 
@@ -238,5 +273,3 @@ export default function TradePage() {
         </div>
     );
 }
-
-    
