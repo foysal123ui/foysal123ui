@@ -31,7 +31,7 @@ function AccountCard({ username, balance }: { username?: string, balance?: numbe
     const actions = [
         { label: 'Deposit', icon: <ArrowDownToLine className="w-5 h-5" /> },
         { label: 'Withdraw', icon: <ArrowUpFromLine className="w-5 h-5" /> },
-        { label: 'History', icon: <HistoryIcon className="w-5 h-5" />, href: "/transactions"},
+        { label: 'Transactions', icon: <HistoryIcon className="w-5 h-5" />, href: "/transactions"},
         { label: 'Details', icon: <List className="w-5 h-5" />, href: "/profile"},
     ];
 
@@ -332,3 +332,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
