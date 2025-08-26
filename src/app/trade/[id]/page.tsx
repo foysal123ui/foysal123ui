@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ChevronDown, CandlestickChart as CandlestickChartIcon, Loader2, Bitcoin, Landmark, Activity, Check } from 'lucide-react';
+import { ArrowLeft, ChevronDown, CandlestickChart as CandlestickChartIcon, Loader2, Bitcoin, Landmark, Activity, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ResponsiveContainer, XAxis, YAxis, CartesianGrid, ComposedChart, Bar } from 'recharts';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { ref, onValue } from 'firebase/database';
@@ -196,39 +196,19 @@ export default function TradePage() {
             </header>
 
             {/* Chart Controls */}
-            <div className="flex items-center gap-4 p-4 border-b flex-shrink-0">
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline" className="flex items-center gap-1">
-                            M15 <ChevronDown className="h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent>
-                        <DropdownMenuItem>M5</DropdownMenuItem>
-                        <DropdownMenuItem>M15</DropdownMenuItem>
-                        <DropdownMenuItem>H1</DropdownMenuItem>
-                        <DropdownMenuItem>D1</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline" className="flex items-center gap-1">
-                            <CandlestickChartIcon className="h-4 w-4" /> Candles <ChevronDown className="h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent>
-                        <DropdownMenuItem>Candles</DropdownMenuItem>
-                        <DropdownMenuItem>Line</DropdownMenuItem>
-                        <DropdownMenuItem>Bars</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+             <div className="flex items-center justify-between gap-4 p-4 border-b flex-shrink-0">
+                <Button variant="ghost" size="icon">
+                    <ChevronLeft className="h-5 w-5" />
+                </Button>
+                <Button variant="ghost" size="icon">
+                    <ChevronRight className="h-5 w-5" />
+                </Button>
             </div>
 
             {/* Chart */}
             <main className="flex-1 flex flex-col p-4 overflow-hidden">
                  <div className="w-full h-full overflow-x-auto">
-                    <div className="h-full" style={{ width: Math.max(chartData.length * 15, 100) + '%' }}>
+                    <div className="h-full" style={{ minWidth: chartData.length * 12 }}>
                     {chartData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
                             <ComposedChart data={chartData} margin={{ top: 5, right: 5, left: -40, bottom: 5 }}>
