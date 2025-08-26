@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,11 +9,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { db, storage } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import { ref as dbRef, push, set } from 'firebase/database';
-import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { Loader2, Upload, PlusCircle, DollarSign, Type } from 'lucide-react';
-import Image from 'next/image';
+import { Loader2, PlusCircle, DollarSign, Type, Activity, Bitcoin, Landmark } from 'lucide-react';
 
 export default function AddMarketPage() {
     const router = useRouter();
@@ -22,44 +20,28 @@ export default function AddMarketPage() {
     const [marketName, setMarketName] = useState('');
     const [marketCapital, setMarketCapital] = useState('');
     const [marketType, setMarketType] = useState('');
-    const [marketLogo, setMarketLogo] = useState<File | null>(null);
-    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [currency, setCurrency] = useState('USD');
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            setMarketLogo(file);
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setPreviewUrl(reader.result as string);
-            };
-            reader.readAsDataURL(file);
-        }
-    };
-
-    const handleUploadClick = () => {
-        fileInputRef.current?.click();
+    const marketTypeIcons = {
+        Forex: <Landmark className="w-4 h-4 mr-2" />,
+        Crypto: <Bitcoin className="w-4 h-4 mr-2" />,
+        Stock: <Activity className="w-4 h-4 mr-2" />,
     };
     
     const resetForm = () => {
         setMarketName('');
         setMarketCapital('');
         setMarketType('');
-        setMarketLogo(null);
-        setPreviewUrl(null);
-        if(fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
+        setCurrency('USD');
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!marketName || !marketCapital || !marketType || !marketLogo) {
+        if (!marketName || !marketCapital || !marketType || !currency) {
             toast({
                 title: "Incomplete Form",
-                description: "Please fill out all fields and upload a logo.",
+                description: "Please fill out all fields.",
                 variant: "destructive",
             });
             return;
@@ -68,19 +50,20 @@ export default function AddMarketPage() {
         setLoading(true);
 
         try {
-            // 1. Upload logo to Firebase Storage
-            const logoStorageRef = storageRef(storage, `market_logos/${Date.now()}_${marketLogo.name}`);
-            const snapshot = await uploadBytes(logoStorageRef, marketLogo);
-            const logoUrl = await getDownloadURL(snapshot.ref);
-
-            // 2. Add market data to Realtime Database
             const marketsRef = dbRef(db, 'markets');
             const newMarketRef = push(marketsRef); // Creates a unique key
+            
+            let iconName = 'dollar-sign';
+            if (marketType === 'Crypto') iconName = 'bitcoin';
+            if (marketType === 'Forex') iconName = 'landmark';
+            if (marketType === 'Stock') iconName = 'activity';
+
             await set(newMarketRef, {
                 name: marketName,
                 capital: Number(marketCapital),
                 type: marketType,
-                logoUrl: logoUrl,
+                currency: currency,
+                icon: iconName,
                 createdAt: new Date().toISOString(),
             });
 
@@ -90,7 +73,8 @@ export default function AddMarketPage() {
             });
             
             resetForm();
-            router.push('/admin/dashboard'); // Redirect after success
+            // No need to redirect, admin might want to add more markets.
+            // router.push('/admin/dashboard');
 
         } catch (error) {
             console.error("Error adding market: ", error);
@@ -151,37 +135,38 @@ export default function AddMarketPage() {
                                         <SelectValue placeholder="Select market type" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="Forex">Forex</SelectItem>
-                                        <SelectItem value="Crypto">Crypto</SelectItem>
-                                        <SelectItem value="Stock">Stock</SelectItem>
+                                        <SelectItem value="Forex">
+                                            <div className="flex items-center">
+                                                {marketTypeIcons.Forex} Forex
+                                            </div>
+                                        </SelectItem>
+                                        <SelectItem value="Crypto">
+                                            <div className="flex items-center">
+                                                {marketTypeIcons.Crypto} Crypto
+                                            </div>
+                                        </SelectItem>
+                                        <SelectItem value="Stock">
+                                            <div className="flex items-center">
+                                                {marketTypeIcons.Stock} Stock
+                                            </div>
+                                        </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <div className="space-y-2">
-                                <Label>Market Logo</Label>
-                                <div 
-                                    className="border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors"
-                                    onClick={handleUploadClick}
-                                >
-                                    <input 
-                                        type="file" 
-                                        ref={fileInputRef} 
-                                        onChange={handleFileChange} 
-                                        className="hidden" 
-                                        accept="image/png, image/jpeg, image/gif, image/svg+xml"
-                                    />
-                                    {previewUrl ? (
-                                        <div className="relative w-24 h-24 mx-auto">
-                                            <Image src={previewUrl} alt="Logo preview" layout="fill" objectFit="contain" className="rounded-full" />
-                                        </div>
-                                    ) : (
-                                        <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                                            <Upload className="w-8 h-8" />
-                                            <span>Click to upload logo</span>
-                                            <p className="text-xs">PNG, JPG, SVG up to 2MB</p>
-                                        </div>
-                                    )}
-                                </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="currency">Currency</Label>
+                                <Select onValueChange={setCurrency} value={currency}>
+                                    <SelectTrigger id="currency">
+                                        <SelectValue placeholder="Select currency" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="USD">
+                                            <div className="flex items-center">
+                                                <DollarSign className="w-4 h-4 mr-2" /> USD
+                                            </div>
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                         </div>
 
