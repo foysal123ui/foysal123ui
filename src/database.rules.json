@@ -1,0 +1,44 @@
+
+{
+  "rules": {
+    "users": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())"
+      }
+    },
+    "markets": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      },
+      ".read": false
+    },
+    "transactions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
+        "$transactionId": {
+          ".validate": "newData.hasChildren(['amount', 'type', 'status', 'description', 'timestamp'])"
+        }
+      }
+    },
+    "positions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$positionId": {
+           // Allow creating new positions
+          ".write": "!data.exists() && newData.exists()",
+           // Allow updating existing positions only by the owner
+          ".update": "data.child('status').val() === 'OPEN'"
+        }
+      }
+    }
+  }
+}

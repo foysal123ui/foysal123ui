@@ -4,12 +4,18 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ChevronDown, CandlestickChart as CandlestickChartIcon, Loader2, Bitcoin, Landmark, Activity, Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronDown, CandlestickChart as CandlestickChartIcon, Loader2, Bitcoin, Landmark, Activity, Check, ChevronLeft, ChevronRight, Wallet, DollarSign, TrendingUp, TrendingDown } from 'lucide-react';
 import { ResponsiveContainer, XAxis, YAxis, CartesianGrid, ComposedChart, Bar } from 'recharts';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
-import { ref, onValue } from 'firebase/database';
-import { db } from '@/lib/firebase';
+import { ref, onValue, update, push } from 'firebase/database';
+import { db, auth } from '@/lib/firebase';
 import Link from 'next/link';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogClose, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 interface MarketData {
     id: string;
@@ -28,13 +34,17 @@ interface CandleData {
     timestamp: number;
 }
 
+interface UserData {
+    balance: number;
+}
+
 const CustomCandle = (props: any) => {
   const { x, y, width, height, payload, yAxisDomain } = props;
   if (!payload || !payload.open || !payload.close || !payload.high || !payload.low) return null;
 
   const { open, high, low, close } = payload;
   const isBullish = close >= open;
-  const color = isBullish ? 'hsl(142.1, 76.2%, 41.2%)' : 'hsl(350, 83%, 58%)'; // green-500, red-500
+  const color = isBullish ? 'hsl(142.1, 76.2%, 41.2%)' : 'hsl(350, 83%, 58%)';
 
   const yRange = yAxisDomain[1] - yAxisDomain[0];
   
@@ -86,6 +96,31 @@ export default function TradePage() {
     const chartContainerRef = useRef<HTMLDivElement>(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
+    const [user, setUser] = useState<User | null>(null);
+    const [userData, setUserData] = useState<UserData | null>(null);
+    const [tradeAmount, setTradeAmount] = useState('');
+    const [isTradeDialogOpen, setIsTradeDialogOpen] = useState(false);
+    const [tradeType, setTradeType] = useState<'BUY' | 'SELL' | null>(null);
+    const [isProcessing, setIsProcessing] = useState(false);
+    const { toast } = useToast();
+
+    useEffect(() => {
+        const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
+            if (currentUser) {
+                setUser(currentUser);
+                const userRef = ref(db, `users/${currentUser.uid}`);
+                onValue(userRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        setUserData(snapshot.val());
+                    }
+                });
+            } else {
+                router.push('/login');
+            }
+        });
+
+        return () => unsubscribeAuth();
+    }, [router]);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -95,19 +130,17 @@ export default function TradePage() {
                 setCanScrollRight(scrollLeft < scrollWidth - clientWidth -1);
             }
         };
-
         const container = chartContainerRef.current;
         if (container) {
             container.addEventListener('scroll', handleScroll, { passive: true });
-            handleScroll(); // Initial check
+            handleScroll();
         }
-
         return () => {
             if (container) {
                 container.removeEventListener('scroll', handleScroll);
             }
         };
-    }, [chartData]); // Re-attach listener if chartData changes
+    }, [chartData]);
 
 
     useEffect(() => {
@@ -132,7 +165,6 @@ export default function TradePage() {
                 } else {
                      setChartData([]);
                 }
-
             } else {
                 console.error("Market not found");
                 if (allMarkets.length > 0) {
@@ -165,10 +197,57 @@ export default function TradePage() {
     const scrollChart = (direction: 'left' | 'right') => {
         if (chartContainerRef.current) {
             const scrollAmount = chartContainerRef.current.clientWidth / 2;
-            chartContainerRef.current.scrollBy({ 
-                left: direction === 'left' ? -scrollAmount : scrollAmount, 
-                behavior: 'smooth' 
-            });
+            chartContainerRef.current.scrollBy({ left: direction === 'left' ? -scrollAmount : scrollAmount, behavior: 'smooth' });
+        }
+    };
+    
+    const openTradeDialog = (type: 'BUY' | 'SELL') => {
+        setTradeType(type);
+        setIsTradeDialogOpen(true);
+    };
+
+    const handleTradeConfirm = async () => {
+        if (!user || !userData || !market || !tradeAmount) return;
+
+        const amount = parseFloat(tradeAmount);
+        if (isNaN(amount) || amount <= 0) {
+            toast({ title: "Error", description: "Please enter a valid amount.", variant: "destructive" });
+            return;
+        }
+
+        if (tradeType === 'BUY') {
+            if (userData.balance < amount) {
+                toast({ title: "Error", description: "Insufficient balance.", variant: "destructive" });
+                return;
+            }
+
+            setIsProcessing(true);
+            try {
+                const newBalance = userData.balance - amount;
+                const userRef = ref(db, `users/${user.uid}`);
+                await update(userRef, { balance: newBalance });
+
+                const positionRef = ref(db, `positions/${user.uid}`);
+                const newPositionRef = push(positionRef);
+                await update(newPositionRef, {
+                    marketId: market.id,
+                    marketName: market.name,
+                    marketType: market.type,
+                    buyPrice: market.price,
+                    amountUSD: amount,
+                    status: 'OPEN',
+                    openedAt: new Date().toISOString(),
+                });
+
+                toast({ title: "Success", description: `Successfully bought ${formatCurrency(amount, 'USD')} of ${market.name}.` });
+                setIsTradeDialogOpen(false);
+                setTradeAmount('');
+            } catch (error) {
+                console.error("Trade error:", error);
+                toast({ title: "Error", description: "Failed to complete trade.", variant: "destructive" });
+            } finally {
+                setIsProcessing(false);
+            }
         }
     };
 
@@ -283,13 +362,62 @@ export default function TradePage() {
 
             {/* Footer with Buy/Sell buttons */}
             <footer className="grid grid-cols-2 gap-4 p-4 border-t flex-shrink-0">
-                <Button className="h-14 bg-red-600 hover:bg-red-700 text-white rounded-lg text-lg font-bold">
-                    SELL
-                </Button>
-                <Button className="h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-lg font-bold">
-                    BUY
-                </Button>
+                <Button className="h-14 text-lg font-bold" variant="destructive" onClick={() => openTradeDialog('SELL')}>SELL</Button>
+                <Button className="h-14 text-lg font-bold" variant="default" onClick={() => openTradeDialog('BUY')}>BUY</Button>
             </footer>
+
+            <Dialog open={isTradeDialogOpen} onOpenChange={setIsTradeDialogOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle className={cn("flex items-center gap-2", tradeType === 'BUY' ? "text-green-500" : "text-red-500")}>
+                            {tradeType === 'BUY' ? <TrendingUp/> : <TrendingDown />}
+                            Confirm {tradeType} Order
+                        </DialogTitle>
+                        <DialogDescription>
+                            You are about to place a {tradeType?.toLowerCase()} order for <strong>{market.name}</strong>.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                         <div className="flex justify-between items-center text-sm p-3 rounded-lg bg-muted">
+                            <span className="text-muted-foreground">Current Price</span>
+                            <span className="font-bold">{formatCurrency(market.price, market.currency, market.price < 1 ? 4 : 2)}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-sm p-3 rounded-lg bg-muted">
+                            <span className="text-muted-foreground flex items-center gap-2"><Wallet /> Your Balance</span>
+                            <span className="font-bold">{formatCurrency(userData?.balance || 0, 'USD')}</span>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="amount" className="text-right">
+                                Amount (USD)
+                            </Label>
+                            <div className="relative">
+                                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                    id="amount"
+                                    type="number"
+                                    placeholder="e.g., 100.00"
+                                    value={tradeAmount}
+                                    onChange={(e) => setTradeAmount(e.target.value)}
+                                    className="pl-8"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="secondary" disabled={isProcessing}>Cancel</Button>
+                        </DialogClose>
+                        <Button 
+                            onClick={handleTradeConfirm} 
+                            disabled={isProcessing || !tradeAmount || parseFloat(tradeAmount) <= 0}
+                            className={cn(tradeType === 'BUY' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700')}
+                        >
+                            {isProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                            Confirm {tradeType}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
