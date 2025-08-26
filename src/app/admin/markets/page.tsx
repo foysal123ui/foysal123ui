@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { ref, onValue, update, remove, push, serverTimestamp, get } from 'firebase/database';
+import { ref, onValue, update, remove, push, serverTimestamp, get, query, limitToLast } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -120,7 +120,10 @@ export default function AllMarketsPage() {
         const newPrice = Number(editData.price);
 
         try {
-            const lastCandleSnapshot = await get(ref(db, `markets/${selectedMarket.id}/priceHistory`).limitToLast(1));
+            const priceHistoryRef = ref(db, `markets/${selectedMarket.id}/priceHistory`);
+            const lastCandleQuery = query(priceHistoryRef, limitToLast(1));
+            const lastCandleSnapshot = await get(lastCandleQuery);
+            
             let lastCandle: CandleData | null = null;
             if(lastCandleSnapshot.exists()) {
                 const key = Object.keys(lastCandleSnapshot.val())[0];
@@ -137,8 +140,8 @@ export default function AllMarketsPage() {
                 timestamp: serverTimestamp(),
             };
 
-            const priceHistoryRef = ref(db, `markets/${selectedMarket.id}/priceHistory`);
-            await push(priceHistoryRef, newCandle);
+            const newPriceHistoryRef = push(priceHistoryRef);
+            await set(newPriceHistoryRef, newCandle);
             
             await update(marketRef, {
                 price: newPrice,
