@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Star, TrendingUp, Loader2, ArrowUp, ArrowDown } from 'lucide-react';
+import { TrendingUp, Loader2, ArrowUp, ArrowDown } from 'lucide-react';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
 import { ref, onValue } from 'firebase/database';
 import { db } from '@/lib/firebase';
@@ -159,7 +159,6 @@ export default function MarketsPage() {
                 <div className="p-4 border-b">
                     <TabsList className="bg-muted p-1 h-auto rounded-lg">
                         <TabsTrigger value="all">All</TabsTrigger>
-                        <TabsTrigger value="favorites"> <Star className="w-4 h-4 mr-2" /> Watchlist</TabsTrigger>
                         <TabsTrigger value="digital_crex">Digital Crex</TabsTrigger>
                         <TabsTrigger value="essensial">Essensial</TabsTrigger>
                         <TabsTrigger value="digital_stock">Digital Stock</TabsTrigger>
@@ -183,13 +182,6 @@ export default function MarketsPage() {
                         </TabsContent>
                          <TabsContent value="digital_stock">
                             {renderMarketTable(marketData.filter(m => m.type === 'Digital Stock'))}
-                        </TabsContent>
-                        <TabsContent value="favorites">
-                            <div className="text-center py-16 text-muted-foreground">
-                                <Star className="w-12 h-12 mx-auto mb-4 text-yellow-400" />
-                                <h3 className="text-xl font-semibold">Your watchlist is empty.</h3>
-                                <p>Add assets to your watchlist to track them here.</p>
-                            </div>
                         </TabsContent>
                     </>
                 )}
